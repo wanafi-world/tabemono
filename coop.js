@@ -141,7 +141,7 @@
   function afterStart(){
     enemies.forEach((e, i) => { e.cid = i; });
     objs.forEach((o, i) => { o.oid = i; });
-    CO.dead = {}; CO.hits = []; CO.proxy = null; CO.sendT = 0;
+    CO.dead = {}; CO.hits = []; CO.shotGot = {}; CO.proxy = null; CO.sendT = 0;
     P.downT = 0;
     presence(true);
   }
@@ -195,10 +195,11 @@
         if(en.dead || en.cid === undefined) continue;
         if(Math.abs(en.x - q.x) > 1700 && Math.abs(en.x - P.x) > 400) continue;
         if(Math.abs(en.y - q.y) > 1100 && Math.abs(en.y - P.y) > 400) continue;
-        const fl = (en.windup > 0 ? 1 : 0) | (en.lunge > 0 ? 2 : 0) | (en.stun > 0 ? 4 : 0) | (en.pin > 0 ? 8 : 0) | (en.frozen > 0 ? 16 : 0) | (en.skew ? 32 : 0);
-        e.push([en.cid, r0(en.x), r0(en.y), en.face, fl, Math.max(0, Math.ceil(en.hp))]);
+        const fl = (en.windup > 0 ? 1 : 0) | (en.lunge > 0 ? 2 : 0) | (en.stun > 0 ? 4 : 0) | (en.pin > 0 ? 8 : 0) | (en.frozen > 0 ? 16 : 0) | (en.skew ? 32 : 0) | (en.hang ? 64 : 0) | (en.falling ? 128 : 0) | (en.roll > 0 ? 256 : 0) | (en.spin > 0 ? 512 : 0);
+        e.push([en.cid, r0(en.x), r0(en.y), en.face, fl, Math.max(0, Math.ceil(en.hp)), en.srot ? r1(en.srot) : 0]);
       }
       s.e = e; s.d = Object.keys(CO.dead).map(k => [+k, CO.dead[k]]);
+      if(typeof eshots !== 'undefined') s.x = eshots.filter(t => !t.dead).map(t => { if(!t.sid) t.sid = CO.shotN = (CO.shotN || 0) + 1; return [t.sid, r0(t.x), r0(t.y), r0(t.vx), t.dmg | 0]; });
     }
     // Firebase は 配列や null を 形を かえて しまうので、JSON の 文字に して 送る
     root.child('s/' + me).set({ run: CO.run, j: JSON.stringify(s) }).catch(()=>{});
@@ -230,7 +231,21 @@
       if(Math.hypot(a[1] - e.x, a[2] - e.y) > 500){ e.x = a[1]; e.y = a[2]; } else { e.x += (a[1] - e.x) * k; e.y += (a[2] - e.y) * k; }
       e.face = a[3]; e.windup = a[4] & 1 ? .3 : 0; e.lunge = a[4] & 2 ? .2 : 0; e.stun = a[4] & 4 ? .1 : 0; e.frozen = a[4] & 16 ? .1 : 0;
       e.hp = Math.min(e.hp, a[5]); e.vx = 0; e.vy = 0; e.onGround = true;
-      if(e.lunge > 0) touchPlayer(e);
+      e.hang = a[4] & 64 ? 1 : 0; e.falling = a[4] & 128 ? 1 : 0; e.roll = a[4] & 256 ? .2 : 0; e.spin = a[4] & 512 ? .2 : 0; e.srot = a[6] || 0;
+      if(e.lunge > 0 || e.roll > 0 || e.spin > 0 || e.falling) touchPlayer(e);
+    }
+    // ホッチキスの たま：ホストの たまを 写す（自分に 当たった たまは もう 出さない）
+    if(s && typeof eshots !== 'undefined'){
+      const got = CO.shotGot || (CO.shotGot = {}), have = {}, list = s.x || [];
+      for(const t of eshots){ if(t.sid){ if(t.dead) got[t.sid] = 1; else have[t.sid] = t; } }
+      const live = {};
+      for(const [sid, x, y, vx, dmg] of list){
+        live[sid] = 1; if(got[sid]) continue;
+        const t = have[sid];
+        if(t){ if(Math.abs(t.x - x) > 80) t.x = x; }
+        else eshots.push({ sid, x, y, vx, t: 0, dmg });
+      }
+      for(const t of eshots) if(t.sid && !live[t.sid] && !t.dead && now() - CO.psAt < 1000) t.dead = 1;
     }
   };
   const oDamage = damage;
