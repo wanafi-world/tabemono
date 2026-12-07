@@ -475,4 +475,24 @@
   document.addEventListener('visibilitychange', () => { if(document.visibilityState === 'visible') check(); });
   setInterval(check, 5 * 60 * 1000);
   setTimeout(check, 8000);
+
+  // ---------- 🔄 こうしんボタン（画面が かたまったとき用。HTMLなので ゲームが とまっても おせる）：本番・テスト ----------
+  {
+    const rb = document.createElement('button');
+    rb.id = 'tbReload'; rb.textContent = '🔄';
+    rb.style.cssText = 'position:fixed;left:50%;top:max(4px,env(safe-area-inset-top));transform:translateX(-50%);z-index:2147483000;width:40px;height:40px;border-radius:20px;border:2px solid rgba(255,255,255,.8);background:rgba(40,30,20,.35);font-size:20px;line-height:1;padding:0;color:#fff;-webkit-tap-highlight-color:transparent;touch-action:manipulation';
+    ['pointerdown','pointerup','touchstart','touchend','mousedown','mouseup'].forEach(t => rb.addEventListener(t, e => e.stopPropagation()));
+    rb.onclick = e => {
+      e.stopPropagation();
+      const cd = card('こうしん する？', ['画面が かたまった ときに おしてね', 'セーブしてから ゲームを よみこみなおすよ'], [
+        ['やめる', '', closeCard],
+        ['こうしん', 'pri', b => { b.textContent = 'セーブして こうしん中…'; b.disabled = true;
+          const go = () => { TB.locked = true; location.replace(location.pathname + '?r=' + Date.now().toString(36)); };
+          withTimeout(queue(true), 4000).then(go, go); }]
+      ]);
+      cd.style.zIndex = '2147483001'; cd.style.top = '52px';
+    };
+    const add = () => { if(!document.getElementById('tbReload')) document.body.appendChild(rb); };
+    if(document.body) add(); else document.addEventListener('DOMContentLoaded', add);
+  }
 })();

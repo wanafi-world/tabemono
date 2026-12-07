@@ -87,6 +87,7 @@
     toast('🤝 ' + CO.pname + ' と いっしょに あそぶよ！' + (host ? '　冷蔵庫から ステージを えらんでね' : '　' + CO.pname + ' が ステージを えらぶのを まってね'), 4500);
   }
   function unpair(why, quiet){
+    CO.ready = false; CO.rdy = false;
     if(!CO.on) return;
     const n = CO.pname;
     if(!quiet && CO.partner) send(CO.partner, 'bye');
@@ -112,6 +113,8 @@
     switch(m.ty){
       case 'bye': unpair('やめたよ', true); return;
       case 'start': joinStart(d); return;
+      case 'rdy': if(CO.host){ CO.rdy = !!d.ok; if(d.ok) toast('✅ ' + CO.pname + ' の じゅんび OK！', 2500); } return;
+      case 'old': toast(CO.pname + ' の iPad が ふるい ゲームの ままだよ（いっしょに 入れなかった）。むこうで ゲームを ひらきなおしてね', 6000); return;
       case 'nojoin': toast(CO.pname + ' は まだ ほかの ことを しているよ（ひとりで スタート）'); return;
       case 'hits': if(CO.host && d.run === CO.run) applyHits(d.h || []); return;
       case 'obj': if(d.run === CO.run) remoteObj(d.k, d.i); return;
@@ -120,6 +123,12 @@
   }
 
   // ---------- ステージを いっしょに はじめる ----------
+  CO.ready = false; CO.rdy = false;
+  CO.departLabel = function(){
+    if(!CO.on) return null;
+    if(!CO.host) return CO.ready ? 'じゅんび OK ✓（まってね）' : 'じゅんび OK！';
+    return 'しゅっぱつ！（じゅんび ' + (CO.rdy ? 1 : 0) + '/1）';
+  };
   const oStart = startStage;
   startStage = function(id){
     const sid = typeof id === 'string' ? id : 's1';
@@ -127,19 +136,29 @@
       if(STAGES[sid].boss){ CO.run = null; toast('ボスの へやは ひとりで いどもう（いっしょは まだ できないよ）', 4000); oStart(id); return; }
       const seed = 1 + Math.floor(Math.random() * 2147483000);
       srnd = seed; CO.run = seed; oStart(id); afterStart();
-      send(CO.partner, 'start', { id: sid, seed });
+      send(CO.partner, 'start', { id: sid, seed, v: typeof GAME_VER !== 'undefined' ? GAME_VER : 0 });
+      return;
+    }
+    if(CO.on && !CO.host && CO.partner){
+      // さそわれた人：しゅっぱつ ＝ じゅんび OK。ホストが しゅっぱつ したら いっしょに 入る
+      CO.ready = !CO.ready;
+      send(CO.partner, 'rdy', { ok: CO.ready ? 1 : 0 });
+      toast(CO.ready ? 'じゅんび OK！ ' + CO.pname + ' が しゅっぱつ するのを まってね（この がめんの まま）' : 'じゅんび OK を とりけしたよ', 4000);
+      if(typeof SFX !== 'undefined' && SFX.pop) SFX.pop();
       return;
     }
     CO.run = null; oStart(id);
   };
   function joinStart(d){
-    if(!STAGES[d.id]) return;
+    if(!STAGES[d.id]){ send(CO.partner, 'old', { v: typeof GAME_VER !== 'undefined' ? GAME_VER : 0 }); toast('この iPad には まだ その ステージが ないよ。ゲームを ひらきなおして あたらしく してね', 6000); return; }
+    if(d.v && typeof GAME_VER !== 'undefined' && d.v !== GAME_VER) toast('ゲームの バージョンが ちがうよ（' + GAME_VER + ' と ' + d.v + '）。うまく いかない ときは 2だいとも ゲームを ひらきなおしてね', 6000);
     if(scene !== 'base' || state !== 'play'){ send(CO.partner, 'nojoin'); toast(CO.pname + ' が ' + STAGES[d.id].name + ' に 入ったよ。拠点に もどったら つぎは いっしょに 入れるよ', 4500); return; }
     closeLobby();
     srnd = d.seed; CO.run = d.seed; oStart(d.id); afterStart();
     banner = { t: 3, text: STAGES[d.id].name, sub: CO.pname + ' と いっしょに ぼうけん！' };
   }
   function afterStart(){
+    CO.ready = false; CO.rdy = false;
     enemies.forEach((e, i) => { e.cid = i; });
     objs.forEach((o, i) => { o.oid = i; });
     CO.dead = {}; CO.hits = []; CO.shotGot = {}; CO.proxy = null; CO.sendT = 0;
