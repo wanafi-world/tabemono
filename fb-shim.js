@@ -71,8 +71,8 @@
   const css = document.createElement('style');
   css.textContent = `
 .tbov{position:fixed;inset:0;z-index:300;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(20,18,40,.72);font-family:"Zen Maru Gothic","Hiragino Maru Gothic ProN",sans-serif;font-weight:700;color:#1b1a18;-webkit-user-select:none;user-select:none}
-.tbp{width:min(560px,100%);max-height:100%;overflow:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;background:#fffdf6;border:4px solid #1b1a18;border-radius:22px;padding:18px 20px;box-shadow:0 10px 0 rgba(0,0,0,.25);text-align:center}
-.tbp h2{margin:0 0 10px;font-size:24px;font-weight:900}
+.tbp{font-family:"Zen Maru Gothic","Hiragino Maru Gothic ProN",sans-serif;font-weight:700;color:#1b1a18;width:min(560px,100%);max-height:100%;overflow:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;background:#fffdf6;border:4px solid #1b1a18;border-radius:22px;padding:18px 20px;box-shadow:0 10px 0 rgba(0,0,0,.25);text-align:center}
+.tbp h2{color:#1b1a18;margin:0 0 10px;font-size:24px;font-weight:900}
 .tbp p{margin:6px 0;font-size:16px;line-height:1.6}
 .tbp small{color:#6b5a4a}
 .tbrow{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:12px}
@@ -88,7 +88,7 @@
 .tbst{font-size:14px;color:#4a4560;background:#f3e7d3;border-radius:12px;padding:8px 10px;margin:8px 0}
 .tbsec{border-top:2px dashed #c7b9a8;margin-top:12px;padding-top:8px}
 .tbcard{position:fixed;left:50%;top:calc(10px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:290;width:min(440px,calc(100% - 24px));text-align:left}
-.tbcard ul{margin:8px 0 4px;padding-left:20px;font-size:15px;line-height:1.6}
+.tbcard li{color:#1b1a18}.tbcard ul{margin:8px 0 4px;padding-left:20px;font-size:15px;line-height:1.6}
 `;
   (document.head || document.documentElement).appendChild(css);
   function overlay(html, z){
