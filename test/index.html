@@ -1,7 +1,7 @@
 <!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="tabemono-build" content="t20261207-0736">
+<meta name="tabemono-build" content="t20261207-0737">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
@@ -12,9 +12,9 @@
 <link rel="icon" type="image/png" href="../icon-192.png">
 <script src="../lib/firebase-app-compat.js"></script>
 <script src="../lib/firebase-database-compat.js"></script>
-<script src="../firebase-config.js?v=t20261207-0736"></script>
+<script src="../firebase-config.js?v=t20261207-0737"></script>
 <script>window.TB_CFG={prefix:"tabemonot",cloud:"t",room:"room_t",seedFrom:"tabemono"}</script>
-<script src="../fb-shim.js?v=t20261207-0736"></script>
+<script src="../fb-shim.js?v=t20261207-0737"></script>
 <title>たべもの探検隊 テスト版</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -724,7 +724,7 @@ cv.addEventListener('wheel',e=>{if(scene==='base'&&state==='play'){e.preventDefa
 cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
 document.addEventListener('touchmove',e=>e.preventDefault(),{passive:false});
 addEventListener('keydown',e=>{audio();if(e.code==='Escape'&&modal){modal=null;return}if(tapScreen())return;if(keys[e.code])return;keys[e.code]=true;
- if(e.code==='KeyZ'||e.code==='KeyJ')press('a1');if(e.code==='KeyX'||e.code==='KeyK')press('a2');if(e.code==='Space'||e.code==='ArrowUp')press('jump');if(e.code==='KeyC')press('swap');if(e.code==='KeyV')press('pet');if(e.code==='KeyV'||e.code==='KeyL')press('skill');if(e.code==='KeyS')press('slide')});
+ if(e.code==='KeyZ'||e.code==='KeyJ')press('a1');if(e.code==='KeyX'||e.code==='KeyK')press('a2');if(e.code==='Space'||e.code==='ArrowUp')press('jump');if(e.code==='KeyC')press('swap');if(e.code==='KeyB')press('pet');if(e.code==='KeyV'||e.code==='KeyL')press('skill');if(e.code==='KeyS')press('slide')});
 addEventListener('keyup',e=>{keys[e.code]=false});
 function upIn(){if(keys.KeyW)return true;if(!joy)return false;const dx=joy.x-joy.ox,dy=joy.y-joy.oy;return dy<-38&&-dy>Math.abs(dx)*.9}
 function down(){if(keys.ArrowDown)return true;if(!joy)return false;const dx=joy.x-joy.ox,dy=joy.y-joy.oy;return dy>38&&dy>Math.abs(dx)*.9}
