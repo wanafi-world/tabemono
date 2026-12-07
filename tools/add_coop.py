@@ -8,7 +8,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MAIN = '--main' in sys.argv
 coop = open(os.path.join(ROOT, 'coop_main.js' if MAIN else 'coop.js'), encoding='utf8').read()
 climb = open(os.path.join(ROOT, 'climb.js'), encoding='utf8').read()  # のぼるステージは 本番にも 入れる（12/7 OK）
-quit = '' if MAIN else open(os.path.join(ROOT, 'quit.js'), encoding='utf8').read()  # とちゅうで やめる（テスト中）
+quit = open(os.path.join(ROOT, 'quit.js'), encoding='utf8').read()  # とちゅうで やめる（12/7 本番 OK）
 s = open(p, encoding='utf8').read()
 def rep(old, new, what):
     global s
