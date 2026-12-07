@@ -164,6 +164,7 @@
       case 'nojoin': toast(CO.mem[from].n + ' は まだ ほかの ことを しているよ'); return;
       case 'hits': if(CO.host && d.run === CO.run) applyHits(d.h || []); return;
       case 'obj': if(d.run === CO.run) remoteObj(from, d.k, d.i); return;
+      case 'left': if(d.run === CO.run && CO.run) toast('🏳 ' + CO.mem[from].n + ' が ステージを やめて 拠点に もどったよ', 4000); return;
     }
   }
 
@@ -355,6 +356,7 @@
     }
   }
   CO.cage = o => CO.obj('cage', o);
+  CO.quitNotice = () => { if(CO.on && CO.run) sendAll('left', { run: CO.run }); CO.run = null; };
 
   // ---------- やられても ふっかつ ----------
   CO.buddy = function(pick){ // いちばん 近い（pick='top' なら いちばん 上の）げんきな なかま

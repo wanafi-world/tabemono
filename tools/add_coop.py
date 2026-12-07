@@ -8,6 +8,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MAIN = '--main' in sys.argv
 coop = open(os.path.join(ROOT, 'coop_main.js' if MAIN else 'coop.js'), encoding='utf8').read()
 climb = open(os.path.join(ROOT, 'climb.js'), encoding='utf8').read()  # のぼるステージは 本番にも 入れる（12/7 OK）
+quit = '' if MAIN else open(os.path.join(ROOT, 'quit.js'), encoding='utf8').read()  # とちゅうで やめる（テスト中）
 s = open(p, encoding='utf8').read()
 def rep(old, new, what):
     global s
@@ -43,6 +44,6 @@ if "const T=48,CW=30,CHT=15,VHT=720," in s:  # ゲーム本体に まだ 入っ�
 END = '\n}\n</script>'
 i = s.rfind(END)
 if i < 0 or s.count('window.__s={') != 1 or i < s.index('window.__s={'): sys.exit('ゲーム本体の おわりが 見つからない')
-s = s[:i] + '\n/* ---------- 協力プレイ（coop.js） ---------- */\n' + coop + ('\n/* ---------- のぼるステージ（climb.js） ---------- */\n' + climb if climb else '') + s[i:]
+s = s[:i] + '\n/* ---------- 協力プレイ（coop.js） ---------- */\n' + coop + ('\n/* ---------- のぼるステージ（climb.js） ---------- */\n' + climb if climb else '') + ('\n/* ---------- とちゅうで やめる（quit.js） ---------- */\n' + quit if quit else '') + s[i:]
 open(p, 'w', encoding='utf8').write(s)
 print('coop ok', len(s))
