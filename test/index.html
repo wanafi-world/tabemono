@@ -1,7 +1,7 @@
 <!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="tabemono-build" content="t20261207-0934">
+<meta name="tabemono-build" content="t20261207-1000">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
@@ -12,9 +12,9 @@
 <link rel="icon" type="image/png" href="../icon-192.png">
 <script src="../lib/firebase-app-compat.js"></script>
 <script src="../lib/firebase-database-compat.js"></script>
-<script src="../firebase-config.js?v=t20261207-0934"></script>
+<script src="../firebase-config.js?v=t20261207-1000"></script>
 <script>window.TB_CFG={prefix:"tabemonot",cloud:"t",room:"room_t",seedFrom:"tabemono"}</script>
-<script src="../fb-shim.js?v=t20261207-0934"></script>
+<script src="../fb-shim.js?v=t20261207-1000"></script>
 <title>たべもの探検隊 テスト版</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -2178,7 +2178,8 @@ function drawAdmin(){const {bw,bh}=modalFrame('せってい','なかまや 武�
   c.fillStyle='#6b5a4a';c.font='700 14px "Zen Maru Gothic",sans-serif';c.textAlign='left';c.fillText('ほしの かず：'+totalStars()+'（'+STAR_NEED+'こで ひみつの ステージ）',40,bh-24)}}
 
 /* ---------- what's new after an update ---------- */
-const GAME_VER=33,NEWS=[
+const GAME_VER=34,NEWS=[
+ [34,['あたらしい 3D めいろ「けしゴムの めいきゅう」！ あそぶ たびに 道が かわるよ。ジャンプで 高い 台や あなを こえよう（えんぴつの森の となり）']],
  [33,['🐾 ペット たいほう：ペットを つれていくと 出る「たいほう」ボタンで、じぶんが たまに なって とんでいく！ ひだりの ゆびで むきを きめられるよ']],
  [32,['ステージの がめんを すこし ひろく したよ','iPad 2台で いっしょに あそべる（ホーム画面の ゲームの 🤝 いっしょに）']],
  [31,['ステージごとに けしきと へやの かざりが ちがうように','あたらしい てき 5しゅるい（のり・テープ・がびょう・コンパス・ホッチキス）。おくの ステージほど つよい','ペットを ぼうけんに つれていける（しゅっぱつ がめんで えらぶ）']],
@@ -2313,8 +2314,8 @@ const SID='dg';
 STAGES.dg={name:'けしゴムの めいきゅう',time:330,ally:null,weap:'egg',gx:1,gy:1,hpm:1.15,more:0,clip:.3,d3:1,dmgm:1.1,spdm:1.05,
  pool:'eraser:3,pencil:2,clip:2,tape:2,compass:2'};
 if(typeof STAGE_THEME!=='undefined')STAGE_THEME.dg='pencil';
-if(typeof MNODES!=='undefined'){MNODES.dg={x:.2,z:2.75,st:'dg'};if(typeof MEDGES!=='undefined')MEDGES.push(['s2','dg'])}
-if(typeof nodeOpen==='function'){const oOpen=nodeOpen;nodeOpen=function(id){if(id==='dg')return !!(SAVE.cleared||{}).s1;return oOpen(id)}}
+if(typeof MNODES!=='undefined'){MNODES.dg={x:-2.5,z:3.3,st:'dg'};if(typeof MEDGES!=='undefined')MEDGES.push(['s1','dg'])}
+if(typeof nodeOpen==='function'){const oOpen=nodeOpen;nodeOpen=function(id){if(id==='dg')return true;return oOpen(id)}}
 if(typeof ZK_HINT!=='undefined')ZK_HINT.egg='やたい・けしゴムの めいきゅう';
 
 /* ---------- 定数 ---------- */
