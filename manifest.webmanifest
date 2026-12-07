@@ -1,0 +1,14 @@
+{
+  "name": "たべもの探検隊",
+  "short_name": "たべもの探検隊",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#1d2140",
+  "theme_color": "#1d2140",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
