@@ -10,8 +10,11 @@
 //   tabemono_s_<sid> 各プレイヤーの写し {name,json,savedAt} / tabemono_family あいことば
 (function(){
   'use strict';
-  const P = 'tabemono';
-  const K = { save: P+'_save', at: P+'_at', slot: P+'_slot', name: P+'_slotname', fam: P+'_family', fresh: P+'_fresh', seen: P+'_seen_build' };
+  // テスト版は window.TB_CFG = { prefix:'tabemonot', cloud:'t', room:'room_t', seedFrom:'tabemono' } で、本番とセーブを分ける
+  const TCFG = window.TB_CFG || {};
+  const P = TCFG.prefix || 'tabemono';
+  const CS = TCFG.cloud || '';
+  const K = { save: P+'_save', at: P+'_at', slot: P+'_slot', name: P+'_slotname', fam: 'tabemono_family', fresh: P+'_fresh', seen: P+'_seen_build' };
   const SALT = 'tabemono-family:';
   const MAX_LEN = 2000000;
   const DEBOUNCE = 15000;
@@ -45,6 +48,11 @@
   const sumText = (m, at) => '🪙' + (m.money|0) + '・クリア ' + (m.clear|0) + '・なかま ' + (m.chars|0) + (at ? '・' + hhmm(at) : '');
 
   // このファイルはゲームより先に読まれる。ゲームが動きだす前の「この iPad にセーブがあったか」をおぼえておく。
+  // テスト版を はじめて ひらいたときは、本番の セーブを 写して はじめる
+  if(TCFG.seedFrom && !lg(K.save) && !lg(K.slot)){
+    const F = TCFG.seedFrom, j = lg(F + '_save');
+    if(j){ ls(K.save, j); ls(K.at, lg(F + '_at') || String(Date.now())); if(lg(F + '_slot')){ ls(K.slot, lg(F + '_slot')); ls(K.name, lg(F + '_slotname') || ''); } }
+  }
   const HAD_LOCAL = !!lg(K.save);
   const copyKey = sid => P + '_s_' + sid;
   function readCopy(sid){ try{ const o = JSON.parse(lg(copyKey(sid)) || 'null'); return o && o.json ? o : null; }catch(e){ return null; } }
@@ -148,7 +156,7 @@
   async function cloudList(){
     const fid = await ready(); if(!fid) return null;
     try{
-      const s = await withTimeout(rtdb.ref('fam/' + fid + '/m').get(), 15000);
+      const s = await withTimeout(rtdb.ref('fam/' + fid + '/' + CS + 'm').get(), 15000);
       const out = {}; s.forEach(c => { const v = c.val(); if(v && typeof v === 'object'){ out[c.key] = v; cloudAt[c.key] = v.savedAt || 0; } });
       if(st.s === 'err' || st.s === 'wait0') setStatus('ok');
       return out;
@@ -157,7 +165,7 @@
   async function cloudGet(sid){
     const fid = await ready(); if(!fid) return null;
     try{
-      const s = await withTimeout(rtdb.ref('fam/' + fid + '/s/' + sid).get(), 15000);
+      const s = await withTimeout(rtdb.ref('fam/' + fid + '/' + CS + 's/' + sid).get(), 15000);
       const v = s.val(); if(!v || !v.json) return null;
       cloudAt[sid] = v.savedAt || 0;
       if(st.s === 'err' || st.s === 'wait0') setStatus('ok');
@@ -187,8 +195,8 @@
       if(o.json.length > MAX_LEN){ setStatus('big'); return; }
       const m = sum(o.json);
       const up = {};
-      up['s/' + o.sid] = { json: o.json, savedAt: o.at, name: o.name, v: 1 };
-      up['m/' + o.sid] = { name: o.name, money: m.money, clear: m.clear, chars: m.chars, savedAt: o.at, v: 1 };
+      up[CS + 's/' + o.sid] = { json: o.json, savedAt: o.at, name: o.name, v: 1 };
+      up[CS + 'm/' + o.sid] = { name: o.name, money: m.money, clear: m.clear, chars: m.chars, savedAt: o.at, v: 1 };
       setStatus('send');
       try{
         await withTimeout(rtdb.ref('fam/' + fid).update(up), 20000);
@@ -207,7 +215,7 @@
     const fid = await ready(); if(!fid) return;
     const at = Date.now();
     try{
-      await withTimeout(rtdb.ref('fam/' + fid).update({ ['s/' + sid]: null, ['m/' + sid]: { del: true, savedAt: at, v: 1 } }), 20000);
+      await withTimeout(rtdb.ref('fam/' + fid).update({ [CS + 's/' + sid]: null, [CS + 'm/' + sid]: { del: true, savedAt: at, v: 1 } }), 20000);
       cloudAt[sid] = at;
     }catch(e){ console.warn('remove failed', e); setStatus('err'); }
   }
@@ -215,7 +223,7 @@
   window.addEventListener('pagehide', ()=>{ queue(true); });
 
   // ---------- ゲームから呼ばれる ----------
-  const TB = window.TB = { on: !!rtdb, locked: false };
+  const TB = window.TB = { on: !!rtdb, locked: false, cfg: TCFG, rtdb, fid: () => ready(), name: () => lg(K.name) || '', slot: () => lg(K.slot) || '', overlay, esc };
   TB.persist = function(json){
     if(TB.locked) return;
     const at = Date.now();

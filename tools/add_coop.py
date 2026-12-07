@@ -1,0 +1,40 @@
+# ゲーム本体に「協力プレイ（coop.js）」の差しこみを入れる。add_cloud_save.py のあとに使う。
+# 使いかた: python3 tools/add_coop.py <index.html>
+# ゲーム本体は { … } の中に書かれているので、coop.js の中身を その中（さいご）に 入れる。
+import sys, os
+p = sys.argv[1]
+coop = open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'coop.js'), encoding='utf8').read()
+s = open(p, encoding='utf8').read()
+def rep(old, new, what):
+    global s
+    if s.count(old) != 1: sys.exit(f'見つからない/2つ以上ある: {what} ({s.count(old)})')
+    s = s.replace(old, new, 1)
+# 敵：ホストは近いほうの人を ねらう。相方の iPad では ホストの 敵を まねする
+rep("for(const e of enemies){\n  e.t+=dt;e.flash-=dt;",
+    "const P0=P;if(window.CO&&CO.guest)CO.puppets(dt);else try{for(const e of enemies){P=P0;\n  e.t+=dt;e.flash-=dt;", 'enemy loop')
+rep("const near=Math.abs(e.x-P.x)<VW*.75&&Math.abs(e.y-P.y)<600;",
+    "if(window.CO)P=CO.tgt(e,P0);const near=Math.abs(e.x-P.x)<VW*.75&&Math.abs(e.y-P.y)<600;", 'enemy target')
+rep("\n }\n updMinions(dt);", "\n }}finally{P=P0}\n updMinions(dt);", 'enemy loop end')
+# やられても いっしょなら ふっかつ
+rep("if(P.hp<=0&&state==='play'){state='dead'", "if(P.hp<=0&&state==='play'&&!(window.CO&&CO.down())){state='dead'", 'down')
+# 相方を かく
+rep("if(state!=='dead'&&!(scene==='base'&&build))drawFighter();",
+    "if(state!=='dead'&&!(scene==='base'&&build))drawFighter();if(window.CO)CO.drawPartner();", 'draw partner')
+# 宝箱・でぐち・おりを 共有
+rep("if(o.type==='chest'&&!o.open&&near){o.open=true;o.openT=0;SFX.pop();",
+    "if(o.type==='chest'&&!o.open&&(near||o.rOpen)){o.open=true;o.openT=0;SFX.pop();if(window.CO&&!o.rOpen)CO.obj('chest',o);", 'chest')
+rep("if(o.type==='exit'&&near&&rescued&&gotWeapon&&state==='play'&&!enemies.some(e=>e.isBoss&&!e.dead)){state='clear';",
+    "if(o.type==='exit'&&(near||o.rOpen)&&rescued&&gotWeapon&&state==='play'&&!enemies.some(e=>e.isBoss&&!e.dead)){if(window.CO&&!o.rOpen)CO.obj('exit',o);state='clear';", 'exit')
+rep("if(o.hp<=0){o.broken=true;o.freeT=0;rescued=true;", "if(o.hp<=0){o.broken=true;o.freeT=0;rescued=true;if(window.CO)CO.cage(o);", 'cage')
+# 拠点の ボタン
+rep("if(window.TB)pill(W-196,396,176,40,'💾 セーブ',()=>{SFX.pop();TB.open()},{bg:'#2f6fd6',fs:15});",
+    "if(window.TB)pill(W-196,396,176,40,'💾 セーブ',()=>{SFX.pop();TB.open()},{bg:'#2f6fd6',fs:15});if(window.CO)pill(W-196,442,176,40,CO.label(),()=>CO.openLobby(),{bg:CO.on?'#1f8a7a':'#3fa66a',fs:15});", 'coop button')
+# 画面を すこし 引く（720 → 860）
+rep("const T=48,CW=30,CHT=15,VHT=720,", "const T=48,CW=30,CHT=15,VHT=860,", 'zoom out')
+# coop.js を ゲーム本体の { } の さいごに 入れる
+END = '\n}\n</script>'
+i = s.rfind(END)
+if i < 0 or s.count('window.__s={') != 1 or i < s.index('window.__s={'): sys.exit('ゲーム本体の おわりが 見つからない')
+s = s[:i] + '\n/* ---------- 協力プレイ（coop.js） ---------- */\n' + coop + s[i:]
+open(p, 'w', encoding='utf8').write(s)
+print('coop ok', len(s))

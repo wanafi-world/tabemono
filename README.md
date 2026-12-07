@@ -11,3 +11,10 @@ iPad で遊べる、たべものキャラの ぼうけんゲーム。
   1. `python3 tools/add_cloud_save.py ../game/tabemono-game.html index.html`
   2. `python3 tools/bump.py "変わったこと"`
   3. commit → push。iPad に「🆕 新しい ゲームが あるよ」が出ます。
+
+## テスト版（/test/）と 協力プレイ
+- テスト版：`https://wanafi-world.github.io/tabemono/test/`。セーブは本番と別（この iPad の中は `tabemonot_*`、クラウドは `fam/<家族ID>/tm` と `ts`）。はじめて開くと本番のセーブを写して始まる。
+- 作り方：`python3 tools/make_test.py ../game/test/tabemono-game-test.html "変わったこと"` → commit → push（test/index.html と test/version.json ができる）。
+- 協力プレイ（`coop.js`）：`tools/add_coop.py` がゲーム本体の `{ }` の中に入れる（本体の変数を使うため）。拠点の「🤝 いっしょに」で同じあいことばの iPad をさそう → さそった人（ホスト）が冷蔵庫からステージを選ぶと、2台が同じ地図で始まる。
+  - 敵はホストの iPad が動かし、もう1台はそのまねをする（こうげきはホストに送る）。宝箱・おり・でぐちは2人で共有。お金はひろった人のもの。やられても5秒で相方のそばにふっかつ。ボスのへやは まだひとりだけ。
+  - 通信：`fam/<家族ID>/room_t/`（本番に入れたら `room`）の `p/<id>`（いる人）・`s/<id>`（1秒に10回の位置など。JSON文字列）・`co/<push>`（合図）。
