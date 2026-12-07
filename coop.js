@@ -161,6 +161,7 @@
     switch(m.ty){
       case 'bye': gone(from, 'やめたよ'); return;
       case 'start': if(from === CO.hostId) joinStart(d); return;
+      case 'old': toast(CO.mem[from].n + ' の iPad が ふるい ゲームの ままだよ（いっしょに 入れなかった）。むこうで ゲームを ひらきなおしてね', 6000); return;
       case 'nojoin': toast(CO.mem[from].n + ' は まだ ほかの ことを しているよ'); return;
       case 'hits': if(CO.host && d.run === CO.run) applyHits(d.h || []); return;
       case 'obj': if(d.run === CO.run) remoteObj(from, d.k, d.i); return;
@@ -176,14 +177,15 @@
       if(STAGES[sid].boss){ CO.run = null; toast('ボスの へやは ひとりで いどもう（いっしょは まだ できないよ）', 4000); oStart(id); return; }
       const seed = 1 + Math.floor(Math.random() * 2147483000);
       srnd = seed; CO.run = seed; oStart(id); afterStart();
-      sendAll('start', { id: sid, seed });
+      sendAll('start', { id: sid, seed, v: typeof GAME_VER !== 'undefined' ? GAME_VER : 0 });
       return;
     }
     if(CO.on && !CO.host) toast('ひとりで いくよ（いっしょに いくときは ' + (CO.mem[CO.hostId] ? CO.mem[CO.hostId].n : 'ホスト') + ' が えらぶよ）', 4000);
     CO.run = null; oStart(id);
   };
   function joinStart(d){
-    if(!STAGES[d.id]) return;
+    if(!STAGES[d.id]){ send(CO.hostId, 'old', { v: typeof GAME_VER !== 'undefined' ? GAME_VER : 0 }); toast('この iPad には まだ その ステージが ないよ。ゲームを ひらきなおして あたらしく してね', 6000); return; }
+    if(d.v && typeof GAME_VER !== 'undefined' && d.v !== GAME_VER) toast('ゲームの バージョンが ちがうよ（' + GAME_VER + ' と ' + d.v + '）。うまく いかない ときは 2だいとも ゲームを ひらきなおしてね', 6000);
     const hn = CO.mem[CO.hostId] ? CO.mem[CO.hostId].n : 'ホスト';
     if(scene !== 'base' || state !== 'play'){ send(CO.hostId, 'nojoin'); toast(hn + ' が ' + STAGES[d.id].name + ' に 入ったよ。拠点に もどったら つぎは いっしょに 入れるよ', 4500); return; }
     closeLobby(); document.querySelectorAll('.tbov').forEach(e => e.remove());
