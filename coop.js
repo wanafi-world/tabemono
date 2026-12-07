@@ -1,23 +1,25 @@
-// たべもの探検隊 — 協力プレイ（同じ あいことばの iPad 2台で、同じステージを いっしょに あそぶ）
+// たべもの探検隊 — 協力プレイ（同じ あいことばの iPad 2〜4台で、同じステージを いっしょに あそぶ）
 // tools/add_coop.py が ゲーム本体の { } の中（さいご）に 入れる。ゲームの関数（startStage / damage / kill / update / drawUI / press）を包んで動く。
-// 本体には tools/add_coop.py が、小さな差しこみ（敵のねらい・やられたとき・相方の表示・宝箱/でぐちの共有）を入れる。
+// 本体には add_coop.py が、小さな差しこみ（敵のねらい・やられたとき・なかまの表示・宝箱/でぐちの共有）を入れる。
 //
+// グループ：さそった人が「ホスト」。ホストが ステージを えらび、敵を 動かす。ほかの人（ゲスト）は ホストの 敵を まねする。
 // Firebase：fam/<家族ID>/<ROOM>/
-//   p/<me> = { n:名前, ch, sc:場所, w:いっしょの相手, v, t }   ← いる人の一覧（切れたら消える）
-//   s/<me> = { run, p:{自分の位置など}, e:[[敵], …], d:[たおした敵] }  ← いっしょのときだけ 1秒に10回
-//   co/<push> = { to, from, ty, d, t }                         ← 合図（さそう・はじめる・こうげき・宝箱…）
+//   p/<me> = { n:名前, ch, sc:場所, w:グループのホストID, c:人数, v, t }   ← いる人の一覧（切れたら消える）
+//   s/<me> = { run, j:JSON }  j = { p:自分, e:[敵], d:[たおした敵], x:[ホッチキスの たま] } ← グループのときだけ 1秒に10回
+//   co/<push> = { to, from, ty, d:JSON, t }                         ← 合図（さそう・はじめる・こうげき・宝箱…）
 (function(){
   'use strict';
   const TB = window.TB;
   if(!TB || !TB.rtdb || typeof startStage !== 'function') return;
-  const db = TB.rtdb, ROOM = (TB.cfg && TB.cfg.room) || 'room', PROTO = 1;
+  const db = TB.rtdb, ROOM = (TB.cfg && TB.cfg.room) || 'room', PROTO = 2, MAXN = 4;
   const me = Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-3);
   const now = () => Date.now();
   const r1 = v => Math.round(v * 10) / 10, r0 = v => Math.round(v);
 
+  // mem: グループの ほかの人 { id: { n:名前, ps:さいごの ようす, at:受けとった時こく, q:かく用の すがた } }
   const CO = window.CO = {
-    on: false, host: false, partner: null, pname: '', run: null,
-    proxy: null, ps: null, psAt: 0, dead: {}, hits: [], peers: {},
+    on: false, host: false, hostId: null, mem: {}, run: null,
+    dead: {}, hits: [], peers: {},
     get guest(){ return this.on && !this.host && this.inRun(); },
   };
   let root = null, started = false;
@@ -32,9 +34,16 @@
     d.textContent = t; d.style.opacity = '1';
     clearTimeout(d._t); d._t = setTimeout(() => { d.style.opacity = '0'; }, ms || 3200);
   }
+  CO.toast = toast;
   const esc = TB.esc || (t => String(t));
   const chName = k => (typeof CHAR !== 'undefined' && CHAR[k] ? CHAR[k].name : k);
   const fresh = p => p && now() - p.at < 20000;
+  const ids = () => Object.keys(CO.mem);
+  const names = () => ids().map(k => CO.mem[k].n).join('・');
+  CO.count = () => CO.on ? ids().length + 1 : 1;
+  const inRunM = m => !!(m && CO.run && m.ps && m.ps.run === CO.run && now() - m.at < 6000);
+  // ステージに いっしょに いる なかま（かく用の すがた q を もっている）
+  CO.here = () => scene === 'stage' && CO.run ? ids().map(k => CO.mem[k]).filter(m => inRunM(m) && m.q) : [];
 
   // ---------- つなぐ ----------
   async function start(){
@@ -48,7 +57,7 @@
     const pRef = root.child('p');
     const onP = s => { if(s.key === me) return; const v = s.val(); if(!v || v.v !== PROTO) return; CO.peers[s.key] = Object.assign({ at: now() }, v); refreshLobby(); };
     pRef.on('child_added', onP); pRef.on('child_changed', onP);
-    pRef.on('child_removed', s => { delete CO.peers[s.key]; if(s.key === CO.partner) unpair('いなくなったよ'); refreshLobby(); });
+    pRef.on('child_removed', s => { delete CO.peers[s.key]; gone(s.key, 'いなくなったよ'); refreshLobby(); });
     const coRef = root.child('co');
     // 10分より古い合図を そうじ
     try{
@@ -58,13 +67,13 @@
     }catch(e){}
     const startKey = coRef.push().key;
     coRef.orderByKey().startAt(startKey).on('child_added', s => { const v = s.val(); if(v && v.to === me) onMsg(v); });
-    presence(); setInterval(presence, 5000);
+    presence(true); setInterval(() => presence(), 5000);
   }
   let lastPres = '';
   function presence(force){
     if(!root) return;
     if(!force && now() - (presence.chk || 0) < 500) return; presence.chk = now();
-    const d = { n: TB.name() || 'だれか', ch: (typeof SAVE !== 'undefined' && SAVE.ch) || 'bread', sc: scene === 'stage' && state === 'play' ? 'stage' : 'base', w: CO.partner || '', v: PROTO };
+    const d = { n: TB.name() || 'だれか', ch: (typeof SAVE !== 'undefined' && SAVE.ch) || 'bread', sc: scene === 'stage' && state === 'play' ? 'stage' : 'base', w: CO.on ? (CO.host ? me : CO.hostId) : '', c: CO.count(), v: PROTO };
     const k = JSON.stringify(d);
     if(!force && k === lastPres && now() - (presence.at || 0) < 4500) return;
     lastPres = k; presence.at = now();
@@ -77,24 +86,46 @@
     r.set({ to, from: me, ty, d: JSON.stringify(d === undefined ? null : d), t: firebase.database.ServerValue.TIMESTAMP }).catch(()=>{});
     setTimeout(() => { r.remove().catch(()=>{}); }, 30000);
   }
+  const sendAll = (ty, d) => { for(const k of ids()) send(k, ty, d); };
 
-  // ---------- ペア ----------
-  function pair(pid, host, name){
-    CO.on = true; CO.host = host; CO.partner = pid; CO.pname = name || (CO.peers[pid] && CO.peers[pid].n) || 'なかま';
-    CO.ps = null; CO.proxy = null;
-    if(root){ const ref = root.child('s/' + pid); CO._off && CO._off(); const h = s => onState(s.val()); ref.on('value', h); CO._off = () => ref.off('value', h); }
-    presence(true); refreshLobby();
-    toast('🤝 ' + CO.pname + ' と いっしょに あそぶよ！' + (host ? '　冷蔵庫から ステージを えらんでね' : '　' + CO.pname + ' が ステージを えらぶのを まってね'), 4500);
+  // ---------- グループ ----------
+  function listen(k){
+    const m = CO.mem[k]; if(!m || m.off || !root) return;
+    const ref = root.child('s/' + k), h = s => onState(k, s.val());
+    ref.on('value', h); m.off = () => ref.off('value', h);
   }
-  function unpair(why, quiet){
+  function addMem(k, n){
+    if(k === me) return;
+    if(!CO.mem[k]) CO.mem[k] = { id: k, n: n || 'なかま', ps: null, at: 0, q: null };
+    else if(n) CO.mem[k].n = n;
+    listen(k);
+  }
+  function dropMem(k){ const m = CO.mem[k]; if(!m) return; m.off && m.off(); delete CO.mem[k]; }
+  function setGroup(host, hostId, list){ // list: { id: 名前 }（自分も 入っていてよい）
+    const was = CO.on;
+    CO.on = true; CO.host = host; CO.hostId = hostId;
+    for(const k of ids()) if(!(k in list)) dropMem(k);
+    for(const k in list) addMem(k, list[k]);
+    presence(true); refreshLobby();
+    return !was;
+  }
+  function groupList(){ const o = { [me]: TB.name() || 'だれか' }; for(const k of ids()) o[k] = CO.mem[k].n; return o; }
+  function leave(quiet){
     if(!CO.on) return;
-    const n = CO.pname;
-    if(!quiet && CO.partner) send(CO.partner, 'bye');
-    CO._off && CO._off(); CO._off = null;
-    CO.on = false; CO.host = false; CO.partner = null; CO.ps = null; CO.proxy = null;
+    if(!quiet) sendAll('bye');
+    for(const k of ids()) dropMem(k);
+    CO.on = false; CO.host = false; CO.hostId = null;
     if(root) root.child('s/' + me).remove().catch(()=>{});
     presence(true); refreshLobby();
-    if(why) toast(n + ' が ' + why + '。ひとりで つづけよう', 4000);
+  }
+  function gone(k, why){
+    const m = CO.mem[k]; if(!m) return;
+    const n = m.n;
+    if(!CO.host && k === CO.hostId){ leave(true); toast(n + ' が ' + why + '。ひとりで つづけよう', 4000); return; }
+    dropMem(k);
+    if(CO.host){ if(!ids().length) leave(true); else sendAll('grp', { list: groupList() }); }
+    refreshLobby();
+    toast(n + ' が ' + why + (CO.on ? '' : '。ひとりで つづけよう'), 4000);
   }
 
   // ---------- 合図 ----------
@@ -104,17 +135,35 @@
       case 'inv':
         if(CO.on){ send(from, 'busy'); return; }
         askInvite(from, d.n || 'なかま'); return;
-      case 'acc': if(!CO.on && CO.inviting === from){ CO.inviting = null; closeLobby(); pair(from, true, d.n); } return;
-      case 'no': if(CO.inviting === from){ CO.inviting = null; toast((d.n || 'なかま') + ' は いまは あそべないみたい'); refreshLobby(); } return;
-      case 'busy': if(CO.inviting === from){ CO.inviting = null; toast('いまは ほかの人と あそんでいるみたい'); refreshLobby(); } return;
+      case 'acc':
+        if(CO.inviting && CO.inviting[from] && (!CO.on || CO.host)){
+          delete CO.inviting[from];
+          if(CO.count() >= MAXN){ send(from, 'full'); return; }
+          const first = !CO.on;
+          setGroup(true, me, Object.assign(groupList(), { [from]: d.n || 'なかま' }));
+          sendAll('grp', { list: groupList() });
+          toast('🤝 ' + (d.n || 'なかま') + ' が きたよ！（' + CO.count() + '人）' + (first ? '　冷蔵庫から ステージを えらんでね' : ''), 4000);
+        }
+        return;
+      case 'no': if(CO.inviting && CO.inviting[from]){ delete CO.inviting[from]; toast((d.n || 'なかま') + ' は いまは あそべないみたい'); refreshLobby(); } return;
+      case 'busy': if(CO.inviting && CO.inviting[from]){ delete CO.inviting[from]; toast('いまは ほかの グループで あそんでいるみたい'); refreshLobby(); } return;
+      case 'grp': // ホストから：グループの メンバー
+        if(CO.on && CO.host) return;
+        if(CO.on && CO.hostId !== from) return;
+        if(!CO.on && CO.joining !== from) return;
+        CO.joining = null;
+        if(!d.list || !(me in d.list)){ leave(true); return; }
+        if(setGroup(false, from, d.list)) toast('🤝 ' + Object.keys(d.list).filter(k => k !== me).map(k => d.list[k]).join('・') + ' と いっしょ！ ' + (d.list[from] || '') + ' が ステージを えらぶのを まってね', 4500);
+        return;
+      case 'full': if(CO.joining === from){ CO.joining = null; toast('いっぱい（' + MAXN + '人まで）だったよ'); } return;
     }
-    if(from !== CO.partner) return;
+    if(!CO.on || !CO.mem[from]) return;
     switch(m.ty){
-      case 'bye': unpair('やめたよ', true); return;
-      case 'start': joinStart(d); return;
-      case 'nojoin': toast(CO.pname + ' は まだ ほかの ことを しているよ（ひとりで スタート）'); return;
+      case 'bye': gone(from, 'やめたよ'); return;
+      case 'start': if(from === CO.hostId) joinStart(d); return;
+      case 'nojoin': toast(CO.mem[from].n + ' は まだ ほかの ことを しているよ'); return;
       case 'hits': if(CO.host && d.run === CO.run) applyHits(d.h || []); return;
-      case 'obj': if(d.run === CO.run) remoteObj(d.k, d.i); return;
+      case 'obj': if(d.run === CO.run) remoteObj(from, d.k, d.i); return;
     }
   }
 
@@ -126,37 +175,45 @@
       if(STAGES[sid].boss){ CO.run = null; toast('ボスの へやは ひとりで いどもう（いっしょは まだ できないよ）', 4000); oStart(id); return; }
       const seed = 1 + Math.floor(Math.random() * 2147483000);
       srnd = seed; CO.run = seed; oStart(id); afterStart();
-      send(CO.partner, 'start', { id: sid, seed });
+      sendAll('start', { id: sid, seed });
       return;
     }
+    if(CO.on && !CO.host) toast('ひとりで いくよ（いっしょに いくときは ' + (CO.mem[CO.hostId] ? CO.mem[CO.hostId].n : 'ホスト') + ' が えらぶよ）', 4000);
     CO.run = null; oStart(id);
   };
   function joinStart(d){
     if(!STAGES[d.id]) return;
-    if(scene !== 'base' || state !== 'play'){ send(CO.partner, 'nojoin'); toast(CO.pname + ' が ' + STAGES[d.id].name + ' に 入ったよ。拠点に もどったら つぎは いっしょに 入れるよ', 4500); return; }
-    closeLobby();
+    const hn = CO.mem[CO.hostId] ? CO.mem[CO.hostId].n : 'ホスト';
+    if(scene !== 'base' || state !== 'play'){ send(CO.hostId, 'nojoin'); toast(hn + ' が ' + STAGES[d.id].name + ' に 入ったよ。拠点に もどったら つぎは いっしょに 入れるよ', 4500); return; }
+    closeLobby(); document.querySelectorAll('.tbov').forEach(e => e.remove());
     srnd = d.seed; CO.run = d.seed; oStart(d.id); afterStart();
-    banner = { t: 3, text: STAGES[d.id].name, sub: CO.pname + ' と いっしょに ぼうけん！' };
+    banner = { t: 3, text: STAGES[d.id].name, sub: names() + ' と いっしょに ぼうけん！' };
   }
   function afterStart(){
     enemies.forEach((e, i) => { e.cid = i; });
     objs.forEach((o, i) => { o.oid = i; });
-    CO.dead = {}; CO.hits = []; CO.shotGot = {}; CO.proxy = null; CO.sendT = 0;
+    CO.dead = {}; CO.hits = []; CO.shotGot = {}; CO.sendT = 0;
+    for(const k of ids()) CO.mem[k].q = null;
     P.downT = 0;
     presence(true);
   }
-  CO.inRun = function(){ return !!(CO.on && CO.run && scene === 'stage' && CO.ps && CO.ps.run === CO.run && now() - CO.psAt < 6000); };
+  CO.inRun = function(){
+    if(!CO.on || !CO.run || scene !== 'stage') return false;
+    if(!CO.host) return inRunM(CO.mem[CO.hostId]);
+    return ids().some(k => inRunM(CO.mem[k]));
+  };
 
-  // ---------- 相方の ようす ----------
-  function onState(w){
+  // ---------- なかまの ようす ----------
+  function onState(k, w){
+    const m = CO.mem[k]; if(!m) return;
     let v = null; try{ v = w && w.j ? JSON.parse(w.j) : null; }catch(e){}
-    if(!v){ CO.ps = null; return; }
-    CO.ps = v; CO.psAt = now();
-    if(v.run !== CO.run){ CO.proxy = null; return; }
+    if(!v){ m.ps = null; return; }
+    m.ps = v; m.at = now();
+    if(v.run !== CO.run){ m.q = null; return; }
     const p = v.p; if(!p) return;
-    let q = CO.proxy;
+    let q = m.q;
     if(!q || q.ch !== p.ch){
-      q = CO.proxy = { x: p.x, y: p.y, vx: 0, vy: 0, face: 1, onGround: true, hp: 1, maxHp: 1, st: CHAR[p.ch] || CHAR.bread, ch: p.ch, inv: 0, walk: 0, atk: null, slide: 0, w: 44, h: 100, skewer: null, cface: 1, recoil: 0 };
+      q = m.q = { x: p.x, y: p.y, vx: 0, vy: 0, face: 1, onGround: true, hp: 1, maxHp: 1, st: CHAR[p.ch] || CHAR.bread, ch: p.ch, inv: 0, walk: 0, atk: null, slide: 0, w: 44, h: 100, skewer: null, cface: 1, recoil: 0 };
     }
     q.tx = p.x; q.ty = p.y; q.vx = p.vx; q.vy = p.vy; q.at = now();
     q.face = p.f; q.onGround = !!p.og; q.hp = p.hp; q.maxHp = p.mh; q.walk = p.wk; q.slide = p.sl || 0; q.cling = p.cl || null; q.cface = p.cf || 1;
@@ -168,13 +225,14 @@
       if(!q.atk || q.atk.w !== p.a[0] || q.atk.step !== p.a[1] || Math.abs(q.atk.t - p.a[2]) > .15) q.atk = { w: p.a[0], a, t: p.a[2], ang: p.a[3], step: p.a[1], done: true, mi: 99 };
     } else if(q.atk && !p.a) q.atk = null;
   }
-  function tickProxy(dt){
-    const q = CO.proxy; if(!q || !CO.inRun()) return;
-    const age = Math.min(.2, (now() - q.at) / 1000);
-    const gx = q.tx + q.vx * age, gy = q.ty + q.vy * age, k = Math.min(1, dt * 14);
-    if(Math.hypot(gx - q.x, gy - q.y) > 600){ q.x = gx; q.y = gy; } else { q.x += (gx - q.x) * k; q.y += (gy - q.y) * k; }
-    if(q.atk){ q.atk.t += dt; if(q.atk.t >= q.atk.a.dur) q.atk = null; }
-    q.inv = q.down ? 1 : q.dinv; // 点めつ
+  function tickProxies(dt){
+    for(const m of CO.here()){
+      const q = m.q, age = Math.min(.2, (now() - q.at) / 1000);
+      const gx = q.tx + q.vx * age, gy = q.ty + q.vy * age, k = Math.min(1, dt * 14);
+      if(Math.hypot(gx - q.x, gy - q.y) > 600){ q.x = gx; q.y = gy; } else { q.x += (gx - q.x) * k; q.y += (gy - q.y) * k; }
+      if(q.atk){ q.atk.t += dt; if(q.atk.t >= q.atk.a.dur) q.atk = null; }
+      q.inv = q.down ? 1 : q.dinv;
+    }
   }
 
   // ---------- 自分の ようすを 送る ----------
@@ -189,35 +247,39 @@
   function sendState(){
     if(!root || !CO.on || !CO.run || scene !== 'stage') return;
     const s = { run: CO.run, p: myState(), t: now() };
-    if(CO.host && CO.proxy){
-      const q = CO.proxy, e = [];
-      for(const en of enemies){
-        if(en.dead || en.cid === undefined) continue;
-        if(Math.abs(en.x - q.x) > 1700 && Math.abs(en.x - P.x) > 400) continue;
-        if(Math.abs(en.y - q.y) > 1100 && Math.abs(en.y - P.y) > 400) continue;
-        const fl = (en.windup > 0 ? 1 : 0) | (en.lunge > 0 ? 2 : 0) | (en.stun > 0 ? 4 : 0) | (en.pin > 0 ? 8 : 0) | (en.frozen > 0 ? 16 : 0) | (en.skew ? 32 : 0) | (en.hang ? 64 : 0) | (en.falling ? 128 : 0) | (en.roll > 0 ? 256 : 0) | (en.spin > 0 ? 512 : 0);
-        e.push([en.cid, r0(en.x), r0(en.y), en.face, fl, Math.max(0, Math.ceil(en.hp)), en.srot ? r1(en.srot) : 0]);
+    if(CO.host){
+      const here = CO.here();
+      if(here.length){
+        const e = [];
+        for(const en of enemies){
+          if(en.dead || en.cid === undefined) continue;
+          let near = Math.abs(en.x - P.x) < 400 && Math.abs(en.y - P.y) < 400;
+          for(const m of here) if(Math.abs(en.x - m.q.x) < 1700 && Math.abs(en.y - m.q.y) < 1100){ near = true; break; }
+          if(!near) continue;
+          const fl = (en.windup > 0 ? 1 : 0) | (en.lunge > 0 ? 2 : 0) | (en.stun > 0 ? 4 : 0) | (en.pin > 0 ? 8 : 0) | (en.frozen > 0 ? 16 : 0) | (en.skew ? 32 : 0) | (en.hang ? 64 : 0) | (en.falling ? 128 : 0) | (en.roll > 0 ? 256 : 0) | (en.spin > 0 ? 512 : 0);
+          e.push([en.cid, r0(en.x), r0(en.y), en.face, fl, Math.max(0, Math.ceil(en.hp)), en.srot ? r1(en.srot) : 0]);
+        }
+        s.e = e; s.d = Object.keys(CO.dead).map(k => [+k, CO.dead[k]]);
+        if(typeof eshots !== 'undefined') s.x = eshots.filter(t => !t.dead).map(t => { if(!t.sid) t.sid = CO.shotN = (CO.shotN || 0) + 1; return [t.sid, r0(t.x), r0(t.y), r0(t.vx), t.dmg | 0]; });
       }
-      s.e = e; s.d = Object.keys(CO.dead).map(k => [+k, CO.dead[k]]);
-      if(typeof eshots !== 'undefined') s.x = eshots.filter(t => !t.dead).map(t => { if(!t.sid) t.sid = CO.shotN = (CO.shotN || 0) + 1; return [t.sid, r0(t.x), r0(t.y), r0(t.vx), t.dmg | 0]; });
     }
     // Firebase は 配列や null を 形を かえて しまうので、JSON の 文字に して 送る
     root.child('s/' + me).set({ run: CO.run, j: JSON.stringify(s) }).catch(()=>{});
-    if(CO.hits.length){ send(CO.partner, 'hits', { run: CO.run, h: CO.hits }); CO.hits = []; }
+    if(CO.hits.length && CO.hostId){ send(CO.hostId, 'hits', { run: CO.run, h: CO.hits }); CO.hits = []; }
   }
 
-  // ---------- 敵（相方の iPad は、ホストの 敵を まねする） ----------
+  // ---------- 敵（ゲストの iPad は、ホストの 敵を まねする） ----------
   CO.tgt = function(e, P0){
-    const q = CO.proxy;
-    if(!q || q.down || !CO.host || !CO.inRun()) return P0;
-    const d0 = Math.hypot(e.x - P0.x, e.y - P0.y) + (P0.downT > 0 ? 5000 : 0), d1 = Math.hypot(e.x - q.x, e.y - q.y);
-    if(d1 >= d0) return P0;
-    const t = CO.tproxy || (CO.tproxy = {});
-    Object.assign(t, { x: q.x, y: q.y, vx: q.vx, vy: q.vy, face: q.face, inv: 99, slide: 0, roll: 0, st: q.st, ch: q.ch, w: 44, h: 100, hp: 1, maxHp: 1, skewer: null, onGround: q.onGround, shield: 0 });
+    if(!CO.host) return P0;
+    let best = null, bd = Math.hypot(e.x - P0.x, e.y - P0.y) + (P0.downT > 0 ? 5000 : 0);
+    for(const m of CO.here()){ const q = m.q; if(q.down) continue; const d = Math.hypot(e.x - q.x, e.y - q.y); if(d < bd){ bd = d; best = q; } }
+    if(!best) return P0;
+    const t = best.tp || (best.tp = {});
+    Object.assign(t, { x: best.x, y: best.y, vx: best.vx, vy: best.vy, face: best.face, inv: 99, slide: 0, roll: 0, st: best.st, ch: best.ch, w: 44, h: 100, hp: 1, maxHp: 1, skewer: null, onGround: best.onGround, shield: 0 });
     return t;
   };
   CO.puppets = function(dt){
-    const s = CO.ps, map = {};
+    const hm = CO.mem[CO.hostId], s = hm && hm.ps, map = {};
     if(s && s.e) for(const a of s.e) map[a[0]] = a;
     const dead = {}; if(s && s.d) for(const [k, dir] of s.d) dead[k] = dir;
     for(const e of enemies){
@@ -245,7 +307,7 @@
         if(t){ if(Math.abs(t.x - x) > 80) t.x = x; }
         else eshots.push({ sid, x, y, vx, t: 0, dmg });
       }
-      for(const t of eshots) if(t.sid && !live[t.sid] && !t.dead && now() - CO.psAt < 1000) t.dead = 1;
+      for(const t of eshots) if(t.sid && !live[t.sid] && !t.dead && now() - hm.at < 1000) t.dead = 1;
     }
   };
   const oDamage = damage;
@@ -273,14 +335,15 @@
   }
 
   // ---------- 宝箱・おり・でぐちを 共有 ----------
-  CO.obj = function(k, o){ if(CO.on && CO.run && CO.partner && o && o.oid !== undefined) send(CO.partner, 'obj', { run: CO.run, k, i: o.oid }); };
-  function remoteObj(k, i){
+  CO.obj = function(k, o){ if(CO.on && CO.run && o && o.oid !== undefined) sendAll('obj', { run: CO.run, k, i: o.oid }); };
+  function remoteObj(from, k, i){
     const o = objs[i]; if(!o || scene !== 'stage') return;
-    if(k === 'chest' && !o.open){ o.rOpen = true; toast('🎁 ' + CO.pname + ' が たからばこを あけたよ'); }
+    const who = CO.mem[from] ? CO.mem[from].n : 'なかま';
+    if(k === 'chest' && !o.open){ o.rOpen = true; toast('🎁 ' + who + ' が たからばこを あけたよ'); }
     if(k === 'cage' && !o.broken){
       o.hp = 0; o.broken = true; o.freeT = 0; rescued = true; SFX.fanfare(); shake = 16;
       for(let j = 0; j < 40; j++) parts.push(part(o.x, o.y - 80, ['#ffe27a', '#ff8a8a', '#fff'][j % 3], 600));
-      banner = { t: 3.2, text: CH[o.ally].name + 'を たすけた！', sub: CO.pname + ' が おりを こわしたよ' }; dropCoins(o.x, o.y - 80, 8);
+      banner = { t: 3.2, text: CH[o.ally].name + 'を たすけた！', sub: who + ' が おりを こわしたよ' }; dropCoins(o.x, o.y - 80, 8);
     }
     if(k === 'exit'){
       for(const c of objs){
@@ -294,13 +357,18 @@
   CO.cage = o => CO.obj('cage', o);
 
   // ---------- やられても ふっかつ ----------
+  CO.buddy = function(pick){ // いちばん 近い（pick='top' なら いちばん 上の）げんきな なかま
+    let best = null, bd = 1e9;
+    for(const m of CO.here()){ if(m.q.down) continue; const d = pick === 'top' ? m.q.y : Math.hypot(m.q.x - P.x, m.q.y - P.y); if(d < bd){ bd = d; best = m; } }
+    return best;
+  };
   CO.down = function(){
     if(P.downT > 0) return true;
     if(!CO.inRun()) return false;
     P.downT = 5; P.hp = 0; P.inv = 6; P.atk = null; dropSkewer(); P.cling = null;
     SFX.hurt(); shake = Math.max(shake, 14);
     for(let i = 0; i < 30; i++) parts.push(part(P.x, P.y - 60, i % 2 ? '#fbf8f2' : '#b97a3a', 420));
-    banner = { t: 2.5, text: 'やられた！', sub: '5びょうで ' + CO.pname + ' の そばに ふっかつ' };
+    banner = { t: 2.5, text: 'やられた！', sub: '5びょうで なかまの そばに ふっかつ' };
     return true;
   };
   function tickDown(dt){
@@ -308,8 +376,8 @@
     P.downT -= dt; P.atk = null; P.inv = Math.max(P.inv, .5);
     if(P.downT <= 0 && state === 'play'){
       P.downT = 0; P.hp = Math.ceil(P.maxHp * .6); P.inv = 2;
-      const q = CO.inRun() && CO.proxy;
-      if(q && !q.down){ P.x = q.x; P.y = q.y - 4; }
+      const b = CO.buddy();
+      if(b){ P.x = b.q.x; P.y = b.q.y - 4; }
       P.vx = 0; P.vy = 0; SFX.heal();
       for(let i = 0; i < 24; i++) parts.push(Object.assign(part(P.x, P.y - 60, '#9dff9d', 300), { g: -200 }));
       banner = { t: 2, text: 'ふっかつ！', sub: 'HP が すこし もどったよ' };
@@ -319,10 +387,13 @@
   press = function(id){ if(P && P.downT > 0 && id !== 'jump') return; return oPress(id); };
 
   // ---------- 毎フレーム ----------
+  const hooks = [];
+  CO.onTick = f => hooks.push(f); // ほかの しかけ（のぼるステージ など）が 使う
   const oUpdate = update;
   update = function(dt){
-    if(CO.on && scene === 'stage' && state === 'play'){ tickDown(dt); tickProxy(dt); }
+    if(CO.on && scene === 'stage' && state === 'play'){ tickDown(dt); tickProxies(dt); }
     oUpdate(dt);
+    if(scene === 'stage' && state === 'play') for(const f of hooks) try{ f(dt); }catch(e){ console.warn(e); }
     if(CO.on && scene === 'stage'){
       CO.sendT = (CO.sendT || 0) + dt;
       if(CO.sendT >= .1){ CO.sendT = 0; sendState(); }
@@ -330,57 +401,67 @@
     presence();
   };
 
-  // ---------- 相方を かく ----------
+  // ---------- なかまを かく ----------
   const noAim = () => null;
+  const COLS = ['#7fd4ff', '#ffb36b', '#b9f07a'];
+  const colOf = m => COLS[Math.max(0, ids().indexOf(m.id)) % COLS.length];
   CO.drawPartner = function(){
-    const q = CO.proxy; if(!q || scene !== 'stage' || !CO.inRun()) return;
-    const sP = P, sL = LOADOUTS, sl = lo, sA = aimRaw;
-    c.save();
-    try{
-      P = q; LOADOUTS = [q.ld]; lo = 0; aimRaw = noAim;
-      if(q.down) c.globalAlpha = .35;
-      drawFighter();
-    }catch(e){ console.warn(e); }
-    finally{ P = sP; LOADOUTS = sL; lo = sl; aimRaw = sA; c.restore(); }
-    for(const s of q.shots || []){
-      c.fillStyle = s[2] === 1 ? '#ffd34d' : '#fff6d8'; c.strokeStyle = 'rgba(60,40,20,.5)'; c.lineWidth = 2;
-      c.beginPath(); c.arc(s[0], s[1], s[2] === 1 ? 16 : 9, 0, 7); c.fill(); c.stroke();
+    if(scene !== 'stage') return;
+    for(const m of CO.here()){
+      const q = m.q, sP = P, sL = LOADOUTS, sl = lo, sA = aimRaw;
+      c.save();
+      try{
+        P = q; LOADOUTS = [q.ld]; lo = 0; aimRaw = noAim;
+        if(q.down) c.globalAlpha = .35;
+        drawFighter();
+      }catch(e){ console.warn(e); }
+      finally{ P = sP; LOADOUTS = sL; lo = sl; aimRaw = sA; c.restore(); }
+      for(const s of q.shots || []){
+        c.fillStyle = s[2] === 1 ? '#ffd34d' : '#fff6d8'; c.strokeStyle = 'rgba(60,40,20,.5)'; c.lineWidth = 2;
+        c.beginPath(); c.arc(s[0], s[1], s[2] === 1 ? 16 : 9, 0, 7); c.fill(); c.stroke();
+      }
+      const d = CH[q.ch] || { hh: 60 };
+      const ty = q.y - (d.hh + 34) * 2 * K - 40;
+      c.font = '900 22px "Zen Maru Gothic",sans-serif'; c.textAlign = 'center'; c.lineWidth = 6; c.strokeStyle = '#1c1a17';
+      const label = q.down ? '💤 ' + m.n : m.n;
+      c.strokeText(label, q.x, ty); c.fillStyle = colOf(m); c.fillText(label, q.x, ty);
+      c.fillStyle = 'rgba(20,18,40,.7)'; c.fillRect(q.x - 40, ty + 8, 80, 9);
+      c.fillStyle = q.hp > q.maxHp * .3 ? '#3fbf6a' : '#e8413c'; c.fillRect(q.x - 39, ty + 9, 78 * Math.max(0, q.hp / (q.maxHp || 1)), 7);
     }
-    const d = CH[q.ch] || { hh: 60 };
-    const ty = q.y - (d.hh + 34) * 2 * K - 40;
-    c.font = '900 22px "Zen Maru Gothic",sans-serif'; c.textAlign = 'center'; c.lineWidth = 6; c.strokeStyle = '#1c1a17';
-    const label = q.down ? '💤 ' + CO.pname : CO.pname;
-    c.strokeText(label, q.x, ty); c.fillStyle = '#7fd4ff'; c.fillText(label, q.x, ty);
-    c.fillStyle = 'rgba(20,18,40,.7)'; c.fillRect(q.x - 40, ty + 8, 80, 9);
-    c.fillStyle = q.hp > q.maxHp * .3 ? '#3fbf6a' : '#e8413c'; c.fillRect(q.x - 39, ty + 9, 78 * Math.max(0, q.hp / (q.maxHp || 1)), 7);
   };
   const oDrawUI = drawUI;
   drawUI = function(){
     oDrawUI();
     if(scene !== 'stage' || !CO.on) return;
     c.save();
-    const q = CO.proxy, inr = CO.inRun();
+    const here = CO.here();
     c.font = '900 15px "Zen Maru Gothic",sans-serif'; c.textAlign = 'left';
-    const txt = inr ? '🤝 ' + CO.pname + (q && q.down ? '（やられ中）' : '　HP ' + (q ? q.hp : '')) : '🤝 ' + CO.pname + '（ここには いないよ）';
-    const tw = c.measureText(txt).width + 24;
-    c.fillStyle = 'rgba(20,18,40,.7)'; c.beginPath(); c.roundRect(290, 18, tw, 34, 17); c.fill();
-    c.fillStyle = '#7fd4ff'; c.fillText(txt, 302, 41);
-    // 画面の そとに いるときは やじるし
-    if(q && inr){
-      const sx = (q.x - camX) * S, sy = (q.y - 60 - camY) * S;
-      if(sx < 0 || sx > W || sy < 0 || sy > H){
-        const cx = W / 2, cy = H / 2, ang = Math.atan2(sy - cy, sx - cx);
-        const m = 60, ex = Math.max(m, Math.min(W - m, cx + Math.cos(ang) * W)), ey = Math.max(m + 40, Math.min(H - m, cy + Math.sin(ang) * H));
-        c.translate(ex, ey); c.rotate(ang);
-        c.fillStyle = '#7fd4ff'; c.strokeStyle = '#1c1a17'; c.lineWidth = 3;
-        c.beginPath(); c.moveTo(22, 0); c.lineTo(-12, -16); c.lineTo(-4, 0); c.lineTo(-12, 16); c.closePath(); c.fill(); c.stroke();
-      }
+    let x = 290;
+    for(const k of ids()){
+      const m = CO.mem[k], hm = here.includes(m), q = m.q;
+      const txt = '🤝 ' + m.n + (!hm ? '（ここには いないよ）' : q.down ? '（やられ中）' : '　HP ' + q.hp);
+      const tw = c.measureText(txt).width + 24;
+      if(x + tw > W - 200) break;
+      c.fillStyle = 'rgba(20,18,40,.7)'; c.beginPath(); c.roundRect(x, 18, tw, 34, 17); c.fill();
+      c.fillStyle = colOf(m); c.fillText(txt, x + 12, 41);
+      x += tw + 8;
+    }
+    // 画面の そとに いる なかまには やじるし
+    for(const m of here){
+      const q = m.q, sx = (q.x - camX) * S, sy = (q.y - 60 - camY) * S;
+      if(sx >= 0 && sx <= W && sy >= 0 && sy <= H) continue;
+      const cx = W / 2, cy = H / 2, ang = Math.atan2(sy - cy, sx - cx);
+      const mm = 60, ex = Math.max(mm, Math.min(W - mm, cx + Math.cos(ang) * W)), ey = Math.max(mm + 40, Math.min(H - mm, cy + Math.sin(ang) * H));
+      c.save(); c.translate(ex, ey); c.rotate(ang);
+      c.fillStyle = colOf(m); c.strokeStyle = '#1c1a17'; c.lineWidth = 3;
+      c.beginPath(); c.moveTo(22, 0); c.lineTo(-12, -16); c.lineTo(-4, 0); c.lineTo(-12, 16); c.closePath(); c.fill(); c.stroke();
+      c.restore();
     }
     c.restore();
   };
 
   // ---------- 拠点の「🤝 いっしょに」 ----------
-  CO.label = () => CO.on ? '🤝 ' + CO.pname : '🤝 いっしょに';
+  CO.label = () => CO.on ? '🤝 ' + CO.count() + '人で あそぶ' : '🤝 いっしょに';
   let lobby = null;
   CO.openLobby = function(){
     if(typeof SFX !== 'undefined') SFX.pop();
@@ -394,39 +475,41 @@
     if(!lobby) return;
     const b = lobby.querySelector('#coBody'); if(!b) return;
     let h = '<h2>🤝 いっしょに あそぶ</h2>';
+    const canInvite = !CO.on || (CO.host && CO.count() < MAXN);
     if(!root){
       h += '<p>家族の あいことばを 入れると、ほかの iPad と いっしょに あそべるよ。<br><small>💾 セーブ の画面で 入れてね。</small></p>';
       b.innerHTML = h + '<div class="tbrow"><button class="tbb ok" id="coX">とじる</button></div>';
-    } else if(CO.on){
-      h += '<p><b>' + esc(CO.pname) + '</b> と いっしょ だよ。</p>';
-      h += CO.host ? '<p>冷蔵庫から ステージを えらぶと、' + esc(CO.pname) + ' も いっしょに 入るよ。</p>' : '<p>' + esc(CO.pname) + ' が ステージを えらぶと、いっしょに 入るよ。<br><small>（拠点で まっていてね）</small></p>';
-      h += '<p><small>てき・たからばこ・なかまの おりは 2人で いっしょ。お金は ひろった人の もの。やられても 5びょうで ふっかつ！</small></p>';
-      b.innerHTML = h + '<div class="tbrow"><button class="tbb bad sm" id="coBye">いっしょを やめる</button><button class="tbb ok" id="coX">とじる</button></div>';
-      b.querySelector('#coBye').onclick = () => { unpair(null); closeLobby(); toast('ひとりで あそぶよ'); };
-    } else {
-      const list = Object.keys(CO.peers).filter(k => fresh(CO.peers[k]));
-      if(!list.length){
-        h += '<p>いま あそんでいる 家族が いないよ。</p><p><small>もう1台の iPad で ゲームを ひらいてね（同じ あいことば）。ひらくと ここに 出てくるよ。</small></p>';
-      } else {
-        h += '<p>いっしょに あそぶ人を えらんでね。</p><div class="tbpl">';
+      b.querySelector('#coX').onclick = closeLobby; return;
+    }
+    if(CO.on){
+      h += '<p><b>' + esc(names()) + '</b> と いっしょ だよ（' + CO.count() + '人）。</p>';
+      h += CO.host ? '<p>冷蔵庫から ステージを えらぶと、みんな いっしょに 入るよ。</p>' : '<p>' + esc(CO.mem[CO.hostId] ? CO.mem[CO.hostId].n : 'ホスト') + ' が ステージを えらぶと、いっしょに 入るよ。<br><small>（拠点で まっていてね）</small></p>';
+      h += '<p><small>てき・たからばこ・なかまの おりは みんなで いっしょ。お金は ひろった人の もの。やられても 5びょうで ふっかつ！</small></p>';
+    }
+    if(canInvite){
+      const list = Object.keys(CO.peers).filter(k => fresh(CO.peers[k]) && !CO.mem[k]);
+      if(!list.length) h += CO.on ? '<p><small>ほかに あそんでいる 家族は いないよ（' + MAXN + '人まで いっしょに あそべるよ）。</small></p>' : '<p>いま あそんでいる 家族が いないよ。</p><p><small>ほかの iPad で ゲームを ひらいてね（同じ あいことば）。ひらくと ここに 出てくるよ。' + MAXN + '人まで いっしょに あそべるよ。</small></p>';
+      else {
+        h += '<p>' + (CO.on ? 'もっと さそう？' : 'いっしょに あそぶ人を えらんでね（' + MAXN + '人まで）。') + '</p><div class="tbpl">';
         for(const k of list){
-          const p = CO.peers[k], busy = !!p.w, where = p.sc === 'stage' ? 'ステージに いるよ' : '拠点に いるよ';
-          h += '<button class="tbb' + (CO.inviting === k ? ' pri' : '') + '" data-k="' + esc(k) + '"' + (busy ? ' disabled' : '') + '><b>' + esc(p.n) + '</b><span>' + esc(chName(p.ch)) + '・' + (busy ? 'ほかの人と あそんでいるよ' : CO.inviting === k ? 'へんじを まっているよ…' : where) + '</span></button>';
+          const p = CO.peers[k], busy = !!p.w, wait = CO.inviting && CO.inviting[k], where = p.sc === 'stage' ? 'ステージに いるよ' : '拠点に いるよ';
+          h += '<button class="tbb' + (wait ? ' pri' : '') + '" data-k="' + esc(k) + '"' + (busy ? ' disabled' : '') + '><b>' + esc(p.n) + '</b><span>' + esc(chName(p.ch)) + '・' + (busy ? 'ほかの グループで あそんでいるよ' : wait ? 'へんじを まっているよ…' : where) + '</span></button>';
         }
         h += '</div>';
       }
-      b.innerHTML = h + '<div class="tbrow"><button class="tbb ok" id="coX">とじる</button></div>';
-      b.querySelectorAll('[data-k]').forEach(el => el.onclick = () => {
-        const k = el.dataset.k; CO.inviting = k; send(k, 'inv', { n: TB.name() || 'だれか' }); refreshLobby();
-      });
-    }
+    } else if(CO.on && !CO.host) h += '<p><small>さそうのは ' + esc(CO.mem[CO.hostId] ? CO.mem[CO.hostId].n : 'ホスト') + ' だよ。</small></p>';
+    b.innerHTML = h + '<div class="tbrow">' + (CO.on ? '<button class="tbb bad sm" id="coBye">いっしょを やめる</button>' : '') + '<button class="tbb ok" id="coX">とじる</button></div>';
+    b.querySelectorAll('[data-k]').forEach(el => el.onclick = () => {
+      const k = el.dataset.k; CO.inviting = CO.inviting || {}; CO.inviting[k] = 1; send(k, 'inv', { n: TB.name() || 'だれか' }); refreshLobby();
+    });
+    const by = b.querySelector('#coBye'); if(by) by.onclick = () => { leave(false); closeLobby(); toast('ひとりで あそぶよ'); };
     b.querySelector('#coX').onclick = closeLobby;
   }
   function askInvite(from, name){
     const ov = TB.overlay('<h2>🤝 さそわれたよ！</h2><p><b>' + esc(name) + '</b> が いっしょに あそぼうって。</p>' +
       '<div class="tbrow"><button class="tbb" id="coNo">いまは だめ</button><button class="tbb pri" id="coYes">いっしょに あそぶ！</button></div>');
     const t = setTimeout(() => { ov.remove(); }, 60000);
-    ov.querySelector('#coYes').onclick = () => { clearTimeout(t); ov.remove(); send(from, 'acc', { n: TB.name() || 'だれか' }); pair(from, false, name); };
+    ov.querySelector('#coYes').onclick = () => { clearTimeout(t); ov.remove(); if(CO.on) return; CO.joining = from; send(from, 'acc', { n: TB.name() || 'だれか' }); };
     ov.querySelector('#coNo').onclick = () => { clearTimeout(t); ov.remove(); send(from, 'no', { n: TB.name() || 'だれか' }); };
   }
 

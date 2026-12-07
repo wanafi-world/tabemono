@@ -3,7 +3,10 @@
 # ゲーム本体は { … } の中に書かれているので、coop.js の中身を その中（さいご）に 入れる。
 import sys, os
 p = sys.argv[1]
-coop = open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'coop.js'), encoding='utf8').read()
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+coop = open(os.path.join(ROOT, 'coop.js'), encoding='utf8').read()
+# のぼるステージ（climb.js）も いっしょに 入れる（coop.js の あと）
+climb = open(os.path.join(ROOT, 'climb.js'), encoding='utf8').read()
 s = open(p, encoding='utf8').read()
 def rep(old, new, what):
     global s
@@ -39,6 +42,6 @@ if "const T=48,CW=30,CHT=15,VHT=720," in s:  # ゲーム本体に まだ 入っ�
 END = '\n}\n</script>'
 i = s.rfind(END)
 if i < 0 or s.count('window.__s={') != 1 or i < s.index('window.__s={'): sys.exit('ゲーム本体の おわりが 見つからない')
-s = s[:i] + '\n/* ---------- 協力プレイ（coop.js） ---------- */\n' + coop + s[i:]
+s = s[:i] + '\n/* ---------- 協力プレイ（coop.js） ---------- */\n' + coop + '\n/* ---------- のぼるステージ（climb.js） ---------- */\n' + climb + s[i:]
 open(p, 'w', encoding='utf8').write(s)
 print('coop ok', len(s))
