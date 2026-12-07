@@ -4,10 +4,10 @@
 import sys, os
 p = [a for a in sys.argv[1:] if not a.startswith('--')][0]
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-# --main：本番用。オーナーが OK した 版（coop_main.js、2人用）だけ 入れる。テスト版は coop.js（4人）＋ climb.js（のぼるステージ）
+# --main：本番用。協力プレイは オーナーが OK した 版（coop_main.js、2人用）を 入れる。テスト版は coop.js（4人）。climb.js（のぼるステージ）は どちらにも 入る
 MAIN = '--main' in sys.argv
 coop = open(os.path.join(ROOT, 'coop_main.js' if MAIN else 'coop.js'), encoding='utf8').read()
-climb = '' if MAIN else open(os.path.join(ROOT, 'climb.js'), encoding='utf8').read()
+climb = open(os.path.join(ROOT, 'climb.js'), encoding='utf8').read()  # のぼるステージは 本番にも 入れる（12/7 OK）
 s = open(p, encoding='utf8').read()
 def rep(old, new, what):
     global s

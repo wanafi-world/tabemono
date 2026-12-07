@@ -1,7 +1,7 @@
 <!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="tabemono-build" content="t20261207-1000">
+<meta name="tabemono-build" content="t20261207-1029">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
@@ -12,9 +12,9 @@
 <link rel="icon" type="image/png" href="../icon-192.png">
 <script src="../lib/firebase-app-compat.js"></script>
 <script src="../lib/firebase-database-compat.js"></script>
-<script src="../firebase-config.js?v=t20261207-1000"></script>
+<script src="../firebase-config.js?v=t20261207-1029"></script>
 <script>window.TB_CFG={prefix:"tabemonot",cloud:"t",room:"room_t",seedFrom:"tabemono"}</script>
-<script src="../fb-shim.js?v=t20261207-1000"></script>
+<script src="../fb-shim.js?v=t20261207-1029"></script>
 <title>たべもの探検隊 テスト版</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -3638,16 +3638,23 @@ window.__dg={get D(){return D},start:()=>startStage('dg'),press:id=>press(id),ge
   const oGen = gen;
   gen = function(){ return STG && STG.climb ? genClimb() : oGen(); };
 
-  // 協力：おいていかれたら いちばん 上の なかまの ところへ
-  if(window.CO && CO.onTick) CO.onTick(dt => {
-    if(!STG || !STG.climb || !CO.inRun() || !(P.hp > 0) || P.downT > 0) return;
-    const b = CO.buddy('top'); if(!b) return;
+  // 協力：おいていかれたら いちばん 上の なかまの ところへ（coop.js の 4人版・2人版 どちらでも 動く）
+  function topBuddy(){
+    const CO = window.CO; if(!CO || !CO.inRun || !CO.inRun()) return null;
+    if(CO.buddy) return CO.buddy('top');
+    const q = CO.proxy; return q && !q.down ? { q, n: CO.pname || 'なかま' } : null;
+  }
+  const oUpd = update;
+  update = function(dt){
+    oUpd(dt);
+    if(scene !== 'stage' || state !== 'play' || !STG || !STG.climb || !(P.hp > 0) || P.downT > 0) return;
+    const b = topBuddy(); if(!b) return;
     if(P.y - b.q.y > VHT * 1.15){
       P.x = b.q.x; P.y = b.q.y - 4; P.vx = 0; P.vy = 0; P.inv = Math.max(P.inv, 1.2); P.cling = null;
       SFX.heal(); for(let i = 0; i < 20; i++) parts.push(Object.assign(part(P.x, P.y - 60, '#bfe8ff', 300), { g: -200 }));
-      CO.toast('⬆ ' + b.n + ' が ひっぱりあげて くれたよ！');
+      banner = { t: 2, text: '⬆ ひっぱりあげ！', sub: b.n + ' の そばへ ワープしたよ' };
     }
-  });
+  };
 })();
 
 }

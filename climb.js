@@ -71,14 +71,21 @@
   const oGen = gen;
   gen = function(){ return STG && STG.climb ? genClimb() : oGen(); };
 
-  // 協力：おいていかれたら いちばん 上の なかまの ところへ
-  if(window.CO && CO.onTick) CO.onTick(dt => {
-    if(!STG || !STG.climb || !CO.inRun() || !(P.hp > 0) || P.downT > 0) return;
-    const b = CO.buddy('top'); if(!b) return;
+  // 協力：おいていかれたら いちばん 上の なかまの ところへ（coop.js の 4人版・2人版 どちらでも 動く）
+  function topBuddy(){
+    const CO = window.CO; if(!CO || !CO.inRun || !CO.inRun()) return null;
+    if(CO.buddy) return CO.buddy('top');
+    const q = CO.proxy; return q && !q.down ? { q, n: CO.pname || 'なかま' } : null;
+  }
+  const oUpd = update;
+  update = function(dt){
+    oUpd(dt);
+    if(scene !== 'stage' || state !== 'play' || !STG || !STG.climb || !(P.hp > 0) || P.downT > 0) return;
+    const b = topBuddy(); if(!b) return;
     if(P.y - b.q.y > VHT * 1.15){
       P.x = b.q.x; P.y = b.q.y - 4; P.vx = 0; P.vy = 0; P.inv = Math.max(P.inv, 1.2); P.cling = null;
       SFX.heal(); for(let i = 0; i < 20; i++) parts.push(Object.assign(part(P.x, P.y - 60, '#bfe8ff', 300), { g: -200 }));
-      CO.toast('⬆ ' + b.n + ' が ひっぱりあげて くれたよ！');
+      banner = { t: 2, text: '⬆ ひっぱりあげ！', sub: b.n + ' の そばへ ワープしたよ' };
     }
-  });
+  };
 })();
