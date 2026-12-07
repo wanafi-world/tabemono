@@ -2,11 +2,12 @@
 # 使いかた: python3 tools/add_coop.py <index.html>
 # ゲーム本体は { … } の中に書かれているので、coop.js の中身を その中（さいご）に 入れる。
 import sys, os
-p = sys.argv[1]
+p = [a for a in sys.argv[1:] if not a.startswith('--')][0]
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-coop = open(os.path.join(ROOT, 'coop.js'), encoding='utf8').read()
-# のぼるステージ（climb.js）も いっしょに 入れる（coop.js の あと）
-climb = open(os.path.join(ROOT, 'climb.js'), encoding='utf8').read()
+# --main：本番用。オーナーが OK した 版（coop_main.js、2人用）だけ 入れる。テスト版は coop.js（4人）＋ climb.js（のぼるステージ）
+MAIN = '--main' in sys.argv
+coop = open(os.path.join(ROOT, 'coop_main.js' if MAIN else 'coop.js'), encoding='utf8').read()
+climb = '' if MAIN else open(os.path.join(ROOT, 'climb.js'), encoding='utf8').read()
 s = open(p, encoding='utf8').read()
 def rep(old, new, what):
     global s
@@ -42,6 +43,6 @@ if "const T=48,CW=30,CHT=15,VHT=720," in s:  # ゲーム本体に まだ 入っ�
 END = '\n}\n</script>'
 i = s.rfind(END)
 if i < 0 or s.count('window.__s={') != 1 or i < s.index('window.__s={'): sys.exit('ゲーム本体の おわりが 見つからない')
-s = s[:i] + '\n/* ---------- 協力プレイ（coop.js） ---------- */\n' + coop + '\n/* ---------- のぼるステージ（climb.js） ---------- */\n' + climb + s[i:]
+s = s[:i] + '\n/* ---------- 協力プレイ（coop.js） ---------- */\n' + coop + ('\n/* ---------- のぼるステージ（climb.js） ---------- */\n' + climb if climb else '') + s[i:]
 open(p, 'w', encoding='utf8').write(s)
 print('coop ok', len(s))

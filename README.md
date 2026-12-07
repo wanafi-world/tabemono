@@ -10,6 +10,7 @@ iPad で遊べる、たべものキャラの ぼうけんゲーム。
 - 更新：ゲーム本体（プロジェクトの game/tabemono-game.html）を直したら
   1. `python3 tools/add_cloud_save.py ../game/tabemono-game.html index.html`
   2. `python3 tools/bump.py "変わったこと"`
+  （協力プレイ：add_cloud_save.py のあとに `python3 tools/add_coop.py index.html --main`。--main は 本番で OK が出た coop_main.js だけを 入れる）
   3. commit → push。iPad に「🆕 新しい ゲームが あるよ」が出ます。
 
 ## テスト版（/test/）と 協力プレイ
