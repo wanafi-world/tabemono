@@ -38,6 +38,9 @@ rep("if(o.hp<=0){o.broken=true;o.freeT=0;rescued=true;", "if(o.hp<=0){o.broken=t
 rep("if(window.TB)pill(W-196,396,176,40,'💾 セーブ',()=>{SFX.pop();TB.open()},{bg:'#2f6fd6',fs:15});",
     "if(window.TB)pill(W-196,396,176,40,'💾 セーブ',()=>{SFX.pop();TB.open()},{bg:'#2f6fd6',fs:15});if(window.CO)pill(W-196,442,176,40,CO.label(),()=>CO.openLobby(),{bg:CO.on?'#1f8a7a':'#3fa66a',fs:15});", 'coop button')
 # 画面を すこし 引く（720 → 860）
+# 準備画面：さそわれた人は「じゅんび OK」、さそった人は じゅんびの 人数を 見ながら しゅっぱつ
+rep("pill(36,bh-78,262,60,STAGES[modal.stage||'s1'].name+'へ しゅっぱつ！',",
+    "pill(36,bh-78,262,60,(window.CO&&CO.departLabel&&CO.departLabel(modal.stage||'s1'))||STAGES[modal.stage||'s1'].name+'へ しゅっぱつ！',", 'depart label')
 if "const T=48,CW=30,CHT=15,VHT=720," in s:  # ゲーム本体に まだ 入っていなければ
     rep("const T=48,CW=30,CHT=15,VHT=720,", "const T=48,CW=30,CHT=15,VHT=860,", 'zoom out')
 # coop.js を ゲーム本体の { } の さいごに 入れる

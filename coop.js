@@ -110,7 +110,7 @@
     return !was;
   }
   function groupList(){ const o = { [me]: TB.name() || 'だれか' }; for(const k of ids()) o[k] = CO.mem[k].n; return o; }
-  function leave(quiet){
+  function leave(quiet){ CO.ready = false;
     if(!CO.on) return;
     if(!quiet) sendAll('bye');
     for(const k of ids()) dropMem(k);
@@ -161,6 +161,7 @@
     switch(m.ty){
       case 'bye': gone(from, 'やめたよ'); return;
       case 'start': if(from === CO.hostId) joinStart(d); return;
+      case 'rdy': if(CO.host){ CO.rdy[from] = !!d.ok; if(d.ok) toast('✅ ' + CO.mem[from].n + ' の じゅんび OK！', 2500); } return;
       case 'old': toast(CO.mem[from].n + ' の iPad が ふるい ゲームの ままだよ（いっしょに 入れなかった）。むこうで ゲームを ひらきなおしてね', 6000); return;
       case 'nojoin': toast(CO.mem[from].n + ' は まだ ほかの ことを しているよ'); return;
       case 'hits': if(CO.host && d.run === CO.run) applyHits(d.h || []); return;
@@ -170,6 +171,14 @@
   }
 
   // ---------- ステージを いっしょに はじめる ----------
+  CO.rdy = {}; CO.ready = false;
+  CO.departLabel = function(sid){
+    const nm = STAGES[sid] ? STAGES[sid].name : '';
+    if(!CO.on) return null;
+    if(!CO.host) return CO.ready ? 'じゅんび OK ✓（まってね）' : 'じゅんび OK！';
+    const ks = ids(), n = ks.filter(k => CO.rdy[k]).length;
+    return ks.length ? 'しゅっぱつ！（じゅんび ' + n + '/' + ks.length + '）' : null;
+  };
   const oStart = startStage;
   startStage = function(id){
     const sid = typeof id === 'string' ? id : 's1';
@@ -180,7 +189,14 @@
       sendAll('start', { id: sid, seed, v: typeof GAME_VER !== 'undefined' ? GAME_VER : 0 });
       return;
     }
-    if(CO.on && !CO.host) toast('ひとりで いくよ（いっしょに いくときは ' + (CO.mem[CO.hostId] ? CO.mem[CO.hostId].n : 'ホスト') + ' が えらぶよ）', 4000);
+    if(CO.on && !CO.host && CO.mem[CO.hostId]){
+      // さそわれた人：しゅっぱつ ＝ じゅんび OK。ホストが しゅっぱつ したら いっしょに 入る
+      CO.ready = !CO.ready;
+      send(CO.hostId, 'rdy', { ok: CO.ready ? 1 : 0 });
+      toast(CO.ready ? 'じゅんび OK！ ' + CO.mem[CO.hostId].n + ' が しゅっぱつ するのを まってね（この がめんの まま）' : 'じゅんび OK を とりけしたよ', 4000);
+      if(typeof SFX !== 'undefined' && SFX.pop) SFX.pop();
+      return;
+    }
     CO.run = null; oStart(id);
   };
   function joinStart(d){
@@ -193,6 +209,7 @@
     banner = { t: 3, text: STAGES[d.id].name, sub: names() + ' と いっしょに ぼうけん！' };
   }
   function afterStart(){
+    CO.ready = false; CO.rdy = {};
     enemies.forEach((e, i) => { e.cid = i; });
     objs.forEach((o, i) => { o.oid = i; });
     CO.dead = {}; CO.hits = []; CO.shotGot = {}; CO.sendT = 0;

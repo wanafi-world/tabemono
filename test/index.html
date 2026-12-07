@@ -1,7 +1,7 @@
 <!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="tabemono-build" content="t20261207-1052">
+<meta name="tabemono-build" content="t20261207-1054">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
@@ -12,9 +12,9 @@
 <link rel="icon" type="image/png" href="../icon-192.png">
 <script src="../lib/firebase-app-compat.js"></script>
 <script src="../lib/firebase-database-compat.js"></script>
-<script src="../firebase-config.js?v=t20261207-1052"></script>
+<script src="../firebase-config.js?v=t20261207-1054"></script>
 <script>window.TB_CFG={prefix:"tabemonot",cloud:"t",room:"room_t",seedFrom:"tabemono"}</script>
-<script src="../fb-shim.js?v=t20261207-1052"></script>
+<script src="../fb-shim.js?v=t20261207-1054"></script>
 <title>たべもの探検隊 テスト版</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1404,7 +1404,7 @@ function drawDepart(){const {bw,bh}=modalFrame('しゅっぱつ じゅんび','�
   const l=wLv(w);if(l){c.fillStyle=l>=2?'#e0a400':'#2f6fd6';c.beginPath();c.roundRect(x+cw-24,y+3,21,14,7);c.fill();c.fillStyle='#fff';c.font='900 9px sans-serif';c.fillText('+'+l,x+cw-13.5,y+13)}
   c.textAlign='left';
   hitPush(x,y,cw,chh,()=>{modal.focus=w;if(modal.sel){const sl=modal.sel,L=SAVE.loadout[sl[0]],o=1-sl[1];if(L[o]===w)L[o]=L[sl[1]];L[sl[1]]=w;fixLoadout();modal.sel=null;saveGame()}SFX.pop()})})}
- pill(36,bh-78,262,60,STAGES[modal.stage||'s1'].name+'へ しゅっぱつ！',()=>startStage(modal.stage||'s1'),{bg:'#2f6fd6',fs:14});
+ pill(36,bh-78,262,60,(window.CO&&CO.departLabel&&CO.departLabel(modal.stage||'s1'))||STAGES[modal.stage||'s1'].name+'へ しゅっぱつ！',()=>startStage(modal.stage||'s1'),{bg:'#2f6fd6',fs:14});
  {const px=306,py=bh-78,pk=curPet(),own=petOwned();c.fillStyle=pk?'#fff4d6':'#f1ece4';c.beginPath();c.roundRect(px,py,114,60,14);c.fill();c.strokeStyle=pk?'#e0a400':'#d8ccb8';c.lineWidth=2.5;c.stroke();
   c.textAlign='left';c.fillStyle='#8a7a66';c.font='900 10px "Zen Maru Gothic",sans-serif';c.fillText('ペット（タップ）',px+8,py+14);
   if(pk){c.save();c.translate(px+24,py+54);c.scale(.8,.8);drawPet2D(c,pk,clock,1);c.restore();c.fillStyle='#1c1a17';c.font='900 13px "Zen Maru Gothic",sans-serif';c.fillText(PETS[pk].name,px+46,py+34);c.fillStyle='#9b59c6';c.font='900 10px "Zen Maru Gothic",sans-serif';c.fillText(PETS[pk].fx,px+46,py+50)}
@@ -3288,7 +3288,7 @@ window.__dg={get D(){return D},get DC(){return DC},start:()=>startStage('dg'),pr
     return !was;
   }
   function groupList(){ const o = { [me]: TB.name() || 'だれか' }; for(const k of ids()) o[k] = CO.mem[k].n; return o; }
-  function leave(quiet){
+  function leave(quiet){ CO.ready = false;
     if(!CO.on) return;
     if(!quiet) sendAll('bye');
     for(const k of ids()) dropMem(k);
@@ -3339,6 +3339,7 @@ window.__dg={get D(){return D},get DC(){return DC},start:()=>startStage('dg'),pr
     switch(m.ty){
       case 'bye': gone(from, 'やめたよ'); return;
       case 'start': if(from === CO.hostId) joinStart(d); return;
+      case 'rdy': if(CO.host){ CO.rdy[from] = !!d.ok; if(d.ok) toast('✅ ' + CO.mem[from].n + ' の じゅんび OK！', 2500); } return;
       case 'old': toast(CO.mem[from].n + ' の iPad が ふるい ゲームの ままだよ（いっしょに 入れなかった）。むこうで ゲームを ひらきなおしてね', 6000); return;
       case 'nojoin': toast(CO.mem[from].n + ' は まだ ほかの ことを しているよ'); return;
       case 'hits': if(CO.host && d.run === CO.run) applyHits(d.h || []); return;
@@ -3348,6 +3349,14 @@ window.__dg={get D(){return D},get DC(){return DC},start:()=>startStage('dg'),pr
   }
 
   // ---------- ステージを いっしょに はじめる ----------
+  CO.rdy = {}; CO.ready = false;
+  CO.departLabel = function(sid){
+    const nm = STAGES[sid] ? STAGES[sid].name : '';
+    if(!CO.on) return null;
+    if(!CO.host) return CO.ready ? 'じゅんび OK ✓（まってね）' : 'じゅんび OK！';
+    const ks = ids(), n = ks.filter(k => CO.rdy[k]).length;
+    return ks.length ? 'しゅっぱつ！（じゅんび ' + n + '/' + ks.length + '）' : null;
+  };
   const oStart = startStage;
   startStage = function(id){
     const sid = typeof id === 'string' ? id : 's1';
@@ -3358,7 +3367,14 @@ window.__dg={get D(){return D},get DC(){return DC},start:()=>startStage('dg'),pr
       sendAll('start', { id: sid, seed, v: typeof GAME_VER !== 'undefined' ? GAME_VER : 0 });
       return;
     }
-    if(CO.on && !CO.host) toast('ひとりで いくよ（いっしょに いくときは ' + (CO.mem[CO.hostId] ? CO.mem[CO.hostId].n : 'ホスト') + ' が えらぶよ）', 4000);
+    if(CO.on && !CO.host && CO.mem[CO.hostId]){
+      // さそわれた人：しゅっぱつ ＝ じゅんび OK。ホストが しゅっぱつ したら いっしょに 入る
+      CO.ready = !CO.ready;
+      send(CO.hostId, 'rdy', { ok: CO.ready ? 1 : 0 });
+      toast(CO.ready ? 'じゅんび OK！ ' + CO.mem[CO.hostId].n + ' が しゅっぱつ するのを まってね（この がめんの まま）' : 'じゅんび OK を とりけしたよ', 4000);
+      if(typeof SFX !== 'undefined' && SFX.pop) SFX.pop();
+      return;
+    }
     CO.run = null; oStart(id);
   };
   function joinStart(d){
@@ -3371,6 +3387,7 @@ window.__dg={get D(){return D},get DC(){return DC},start:()=>startStage('dg'),pr
     banner = { t: 3, text: STAGES[d.id].name, sub: names() + ' と いっしょに ぼうけん！' };
   }
   function afterStart(){
+    CO.ready = false; CO.rdy = {};
     enemies.forEach((e, i) => { e.cid = i; });
     objs.forEach((o, i) => { o.oid = i; });
     CO.dead = {}; CO.hits = []; CO.shotGot = {}; CO.sendT = 0;
