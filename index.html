@@ -1,7 +1,7 @@
 <!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="tabemono-build" content="20261208-0801">
+<meta name="tabemono-build" content="20261208-0850">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
@@ -12,8 +12,8 @@
 <link rel="icon" type="image/png" href="icon-192.png">
 <script src="lib/firebase-app-compat.js"></script>
 <script src="lib/firebase-database-compat.js"></script>
-<script src="firebase-config.js?v=20261208-0801"></script>
-<script src="fb-shim.js?v=20261208-0801"></script>
+<script src="firebase-config.js?v=20261208-0850"></script>
+<script src="fb-shim.js?v=20261208-0850"></script>
 <title>たべもの探検隊</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -2315,7 +2315,8 @@ function drawAdmin(){const {bw,bh}=modalFrame('せってい','なかまや 武�
   c.fillStyle='#6b5a4a';c.font='700 14px "Zen Maru Gothic",sans-serif';c.textAlign='left';c.fillText('ほしの かず：'+totalStars()+'（'+STAR_NEED+'こで ひみつの ステージ）',40,bh-24)}}
 
 /* ---------- what's new after an update ---------- */
-const GAME_VER=35,NEWS=[
+const GAME_VER=36,NEWS=[
+ [36,['3D めいろ「けしゴムの めいきゅう」も 🤝 いっしょに あそべるように！ さそった人が 冷蔵庫で えらぶと、みんなで 同じ めいろへ']],
  [35,['あたらしい なかまが 3人！ 🍩ドーナツ（あなあきレーザー）・🎂おおきいケーキ（いちごミサイル）・🍫チョコケーキ（なかまを かいふく）。しゅっぱつ じゅんびで えらべるよ']],
  [34,['あたらしい 3D めいろ「けしゴムの めいきゅう」！ あそぶ たびに 道が かわるよ。ジャンプで 高い 台や あなを こえよう（えんぴつの森の となり）']],
  [33,['🐾 ペット たいほう：ペットを つれていくと 出る「たいほう」ボタンで、じぶんが たまに なって とんでいく！ ひだりの ゆびで むきを きめられるよ']],
@@ -2555,7 +2556,7 @@ function spawnE(k,x,z,r){const Df=EDEF[k]||EDEF.eraser,d3=E3[k]||E3.eraser;const
  D.ens.push(e);return e}
 function mkBoss(){const r=D.boss;const hp=Math.round(900*(SAVE.cleared[SID]?1.2:1));
  const b={k:'stapler',boss:1,x:r.cxw,z:r.oz+3.5,y:0,vx:0,vz:0,vy:0,hp,max:hp,r:1.15,h:2.1,flash:0,stun:0,windup:0,lunge:0,cd:1.5,t:0,face:-1,room:r,squash:0,st:'intro',tm:2.4,ph:1,dmg:18};
- D.ens.push(b);D.bossE=b;return b}
+ b.cid='B';D.ens.push(b);D.bossE=b;return b}
 
 /* ---------- three.js ---------- */
 function felt3(col){return new THREE.MeshStandardMaterial({color:col,map:TX.felt,roughness:1,metalness:0})}
@@ -2693,7 +2694,7 @@ function startDun(id){
  if(!window.THREE||!R3){oStartStage(id==='dg'?'s1':id);return}
  mode3='live';modal=null;held.clear();joy=null;
  stageId=id;STG=STAGES[id];scene='stage';state='play';
- if(D.sc)disposeDun();
+ DC.stop();if(D.sc)disposeDun();
  D={on:true};
  const s=genDun();D.P0=s;
  P=mkPlayer(0,0);Object.assign(P,{x:s.x,z:s.z,y:0,vx:0,vz:0,vy:0,dirx:1,dirz:0,face:1,onGround:true,r:.32,coyote:0,safe:{x:s.x,z:s.z,y:0}});
@@ -2708,10 +2709,9 @@ function startDun(id){
  if(PET){PET.x=P.x-.8;PET.z=P.z;PET.y=0;PET.t=0;D.petSpr=mkSprite(128,.15)}
  document.getElementById('g3').style.display='block';
  SFX.fanfare();
- if(window.CO&&CO.on)setTimeout(()=>{banner={t:3.2,text:'3D めいろは ひとりで',sub:'いっしょに あそぶのは つぎの アップデートで'}},3500);
- D.on=true}
+ D.on=true;D.run=window.CO&&CO.on&&CO.run?CO.run:0;P.dn=0;DC.start()}
 function disposeDun(){if(!D.sc)return;D.sc.traverse(m=>{if(m.geometry&&!m.geometry.userData.keep)m.geometry.dispose();if(m.material){const ms=Array.isArray(m.material)?m.material:[m.material];for(const q of ms){if(q.map&&q.map!==TX.felt)q.map.dispose();if(!q.userData.keep)q.dispose()}}});D.sc=null}
-function leaveDun(){D.on=false;try{disposeDun()}catch(e){}}
+function leaveDun(){DC.stop();D.on=false;try{disposeDun()}catch(e){}}
 
 /* ---------- 入力 ---------- */
 function stick(){let x=0,z=0;if(keys.ArrowLeft||keys.KeyA)x-=1;if(keys.ArrowRight||keys.KeyD)x+=1;if(keys.ArrowUp||keys.KeyW)z-=1;if(keys.ArrowDown)z+=1;
@@ -2724,7 +2724,7 @@ function aimDir(){const s=stick();let dx=s.m?s.x:P.dirx,dz=s.m?s.z:P.dirz;
  return[dx,dz]}
 function setFace(dx,dz){const s=scrDir(dx,dz);if(Math.abs(s.x)>.15)P.face=s.x>0?1:-1}
 function localA(dx,dz){const s=scrDir(dx,dz);return Math.max(-1.25,Math.min(1.25,Math.atan2(s.y,Math.abs(s.x)+.0001)))}
-function dPress(id){
+function dPress(id){if(P.dn>0)return;
  if(state!=='play')return;
  if(id==='jump'&&keys.ArrowUp&&!keys.Space)return;
  if(id==='slide'&&keys.KeyS&&!keys.ShiftLeft)return;
@@ -2920,8 +2920,8 @@ function updPcan3(dt){P.pcCd=Math.max(0,(P.pcCd||0)-dt);const pc=P.pcan;if(!pc)r
 function eTouch(e,d,r){if(state!=='play')return;if(Math.hypot(P.x-e.x,P.z-e.z)<(r||e.r+P.r)&&P.y<e.y+e.h&&P.y+1.2>e.y){
  if(P.shield>0&&((e.x-P.x)*P.dirx+(e.z-P.z)*P.dirz)>0&&!e.boss){const l=Math.hypot(e.x-P.x,e.z-P.z)||1;e.vx=(e.x-P.x)/l*7;e.vz=(e.z-P.z)/l*7;e.stun=.6;e.lunge=0;e.roll=0;P.inv=.25;SFX.kon();return}
  hurt3(d||e.dmg,e.x,e.z)}}
-function updEnemies(dt){const sp=STG.spdm||1;
- for(const e of D.ens){e.t+=dt;e.flash-=dt;e.squash=Math.max(0,e.squash-dt);if(e.dead){e.deadT+=dt;continue}
+function updEnemies(dt){const sp=STG.spdm||1;const P0=P;try{
+ for(const e of D.ens){P=DC.tgt(e,P0);e.t+=dt;e.flash-=dt;e.squash=Math.max(0,e.squash-dt);if(e.dead){e.deadT+=dt;continue}
   if(e.skew){if(P.skewer!==e)e.skew=0;else{e.x=P.x+P.dirx*1.25;e.z=P.z+P.dirz*1.25+.01;e.y=P.y+.35;e.vx=e.vz=e.vy=0;e.face=-P.face;continue}}
   if(e.pin>0){updPin3(e,dt);continue}
   if(e.boss){updBoss3(e,dt);continue}
@@ -2953,7 +2953,7 @@ function updEnemies(dt){const sp=STG.spdm||1;
   // けしゴム・えんぴつ
   if(e.windup>0){e.windup-=dt;e.walking=0;if(e.windup<=0){e.lunge=.28;e.lx=ux;e.lz=uz;if(!e.air){e.vy=3;e.air=1}}}
   else if(e.lunge>0){e.lunge-=dt;moveEnt(e,e.lx*7*sp*dt,e.lz*7*sp*dt,false);eTouch(e)}
-  else{e.cd-=dt;if(dist<1.8&&e.cd<=0&&Math.abs(P.y-e.y)<1){e.windup=.6;e.cd=1}else{moveEnt(e,ux*e.spd*sp*dt,uz*e.spd*sp*dt,true);e.walking=1}eTouch(e)}}
+  else{e.cd-=dt;if(dist<1.8&&e.cd<=0&&Math.abs(P.y-e.y)<1){e.windup=.6;e.cd=1}else{moveEnt(e,ux*e.spd*sp*dt,uz*e.spd*sp*dt,true);e.walking=1}eTouch(e)}}}finally{P=P0}
  D.ens=D.ens.filter(e=>!(e.dead&&e.deadT>.25&&(e.spr?(D.charG.remove(e.spr.sp,e.spr.sh),true):true)))}
 function moveFly(e,dx,dz){const nx=e.x+dx,nz=e.z+dz;if(tAt(nx,e.z)!==W_)e.x=nx;if(tAt(e.x,nz)!==W_)e.z=nz}
 function addRing(x,z,y,max,spd,dmg,col){D.rings.push({x,z,y,r:.3,max,spd,dmg,col,hit:false})}
@@ -2994,7 +2994,7 @@ function closeShut(){if(D.shutOn||D.bossDead)return;D.shutOn=true;for(const s of
 
 /* ---------- 1コマ ---------- */
 function updDun(dt){
- clock+=dt;if(banner){banner.t-=dt;if(banner.t<=0)banner=null}
+ DC.tick(dt);clock+=dt;if(banner){banner.t-=dt;if(banner.t<=0)banner=null}
  if(state!=='play'){endT+=dt;updFX3(dt);return}
  runTime+=dt;
  if(stop>0){stop-=dt;updFX3(dt*.15);return}
@@ -3006,7 +3006,7 @@ function updDun(dt){
   for(const e of D.ens)if(!e.fly&&!e.dead&&Math.abs(e.y-m.top)<.05&&Math.abs(e.x-m.x)<m.hw&&Math.abs(e.z-m.z)<m.hd){e.x+=m.dx;e.z+=m.dz}
   if(m.zx==='x')m.x=nv;else m.z=nv;if(onP){P.x+=m.dx;P.z+=m.dz}
   if(m.mesh)m.mesh.position.set(m.x,0,m.z)}
- const s=stick(),atk=P.atk,busy=atk&&(atk.a.wind||atk.a.big);
+ const s=P.dn>0?{x:0,z:0,m:0}:stick(),atk=P.atk,busy=atk&&(atk.a.wind||atk.a.big);
  P.slideCd-=dt;P.stepT-=dt;P.inv-=dt;P.recoil=Math.max(0,P.recoil-dt*6);P.landSq=Math.max(0,(P.landSq||0)-dt);
  if(s.m&&!P.pcan&&!(P.roll>0)&&!P.diving){P.dirx=s.x;P.dirz=s.z;if(!(atk&&!atk.a.spin))setFace(s.x,s.z)}
  if(P.slide>0){P.slide-=dt;const k=Math.max(0,P.slide/.42);const v=4+7*k;P.vx=P.sdx*v;P.vz=P.sdz*v;if(Rn()<.6)D.fx.push(Object.assign(fp(P.x-P.sdx*.4,P.y+.05,P.z-P.sdz*.4,'#cfc6b8',1),{vy:1.2}))}
@@ -3033,16 +3033,16 @@ function updDun(dt){
  if(!P.atk&&!P.slam&&P.slide<=0){const rp=(isHeld('a1')||keys.KeyZ)?'a1':(isHeld('a2')||keys.KeyX)?'a2':null;if(rp&&P.onGround&&!(P.skewer&&LOADOUTS[lo][rp==='a1'?0:1]==='pick'))dPress(rp)}
  // へや
  const rm=roomAt(P.x,P.z);if(rm&&!rm.seen)rm.seen=true;
- if(rm===D.boss&&!D.bossDead){const lx=P.x-rm.ox,lz=P.z-rm.oz;if(lx>2&&lx<11&&lz>2&&lz<11&&!D.inBoss){D.inBoss=true;closeShut();if(!D.bossE)mkBoss();banner={t:2.6,text:BOSSNAME,sub:'ジャンプで しょうげきはを よけよう！'};SFX.gong()}}
- updEnemies(dt);updRings(dt);updEShots3(dt);updShots(dt);updMins3(dt);updPet3(dt);
+ if(rm===D.boss&&!D.bossDead){const lx=P.x-rm.ox,lz=P.z-rm.oz;if(lx>2&&lx<11&&lz>2&&lz<11&&!D.inBoss){enterBoss3();DC.ev('boss')}}
+ if(DC.guest())DC.puppets(dt);else updEnemies(dt);updRings(dt);updEShots3(dt);updShots(dt);updMins3(dt);updPet3(dt);
  // もの
  for(const o of D.objs){const near=Math.hypot(o.x-P.x,o.z-P.z)<(o.big?1.1:.85)&&Math.abs(P.y-o.y)<.7;
-  if(o.type==='food'&&!o.taken&&near&&P.hp<P.maxHp){o.taken=true;P.hp=Math.min(P.maxHp,P.hp+P.st.heal);SFX.heal();for(let i=0;i<14;i++)D.fx.push(Object.assign(fp(P.x,P.y+.8,P.z,'#9dff9d',3),{g:-3}));if(o.mesh)o.mesh.visible=false}
-  if(o.type==='chest'&&near&&!o.open){o.open=true;o.openT=0;SFX.pop();
+  if(o.type==='food'&&!o.taken&&near&&P.hp<P.maxHp&&!(P.dn>0)){o.taken=true;DC.ev('food',{i:o.oid});P.hp=Math.min(P.maxHp,P.hp+P.st.heal);SFX.heal();for(let i=0;i<14;i++)D.fx.push(Object.assign(fp(P.x,P.y+.8,P.z,'#9dff9d',3),{g:-3}));if(o.mesh)o.mesh.visible=false}
+  if(o.type==='chest'&&(near&&!(P.dn>0)||o.rOpen)&&!o.open){if(!o.rOpen)DC.ev('chest',{i:o.oid});o.open=true;o.openT=0;SFX.pop();
    if(o.big&&!SAVE.cleared[SID]){gotWeapon=true;SFX.fanfare();LOADOUTS.push([STG.weap,LOADOUTS[0][1]===STG.weap?LOADOUTS[0][0]:LOADOUTS[0][1]]);if(LOADOUTS.at(-1)[0]===LOADOUTS.at(-1)[1])LOADOUTS.at(-1)[1]=LOADOUTS[0][0];lo=LOADOUTS.length-1;banner={t:3.4,text:'あたらしい武器 ゲット！',sub:WEAP[STG.weap].name+'：'+WEAP[STG.weap].desc};slow=.5;for(let i=0;i<40;i++)D.fx.push(fp(o.x,o.y+.8,o.z,['#ffe27a','#bfe8ff','#fff'][i%3],7))}
    const m=o.big?3:Rn()<.35?1:0;if(m){SAVE.mat=(SAVE.mat||0)+m;num(o.x,o.y+1.4,o.z,'かけら+'+m,{mat:1})}
    if(o.big&&SAVE.cleared[SID]){SFX.fanfare();dropCoins3(o.x,o.y+.8,o.z,46);banner={t:2.4,text:'おたから！',sub:'お金が いっぱい'}}else if(!o.big)dropCoins3(o.x,o.y+.7,o.z,12+Math.floor(Rn()*6))}
-  if(o.type==='exit'&&near&&state==='play'&&gotWeapon&&D.bossDead){clear3()}
+  if(o.type==='exit'&&near&&state==='play'&&gotWeapon&&D.bossDead&&!(P.dn>0)){DC.ev('exit');clear3()}
   if(o.type==='exit'&&near&&!gotWeapon&&!o.hintT){o.hintT=2.5;banner={t:2.5,text:'でぐちは まだ ひらかない',sub:'むらさきの 大きな たからばこを さがそう'}}
   if(o.hintT)o.hintT=Math.max(0,o.hintT-dt);
   if(o.type==='chest'&&o.open&&o.lid){o.openT=(o.openT||0)+dt;o.lid.rotation.x=-Math.min(1.9,o.openT*8)}
@@ -3051,7 +3051,7 @@ function updDun(dt){
  for(const k of D.coins){k.t+=dt;if(k.t<.5){k.vy-=GRAV*.8*dt;k.x+=k.vx*dt;k.z+=k.vz*dt;k.y+=k.vy*dt;const g=Math.max(-1,gH(k.x,k.z));if(k.y<g+.15){k.y=g+.15;k.vy=Math.abs(k.vy)*.4;k.vx*=.6;k.vz*=.6}}
   else{const dx=P.x-k.x,dy=P.y+.7-k.y,dz=P.z-k.z,d=Math.hypot(dx,dy,dz)||1,sp=(6+k.t*14)*dt;k.x+=dx/d*Math.min(d,sp);k.y+=dy/d*Math.min(d,sp);k.z+=dz/d*Math.min(d,sp);if(d<.35){k.done=1;money+=1;runMoney+=1;if(clock-coinSnd>.045){SFX.coin();coinSnd=clock}}}}
  D.coins=D.coins.filter(k=>!k.done);
- if(state==='play'&&P.hp<=0){state='dead';endT=0;saveMoney();SFX.boom();slow=0;for(let i=0;i<40;i++)D.fx.push(fp(P.x,P.y+.7,P.z,i%2?'#fbf8f2':'#b97a3a',7))}
+ if(state==='play'&&P.hp<=0&&!DC.down()){state='dead';endT=0;saveMoney();SFX.boom();slow=0;for(let i=0;i<40;i++)D.fx.push(fp(P.x,P.y+.7,P.z,i%2?'#fbf8f2':'#b97a3a',7))}
  if(comboT>0){comboT-=dt;if(comboT<=0)combo=0}
  if(P.lvUp>0)P.lvUp-=dt;else D.lvFx=0;
  updFX3(dt)}
@@ -3077,7 +3077,7 @@ function ppu(){return H/(2*D.camT.V)}// 1ユニットの ピクセル
 function syncSprites(){
  // プレイヤー
  const o=D.pSpr;paintPlayer(o);o.sp.position.set(P.x,P.y,P.z);o.sp.visible=state!=='dead';D.pX.position.copy(o.sp.position);D.pX.visible=o.sp.visible;
- const gp=Math.max(-3,gH(P.x,P.z));o.sh.position.set(P.x,gp+.02,P.z);const hs=Math.max(.35,1-(P.y-gp)*.25);o.sh.scale.set(hs,hs,hs);o.sh.visible=gp>-1&&state!=='dead';
+ const gp=Math.max(-3,gH(P.x,P.z));o.sh.position.set(P.x,gp+.02,P.z);const hs=Math.max(.35,1-(P.y-gp)*.25);o.sh.scale.set(hs,hs,hs);o.sh.visible=gp>-1&&state!=='dead';o.sp.material.opacity=P.dn>0?.35:1;DC.drawPeers();
  // 敵
  for(const e of D.ens){const near=Math.abs(e.x-D.camT.x)<16&&Math.abs(e.z-D.camT.z)<14;if(!e.spr){if(!near)continue;e.spr=mkSprite(e.boss?384:224,e.boss?.14:.15)}
   e.spr.sp.visible=near&&!(e.dead&&e.deadT>.12);e.spr.sh.visible=e.spr.sp.visible;if(!near)continue;
@@ -3132,7 +3132,7 @@ function drawDun(){c.setTransform(DPR,0,0,DPR,0,0);c.clearRect(0,0,W,H);
  // あたりを くらく
  const vg=c.createRadialGradient(W/2,H*.52,H*.38,W/2,H*.52,Math.max(W,H)*.8);vg.addColorStop(0,'rgba(10,8,25,0)');vg.addColorStop(1,'rgba(10,8,25,.45)');c.fillStyle=vg;c.fillRect(0,0,W,H);
  uiBtns=[];
- drawHUD3();
+ DC.overlay();drawHUD3();
  if(state==='dead'&&endT>.8)panel('やられた…',['拠点に もどります','もちかえり：お金 '+runMoney+' まい'],'タップで 拠点へ','#c0392b');
  if(state==='clear'&&endT>.5){panel('ステージ クリア！',(P.firstClear?['3D めいろを クリアした！','あたらしい武器：'+WEAP[STG.weap].name,'もちかえり：お金 '+runMoney+' まい']:['もちかえり：お金 '+runMoney+' まい']).concat([CH[P.ch].name+' Lv.'+charLv(P.ch)+(charLv(P.ch)>(P.lv0||1)?'　★レベルアップ！ '+SKILL[P.ch].name+'が つよくなった':'　つぎまで あと '+((lvNext(P.ch)||charXp(P.ch))-charXp(P.ch))),'','','']),'タップで 拠点へ','#e8541c');
   if(P.starRes){const nL=(P.firstClear?3:1)+4,bh=150+nL*30,y0=H/2-bh/2+96+(nL-3)*30+18;const lab=['クリア','たからばこ ぜんぶ','タイム '+Math.floor(STG.time/60)+':'+String(STG.time%60).padStart(2,'0')];
@@ -3168,7 +3168,140 @@ function drawMini3(){const cs=18,gap=6,w=RX*(cs+gap),h=RZ*(cs+gap),x0=W-24-w,y0=
   for(const n of r.links){if(!r.seen&&!n.seen)continue;if(n.cx>r.cx){c.fillRect(x+cs,y+cs/2-2,gap,4)}if(n.cz>r.cz){c.fillRect(x+cs/2-2,y+cs,4,gap)}}
   if(r===D.boss){c.fillStyle=D.bossDead?'#7ee08f':'#e8413c';c.font='900 12px sans-serif';c.textAlign='center';c.fillText(D.bossDead?'✓':'!',x+cs/2,y+cs/2+4)}
   if(r.seen&&D.objs.some(o=>o.r===r&&o.type==='chest'&&!o.open)){c.fillStyle=D.objs.some(o=>o.r===r&&o.big&&!o.open)?'#9b59c6':'#e0a91b';c.fillRect(x+cs-7,y+2,5,5)}}
- const px=x0+(P.x/PITCH)*(cs+gap)-1,pz=y0+(P.z/PITCH)*(cs+gap)-1;c.fillStyle='#e8541c';c.beginPath();c.arc(px,pz,4.5,0,7);c.fill()}
+ const px=x0+(P.x/PITCH)*(cs+gap)-1,pz=y0+(P.z/PITCH)*(cs+gap)-1;c.fillStyle='#e8541c';c.beginPath();c.arc(px,pz,4.5,0,7);c.fill();DC.mini(x0,y0,cs,gap)}
+
+/* ---------- 3D めいろを いっしょに（協力プレイ：coop.js の グループで あそぶ） ---------- */
+// ホストが 敵・ボスを うごかす。ほかの人は ホストの 敵を まねして、こうげきは ホストに おくる。
+// Firebase：fam/<家族ID>/<ROOM>/dg/<run>/st/<id> = { j:JSON }（1秒に10回）, ev/<push> = { f, ty, d:JSON }
+const DC={me:Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-3),peers:{},hits:[],evq:[],dead:{},ref:null,offs:[],sendT:0,seenR:{},seenS:{},ringN:0,shotN:0,hs:null,hsAt:0,solo:false,k:0};
+const BST=['intro','walk','hopW','hop','volW','dashW','dash','dizzy'];
+const r2=v=>Math.round(v*100)/100;
+DC.active=()=>!!(D.on&&D.run&&window.CO&&CO.on&&CO.run===D.run);
+DC.host=()=>DC.active()&&!!CO.host;
+DC.guest=()=>DC.active()&&!CO.host&&!DC.solo;
+DC.here=()=>{const o=[],t=Date.now();for(const k in DC.peers){const m=DC.peers[k];if(m.p&&m.q&&!m.p.end&&t-m.at<5000)o.push(m)}return o};
+DC.buddy=()=>{for(const m of DC.here())if(!m.p.dn)return m;return null};
+DC.ev=function(ty,d){if(!DC.ref||!DC.active())return;const r=DC.ref.child('ev').push();r.set({f:DC.me,ty,d:JSON.stringify(d||{})}).catch(()=>{});setTimeout(()=>{r.remove().catch(()=>{})},20000)};
+DC.stop=function(){for(const f of DC.offs)try{f()}catch(e){}DC.offs=[];if(DC.mine)DC.mine.remove().catch(()=>{});DC.mine=null;DC.ref=null;
+ for(const k in DC.peers){const m=DC.peers[k];if(m.spr&&D.charG)D.charG.remove(m.spr.sp,m.spr.sh)}DC.peers={};DC.hs=null;DC.evq=[]};
+DC.start=async function(){DC.peers={};DC.hits=[];DC.dead={};DC.seenR={};DC.seenS={};DC.hs=null;DC.hsAt=0;DC.solo=false;DC.t0=Date.now();DC.exitGo=false;
+ D.ens.forEach((e,i)=>{e.cid=i});D.objs.forEach((o,i)=>{o.oid=i});
+ if(!DC.active()||!window.TB||!TB.rtdb)return;
+ const run=D.run;let fid=null;try{fid=await TB.fid()}catch(e){}
+ if(!fid||D.run!==run||!D.on||DC.ref)return;
+ const ref=TB.rtdb.ref('fam/'+fid+'/'+((TB.cfg&&TB.cfg.room)||'room')+'/dg/'+run);DC.ref=ref;
+ DC.mine=ref.child('st/'+DC.me);DC.mine.onDisconnect().remove();
+ const st=ref.child('st');
+ const h=s=>{if(s.key===DC.me)return;let v=null;try{v=JSON.parse((s.val()||{}).j)}catch(e){}if(!v||!v.p)return;
+  const m=DC.peers[s.key]||(DC.peers[s.key]={id:s.key,trail:[]});m.p=v.p;m.n=v.n||'なかま';m.at=Date.now();
+  if(!m.q)m.q={x:v.p.x,y:v.p.y,z:v.p.z};m.q.tx=v.p.x;m.q.ty=v.p.y;m.q.tz=v.p.z;
+  if(v.e){DC.hs=v;DC.hsAt=Date.now();DC.hsEnd=!!v.p.end}};
+ const hr=s=>{const m=DC.peers[s.key];if(!m)return;if(m.spr&&D.charG)D.charG.remove(m.spr.sp,m.spr.sh);delete DC.peers[s.key]};
+ st.on('child_added',h);st.on('child_changed',h);st.on('child_removed',hr);
+ const evr=ref.child('ev'),q=evr.orderByKey().startAt(evr.push().key);
+ const he=s=>{const v=s.val();if(!v||v.f===DC.me)return;let d={};try{d=JSON.parse(v.d)||{}}catch(e){}DC.evq.push([v.ty,d,v.f])};
+ q.on('child_added',he);
+ DC.offs=[()=>{st.off('child_added',h);st.off('child_changed',h);st.off('child_removed',hr);q.off('child_added',he)}]};
+const pName=f=>{const m=DC.peers[f];return m&&m.n||'なかま'};
+function myP(){const a=P.atk;return{x:r2(P.x),y:r2(P.y),z:r2(P.z),f:P.face,og:P.onGround?1:0,ch:P.ch,hp:Math.max(0,Math.ceil(P.hp)),mh:P.maxHp,ld:LOADOUTS[lo],
+ a:a&&a.w?[a.w,a.step||0,r2(a.t),r2(a.la||0)]:null,sl:P.slide>0?1:0,ro:(P.roll>0||(P.pcan&&P.pcan.ph===1))?1:0,sm:P.slam?P.slam.w:0,sh:P.shield>0?1:0,fl:P.float>0?1:0,dn:P.dn>0?1:0,wk:r2(P.walk||0),end:state!=='play'?1:0}}
+DC.tick=function(dt){
+ if(!DC.ref)return;
+ // 合図
+ const evq=DC.evq;DC.evq=[];
+ for(const [ty,d,f] of evq){
+  if(ty==='hit'&&DC.host()){const by={};for(const e of D.ens)if(e.cid!==undefined)by[e.cid]=e;
+   for(const h of d.h||[]){const e=by[h[0]];if(e&&!e.dead)oHitE(e,{dmg:h[1],kb:h[2],lift:h[3],big:!!h[4],stop:0,shake:0,petd:1},h[5]||0,h[6]||0,true)}}
+  else if(ty==='chest'){const o=D.objs[d.i];if(o&&!o.open){o.rOpen=true;if(o.big)toast3(pName(f)+' が 大きな たからばこを あけたよ')}}
+  else if(ty==='food'){const o=D.objs[d.i];if(o&&!o.taken){o.taken=true;if(o.mesh)o.mesh.visible=false}}
+  else if(ty==='boss'){if(!D.inBoss&&!D.bossDead&&state==='play'){const r=D.boss;P.x=r.cxw+(Rn()-.5)*2;P.z=r.oz+9.5;P.y=0;P.vx=P.vz=P.vy=0;P.slam=null;P.pcan=null;P.safe={x:P.x,z:P.z,y:0};
+   for(let i=0;i<24;i++)D.fx.push(fp(P.x,P.y+.7,P.z,'#ffe27a',5));enterBoss3(pName(f)+' が ボスの へやに 入ったよ。いっしょに たたかおう！')}}
+  else if(ty==='exit'){if(state==='play'){if(!gotWeapon)gotWeapon=true;DC.exitGo=true;clear3()}}}
+ // ホストが いなくなったら、のこった人が 敵を うごかす
+ if(DC.active()&&!CO.host&&!DC.solo){const t=Date.now();if((DC.hsAt&&(t-DC.hsAt>3500||DC.hsEnd))||(!DC.hsAt&&t-DC.t0>8000)){DC.solo=true;if(state==='play')banner={t:2.4,text:'ここからは ひとりで',sub:'なかまが めいろを でたよ'}}}
+ // ふっかつ まち
+ if(P.dn>0){P.dn-=dt;P.inv=Math.max(P.inv,.5);P.atk=null;P.vx=P.vz=0;
+  if(P.dn<=0){P.dn=0;const b=DC.buddy();if(b&&state==='play'){P.hp=Math.ceil(P.maxHp*.6);P.inv=2;P.x=b.q.x;P.z=b.q.z;P.y=b.q.y+.4;P.vy=0;P.safe={x:P.x,z:P.z,y:Math.max(0,gH(P.x,P.z))};SFX.heal();
+   for(let i=0;i<24;i++)D.fx.push(Object.assign(fp(P.x,P.y+.7,P.z,'#9dff9d',4),{g:-3}));banner={t:2,text:'ふっかつ！',sub:'HP が すこし もどったよ'}}}}
+ // なかまの すがたを なめらかに
+ const k=Math.min(1,dt*12);
+ for(const m of DC.here()){const q=m.q;if(Math.hypot(q.tx-q.x,q.tz-q.z)>4){q.x=q.tx;q.y=q.ty;q.z=q.tz}else{q.x+=(q.tx-q.x)*k;q.y+=(q.ty-q.y)*k;q.z+=(q.tz-q.z)*k}}
+ // おくる
+ DC.sendT+=dt;if(DC.sendT<.1||!DC.mine)return;DC.sendT=0;
+ const s={n:(window.TB&&TB.name&&TB.name())||'なかま',p:myP()};
+ if(DC.host()){
+  const e=[];for(const en of D.ens){if(en.dead||en.cid===undefined)continue;
+   const fl=(en.windup>0?1:0)|(en.lunge>0?2:0)|(en.roll>0?4:0)|(en.spin>0?8:0)|(en.stun>0?16:0)|(en.frozen>0?32:0)|(en.walking?64:0);
+   const a=[en.cid,r2(en.x),r2(en.y),r2(en.z),Math.max(0,Math.ceil(en.hp)),fl,en.face];if(en.boss)a.push(Math.max(0,BST.indexOf(en.st)),en.ph||1,en.max);e.push(a)}
+  s.e=e;s.dd=Object.keys(DC.dead);
+  s.r=D.rings.filter(g=>g.id).map(g=>[g.id,r2(g.x),r2(g.z),r2(g.y),r2(g.r),g.max,g.spd,g.dmg,g.col]);
+  s.x=D.eshots.filter(t=>!t.dead).map(t=>{if(!t.id)t.id=++DC.shotN;return[t.id,r2(t.x),r2(t.z),r2(t.y),r2(t.vx),r2(t.vz),t.dmg]})}
+ DC.mine.set({j:JSON.stringify(s)}).catch(()=>{});
+ if(DC.hits.length&&DC.guest()){DC.ev('hit',{h:DC.hits});DC.hits=[]}};
+function toast3(t){banner={t:2.4,text:'🤝',sub:t}}
+// 敵の ねらい：ホストの iPad では いちばん 近い 人を ねらう
+DC.tgt=function(e,P0){if(!DC.host()||e.skew)return P0;
+ let best=null,bd=Math.hypot(e.x-P0.x,e.z-P0.z)+(P0.dn>0?1e9:0);
+ for(const m of DC.here()){if(m.p.dn)continue;const q=m.q,d=Math.hypot(e.x-q.x,e.z-q.z);if(d<bd){bd=d;best=m}}
+ if(!best)return P0;const q=best.q,t=best.tp||(best.tp={});
+ Object.assign(t,{x:q.x,y:q.y,z:q.z,r:.32,inv:99,slide:0,roll:0,pcan:null,shield:0,dirx:1,dirz:0,face:best.p.f||1,onGround:!!best.p.og,skewer:P0.skewer,st:P0.st,hp:1,maxHp:1,ch:P0.ch,vx:0,vz:0,vy:0,proxy:1});return t};
+// ほかの人の iPad：ホストの 敵を まねする（あたったかは 自分の iPad で きめる）
+DC.puppets=function(dt){const hs=DC.hs,map={};if(hs&&hs.e)for(const a of hs.e)map[a[0]]=a;
+ if(hs&&hs.dd)for(const k of hs.dd)DC.dead[k]=1;
+ if(map.B&&!D.bossE&&!D.bossDead){mkBoss();if(!D.inBoss)enterBoss3()}
+ for(const e of D.ens){e.t+=dt;e.flash-=dt;e.squash=Math.max(0,e.squash-dt);if(e.dead){e.deadT+=dt;continue}
+  if(DC.dead[e.cid]){DC.k=1;try{kill3(e,0,0)}finally{DC.k=0}continue}
+  if(e.skew&&P.skewer===e){e.x=P.x+P.dirx*1.25;e.z=P.z+P.dirz*1.25+.01;e.y=P.y+.35;continue}
+  const a=map[e.cid];if(!a){if(e.fly&&!e.boss)e.y=e.hy+Math.sin(e.t*2)*.15;continue}
+  const k=Math.min(1,dt*12);if(Math.hypot(a[1]-e.x,a[3]-e.z)>4){e.x=a[1];e.y=a[2];e.z=a[3]}else{e.x+=(a[1]-e.x)*k;e.y+=(a[2]-e.y)*k;e.z+=(a[3]-e.z)*k}
+  e.hp=a[4];const f=a[5];e.windup=f&1?.3:0;e.lunge=f&2?.2:0;e.roll=f&4?.2:0;e.spin=f&8?.2:0;e.stun=f&16?.1:0;e.frozen=f&32?.1:0;e.walking=f&64?1:0;e.face=a[6];
+  if(e.boss){const pst=e.st;e.st=BST[a[7]]||'walk';e.ph=a[8]||1;e.max=a[9]||e.max;
+   if(pst==='hop'&&e.st!=='hop'&&Math.hypot(P.x-e.x,P.z-e.z)<e.r+.9&&P.y<1.2)hurt3(16,e.x,e.z);
+   if(e.st==='walk')eTouch(e,12,e.r+P.r);else if(e.st==='dash')eTouch(e,18,e.r+P.r+.1);continue}
+  if(e.stun>0||e.frozen>0||e.windup>0)continue;
+  if(e.k==='clip'){if(e.lunge>0)eTouch(e);continue}
+  if(e.k==='tape'){if(e.roll>0){if(P.y<e.y+.65)eTouch(e,e.dmg,e.r+P.r)}else eTouch(e);continue}
+  if(e.k==='compass'){if(e.spin>0){if(Math.hypot(P.x-e.x,P.z-e.z)<1.25&&P.y<e.y+1.3)hurt3(e.dmg,e.x,e.z)}else eTouch(e);continue}
+  eTouch(e)}
+ D.ens=D.ens.filter(e=>!(e.dead&&e.deadT>.25&&(e.spr?(D.charG.remove(e.spr.sp,e.spr.sh),true):true)));
+ if(hs){for(const g of hs.r||[]){if(DC.seenR[g[0]])continue;DC.seenR[g[0]]=1;D.rings.push({x:g[1],z:g[2],y:g[3],r:g[4],max:g[5],spd:g[6],dmg:g[7],col:g[8],hit:false})}
+  for(const s of hs.x||[]){if(DC.seenS[s[0]])continue;DC.seenS[s[0]]=1;D.eshots.push({x:s[1],z:s[2],y:s[3],vx:s[4],vz:s[5],t:0,dmg:s[6]})}}};
+// こうげき：ほかの人の iPad では 見た目だけ。ダメージは ホストに おくる
+const oHitE=hitE;
+hitE=function(e,a,dx,dz,fromShot){
+ if(DC.guest()&&e&&!e.dead&&e.cid!==undefined){let d=a.dmg;if(petIs('dog')&&!a.petd)d=Math.round(d*1.2);
+  DC.hits.push([e.cid,d,Math.round(a.kb||0),Math.round(a.lift||0),a.big?1:0,r2(dx||0),r2(dz||0)]);
+  const hp=e.hp;e.hp=1e9;try{oHitE(e,Object.assign({},a,{dmg:d,petd:1}),dx,dz,fromShot)}finally{e.hp=hp}return}
+ return oHitE(e,a,dx,dz,fromShot)};
+const oKill3=kill3;
+kill3=function(e,dx,dz){if(DC.guest()&&!DC.k)return;if(DC.host()&&e&&e.cid!==undefined)DC.dead[e.cid]=1;return oKill3(e,dx,dz)};
+const oAddRing=addRing;
+addRing=function(x,z,y,max,spd,dmg,col){oAddRing(x,z,y,max,spd,dmg,col);const g=D.rings[D.rings.length-1];if(g&&!g.id)g.id=++DC.ringN};
+function enterBoss3(sub){if(D.inBoss)return;D.inBoss=true;closeShut();if(!D.bossE&&!DC.guest())mkBoss();banner={t:2.6,text:BOSSNAME,sub:sub||'ジャンプで しょうげきはを よけよう！'};SFX.gong()}
+// やられても、なかまが いれば 5びょうで ふっかつ
+DC.down=function(){if(P.dn>0)return true;if(!DC.active()||!DC.buddy())return false;
+ P.dn=5;P.hp=0;P.inv=6;P.atk=null;P.slam=null;P.pcan=null;dropSkew();SFX.hurt();shake=Math.max(shake,14);
+ for(let i=0;i<30;i++)D.fx.push(fp(P.x,P.y+.7,P.z,i%2?'#fbf8f2':'#b97a3a',6));
+ banner={t:2.5,text:'やられた！',sub:'5びょうで なかまの そばに ふっかつ'};return true};
+// なかまを かく
+const PCOL=['#7fd4ff','#ffb36b','#b9f07a'];
+DC.drawPeers=function(){const here=DC.here();
+ for(const k in DC.peers){const m=DC.peers[k];if(m.spr&&!here.includes(m)){m.spr.sp.visible=false;m.spr.sh.visible=false}}
+ for(const m of here){if(!m.spr)m.spr=mkSprite(SPC,.18);const p=m.p,q=m.q,ch=CHAR[p.ch]?p.ch:'bread';
+  let atk=null;if(p.a&&ATK[p.a[0]]){const chain=ATK[p.a[0]];atk={w:p.a[0],a:chain[p.a[1]]||chain[0],t:p.a[2],la:p.a[3],step:p.a[1]}}
+  const fake={ch,st:CHAR[ch],face:p.f||1,onGround:!!p.og,walk:p.wk||0,atk,shield:p.sh?1:0,float:p.fl?1:0,inv:0,landSq:0,slide:p.sl?.3:0,roll:p.ro?1:0,pcan:null,slam:p.sm?{w:p.sm,t:0}:null,diving:0,recoil:0,skewer:null,dirx:1,dirz:0};
+  const sP=P,sL=LOADOUTS,sl=lo,sT=ptrail;
+  try{P=fake;LOADOUTS=[p.ld&&p.ld.length===2?p.ld:['knife','mayo']];lo=0;ptrail=m.trail;paintPlayer(m.spr)}catch(e){console.warn(e)}
+  finally{m.trail=ptrail;P=sP;LOADOUTS=sL;lo=sl;ptrail=sT}
+  m.spr.sp.visible=true;m.spr.sp.position.set(q.x,q.y,q.z);m.spr.sp.material.opacity=p.dn?.35:1;
+  const gp=Math.max(-3,gH(q.x,q.z));m.spr.sh.position.set(q.x,gp+.02,q.z);m.spr.sh.visible=gp>-1&&!p.dn}};
+DC.overlay=function(){const here=DC.here();if(!here.length)return;let i=0;
+ for(const m of here){const q=m.q,p=m.p,s=proj(q.x,q.y+2.05,q.z),col=PCOL[i++%PCOL.length];
+  c.save();c.font='900 17px "Zen Maru Gothic",sans-serif';c.textAlign='center';c.lineWidth=5;c.strokeStyle='#1c1a17';
+  const label=p.dn?'💤 '+m.n:m.n;c.strokeText(label,s.x,s.y);c.fillStyle=col;c.fillText(label,s.x,s.y);
+  c.fillStyle='rgba(20,18,40,.7)';c.fillRect(s.x-32,s.y+6,64,8);c.fillStyle=p.hp>p.mh*.3?'#3fbf6a':'#e8413c';c.fillRect(s.x-31,s.y+7,62*Math.max(0,p.hp/(p.mh||1)),6);c.restore()}};
+DC.mini=function(x0,y0,cs,gap){let i=0;for(const m of DC.here()){const q=m.q;c.fillStyle=PCOL[i++%PCOL.length];c.beginPath();c.arc(x0+(q.x/PITCH)*(cs+gap)-1,y0+(q.z/PITCH)*(cs+gap)-1,4,0,7);c.fill()}};
+
 
 /* ===== あたらしい キャラの 3D めいろ用（chars_ext3d.js）：add_dungeon.py が dungeon3d.js の「ゲームに つなぐ」の まえに 入れる ===== */
 /* ---------- 3D めいろ ---------- */
@@ -3232,14 +3365,13 @@ function drawChoco3(pu){if(P.chips)for(const h of P.chips){const q=proj(h.x,h.y,
 const oStartStage=startStage;
 function dgStart(inner){return function(id){const sid=typeof id==='string'?id:'s1';if(STAGES[sid]&&STAGES[sid].d3){startDun(sid);return}if(D.on)leaveDun();return inner(id)}}
 startStage=dgStart(oStartStage);const myStart=startStage;
-// 協力プレイ（coop.js）が あとから startStage を つつんでも、3D めいろは ひとりで はじまるように いちばん 外がわに つけなおす
-setTimeout(()=>{if(startStage!==myStart)startStage=dgStart(startStage)},0);
+// 協力プレイ（coop.js）は この あとで startStage を つつむ（ホストが えらぶと みんな いっしょに 3D めいろへ）
 const oUpdate=update;update=function(dt){if(D.on){if(scene==='stage')return updDun(dt);leaveDun()}return oUpdate(dt)};
 const oDraw=draw;draw=function(){if(D.on&&scene==='stage')return drawDun();return oDraw()};
 const oPress=press;press=function(id){if(D.on&&scene==='stage')return dPress(id);return oPress(id)};
 if(typeof bgmWant==='function'){const oB=bgmWant;bgmWant=function(){if(D.on&&scene==='stage'){if(state==='dead'||state==='clear')return null;return D.inBoss&&!D.bossDead?'boss':'stage'}return oB()}}
 addEventListener('keydown',e=>{if(D.on&&scene==='stage'&&(e.code==='ShiftLeft'||e.code==='ShiftRight'))dPress('slide')});
-window.__dg={get D(){return D},start:()=>startStage('dg'),press:id=>press(id),get P(){return P},get money(){return money},dbg:{hitE:(e,n)=>hitE(e,{dmg:n,kb:100,lift:0,stop:0,shake:0},1,0,true),step:n=>{for(let i=0;i<n;i++)updDun(1/30)}},get state(){return state},get SAVE(){return SAVE},setW:w=>{LOADOUTS[lo][0]=w;if(LOADOUTS[lo][1]===w)LOADOUTS[lo][1]=w==='knife'?'mayo':'knife'},setCh:k=>{P.ch=k;P.st=CHAR[k]}};
+window.__dg={get D(){return D},get DC(){return DC},start:()=>startStage('dg'),press:id=>press(id),get P(){return P},get money(){return money},dbg:{hitE:(e,n)=>hitE(e,{dmg:n,kb:100,lift:0,stop:0,shake:0},1,0,true),step:n=>{for(let i=0;i<n;i++)updDun(1/30)}},get state(){return state},get SAVE(){return SAVE},setW:w=>{LOADOUTS[lo][0]=w;if(LOADOUTS[lo][1]===w)LOADOUTS[lo][1]=w==='knife'?'mayo':'knife'},setCh:k=>{P.ch=k;P.st=CHAR[k]}};
 })();
 
 /* ---------- 協力プレイ（coop.js） ---------- */
