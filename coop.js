@@ -24,6 +24,8 @@
   };
   let root = null, started = false;
   CO._dbg = (src, arg) => eval('(' + src + ')')(arg); // テスト用（ゲームの中の 変数を 見る）
+  // ほかの しかけ（visit.js：ともだちの おうちに あそびにいく）が 使う
+  CO.me = me; CO.ext = {}; CO.ref = () => root; CO.start = () => start();
 
   // ---------- 小さな道具 ----------
   function toast(t, ms){
@@ -87,6 +89,7 @@
     setTimeout(() => { r.remove().catch(()=>{}); }, 30000);
   }
   const sendAll = (ty, d) => { for(const k of ids()) send(k, ty, d); };
+  CO.send = send;
 
   // ---------- グループ ----------
   function listen(k){
@@ -131,6 +134,7 @@
   // ---------- 合図 ----------
   function onMsg(m){
     const from = m.from; let d = {}; try{ d = JSON.parse(m.d) || {}; }catch(e){}
+    if(CO.ext[m.ty]){ try{ CO.ext[m.ty](from, d); }catch(e){ console.warn(e); } return; }
     switch(m.ty){
       case 'inv':
         if(CO.on){ send(from, 'busy'); return; }
@@ -184,7 +188,6 @@
   startStage = function(id){
     const sid = typeof id === 'string' ? id : 's1';
     if(CO.on && CO.host && STAGES[sid]){
-      if(STAGES[sid].boss){ CO.run = null; toast('ボスの へやは ひとりで いどもう（いっしょは まだ できないよ）', 4000); oStart(id); return; }
       const seed = 1 + Math.floor(Math.random() * 2147483000);
       srnd = seed; CO.run = seed; oStart(id); afterStart();
       sendAll('start', { id: sid, seed, v: typeof GAME_VER !== 'undefined' ? GAME_VER : 0 });
@@ -210,7 +213,8 @@
     banner = { t: 3, text: STAGES[d.id].name, sub: names() + ' と いっしょに ぼうけん！' };
   }
   function afterStart(){
-    CO.ready = false; CO.rdy = {};
+    CO.ready = false; CO.rdy = {}; CO.P0 = null; CO.bossGot = {};
+    if(CO.host){ const n = ids().length; for(const e of enemies) if(e.isBoss && n){ e.max = e.hp = Math.round(e.max * (1 + .5 * n)); } } // ボスは 人数で つよく
     enemies.forEach((e, i) => { e.cid = i; });
     objs.forEach((o, i) => { o.oid = i; });
     CO.dead = {}; CO.hits = []; CO.shotGot = {}; CO.sendT = 0;
@@ -278,9 +282,12 @@
           for(const m of here) if(Math.abs(en.x - m.q.x) < 1700 && Math.abs(en.y - m.q.y) < 1100){ near = true; break; }
           if(!near) continue;
           const fl = (en.windup > 0 ? 1 : 0) | (en.lunge > 0 ? 2 : 0) | (en.stun > 0 ? 4 : 0) | (en.pin > 0 ? 8 : 0) | (en.frozen > 0 ? 16 : 0) | (en.skew ? 32 : 0) | (en.hang ? 64 : 0) | (en.falling ? 128 : 0) | (en.roll > 0 ? 256 : 0) | (en.spin > 0 ? 512 : 0);
-          e.push([en.cid, r0(en.x), r0(en.y), en.face, fl, Math.max(0, Math.ceil(en.hp)), en.srot ? r1(en.srot) : 0]);
+          const row = [en.cid, r0(en.x), r0(en.y), en.face, fl, Math.max(0, Math.ceil(en.hp)), en.srot ? r1(en.srot) : 0];
+          if(en.isBoss) row.push(en.st || 'idle', r1(en.open || 0), en.ph || 1, Math.round(en.max || 0), en.onGround ? 1 : 0);
+          e.push(row);
         }
         s.e = e; s.d = Object.keys(CO.dead).map(k => [+k, CO.dead[k]]);
+        if(typeof bossShots !== 'undefined' && bossShots.length) s.b = bossShots.filter(t => !t.dead).map(t => { if(!t.sid) t.sid = CO.shotN = (CO.shotN || 0) + 1; return [t.sid, r0(t.x), r0(t.y), r0(t.vx), r0(t.vy)]; });
         if(typeof eshots !== 'undefined') s.x = eshots.filter(t => !t.dead).map(t => { if(!t.sid) t.sid = CO.shotN = (CO.shotN || 0) + 1; return [t.sid, r0(t.x), r0(t.y), r0(t.vx), t.dmg | 0]; });
       }
     }
@@ -291,6 +298,7 @@
 
   // ---------- 敵（ゲストの iPad は、ホストの 敵を まねする） ----------
   CO.tgt = function(e, P0){
+    CO.P0 = P0;
     if(!CO.host) return P0;
     let best = null, bd = Math.hypot(e.x - P0.x, e.y - P0.y) + (P0.downT > 0 ? 5000 : 0);
     for(const m of CO.here()){ const q = m.q; if(q.down) continue; const d = Math.hypot(e.x - q.x, e.y - q.y); if(d < bd){ bd = d; best = q; } }
@@ -299,6 +307,36 @@
     Object.assign(t, { x: best.x, y: best.y, vx: best.vx, vy: best.vy, face: best.face, inv: 99, slide: 0, roll: 0, st: best.st, ch: best.ch, w: 44, h: 100, hp: 1, maxHp: 1, skewer: null, onGround: best.onGround, shield: 0 });
     return t;
   };
+  // ---------- ボス（ハサミ将軍）：ゲストは ホストの うごきを まねして、自分に 当たる ところだけ 自分で しらべる ----------
+  function puppetBoss(e, a){
+    const st = a[7], prev = e.st;
+    e.st = st; e.open = a[8]; if(a[10]) e.max = a[10]; e.hp = a[5];
+    e.windup = st === 'wind' ? .4 : 0;
+    if(a[9] === 2 && e.ph !== 2){ e.ph = 2; if(typeof banner !== 'undefined') banner = { t: 2.4, text: 'ハサミ将軍が おこった！', sub: 'うごきが はやく なるぞ' }; shake = 18; if(SFX.gong) SFX.gong(); }
+    if(st === 'idle') bossTouch(e, 12); else if(st === 'dash') bossTouch(e, 18); else if(st === 'jump') bossTouch(e, 16);
+    if(prev === 'jump' && st !== 'jump'){ // ちゃくち の しょうげきは
+      shake = 22; if(SFX.gong) SFX.gong(); waves.push({ x: e.x, y: e.y - 4, r: 20, max: 300, life: .45, col: '#ffd27a', flat: 1 });
+      if(P.onGround && Math.abs(P.x - e.x) < 280) hurtPlayer(14, Math.sign(P.x - e.x) || 1);
+    }
+  }
+  function guestBossShots(s, dt){
+    const got = CO.bossGot || (CO.bossGot = {}), have = {};
+    for(const t of bossShots) if(t.sid) have[t.sid] = t;
+    if(s && s.b) for(const [sid, x, y, vx, vy] of s.b){ if(got[sid] || have[sid]) continue; got[sid] = 1; bossShots.push({ sid, x, y, vx, vy, r: 0, t: 0 }); }
+    for(const t of bossShots){ t.t += dt; t.vy += 1100 * dt; t.x += t.vx * dt; t.y += t.vy * dt; t.r += dt * 12;
+      if(solidAt(t.x, t.y) || t.t > 3){ t.dead = 1; puff(t.x, t.y, '#fffdf6', 6, 160); }
+      else if(Math.abs(t.x - P.x) < 34 && t.y > P.y - 110 && t.y < P.y){ if(hurtPlayer(10, Math.sign(t.vx) || 1) || P.inv > 0){ t.dead = 1; puff(t.x, t.y, '#fffdf6', 8, 200); } } }
+    bossShots = bossShots.filter(t => !t.dead);
+  }
+  // ホストの iPad：ボスが ほかの 人を ねらって いても、ホスト自身にも 当たるように
+  if(typeof bossTouch === 'function'){
+    const oBT = bossTouch;
+    bossTouch = function(e, d){
+      oBT(e, d);
+      const H = CO.P0; if(!CO.host || !H || H === P) return;
+      const PT = P; P = H; try{ oBT(e, d); }finally{ P = PT; }
+    };
+  }
   CO.puppets = function(dt){
     const hm = CO.mem[CO.hostId], s = hm && hm.ps, map = {};
     if(s && s.e) for(const a of s.e) map[a[0]] = a;
@@ -315,8 +353,10 @@
       e.face = a[3]; e.windup = a[4] & 1 ? .3 : 0; e.lunge = a[4] & 2 ? .2 : 0; e.stun = a[4] & 4 ? .1 : 0; e.frozen = a[4] & 16 ? .1 : 0;
       e.hp = Math.min(e.hp, a[5]); e.vx = 0; e.vy = 0; e.onGround = true;
       e.hang = a[4] & 64 ? 1 : 0; e.falling = a[4] & 128 ? 1 : 0; e.roll = a[4] & 256 ? .2 : 0; e.spin = a[4] & 512 ? .2 : 0; e.srot = a[6] || 0;
-      if(e.lunge > 0 || e.roll > 0 || e.spin > 0 || e.falling) touchPlayer(e);
+      if(e.isBoss && a.length > 7) puppetBoss(e, a);
+      else if(e.lunge > 0 || e.roll > 0 || e.spin > 0 || e.falling) touchPlayer(e);
     }
+    if(typeof bossShots !== 'undefined') guestBossShots(s, dt);
     // ホッチキスの たま：ホストの たまを 写す（自分に 当たった たまは もう 出さない）
     if(s && typeof eshots !== 'undefined'){
       const got = CO.shotGot || (CO.shotGot = {}), have = {}, list = s.x || [];
@@ -333,7 +373,7 @@
   };
   const oDamage = damage;
   damage = function(e, a, dir, fromShot){
-    if(CO.guest && e && e.cid !== undefined && !e.dead && !e.isBoss){
+    if(CO.guest && e && e.cid !== undefined && !e.dead){
       const hp = e.hp; e.hp = 1e9;
       try{ oDamage(e, a, dir, fromShot); }finally{ e.hp = hp; }
       CO.hits.push([e.cid, a.dmg | 0, r0(a.kb || 0), r0(a.lift || 0), a.big ? 1 : 0, dir < 0 ? -1 : 1]);

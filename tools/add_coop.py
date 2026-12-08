@@ -9,6 +9,8 @@ MAIN = '--main' in sys.argv
 coop = open(os.path.join(ROOT, 'coop_main.js' if MAIN else 'coop.js'), encoding='utf8').read()
 climb = open(os.path.join(ROOT, 'climb.js'), encoding='utf8').read()  # のぼるステージは 本番にも 入れる（12/7 OK）
 quit = open(os.path.join(ROOT, 'quit.js'), encoding='utf8').read()  # とちゅうで やめる（12/7 本番 OK）
+# ともだちの おうちに あそびにいく（visit.js）：テスト版だけ（本番は オーナーの OK が 出てから）
+visit = '' if MAIN else open(os.path.join(ROOT, 'visit.js'), encoding='utf8').read()
 s = open(p, encoding='utf8').read()
 def rep(old, new, what):
     global s
@@ -36,8 +38,17 @@ rep("if(o.type==='exit'&&near&&rescued&&gotWeapon&&state==='play'&&!enemies.some
 rep("if(o.hp<=0){o.broken=true;o.freeT=0;rescued=true;", "if(o.hp<=0){o.broken=true;o.freeT=0;rescued=true;if(window.CO)CO.cage(o);", 'cage')
 # 拠点の ボタン
 rep("if(window.TB)pill(W-196,396,176,40,'💾 セーブ',()=>{SFX.pop();TB.open()},{bg:'#2f6fd6',fs:15});",
-    "if(window.TB)pill(W-196,396,176,40,'💾 セーブ',()=>{SFX.pop();TB.open()},{bg:'#2f6fd6',fs:15});if(window.CO)pill(W-196,442,176,40,CO.label(),()=>CO.openLobby(),{bg:CO.on?'#1f8a7a':'#3fa66a',fs:15});", 'coop button')
+    "if(window.TB)pill(W-196,396,176,40,'💾 セーブ',()=>{SFX.pop();TB.open()},{bg:'#2f6fd6',fs:15});if(window.CO)pill(W-196,442,176,40,CO.label(),()=>CO.openLobby(),{bg:CO.on?'#1f8a7a':'#3fa66a',fs:15});if(window.VS)pill(W-196,488,176,40,VS.label(),()=>VS.openList(),{bg:'#c98a4b',fs:15});", 'coop button')
+# あそびに いっている あいだは、けんちく などの ボタンと「ぼうけんへ」「おみせ」を かくす
+rep("if(!modal&&!homePick){pill(W-196,80,", "if(!modal&&!homePick&&!(window.VS&&VS.hideMenu())){pill(W-196,80,", 'visit hide menu')
+rep("if(mode3==='live'&&!modal&&!homePick){const f=toScreen(", "if(mode3==='live'&&!modal&&!homePick&&!(window.VS&&VS.hideMenu())){const f=toScreen(", 'visit hide labels')
 # 画面を すこし 引く（720 → 860）
+# ボス：たまと ちゃくちの しょうげきは ホスト自身（P0）にも 当たる（ねらわれて いる 人は ゲストの iPad が しらべる）
+if s.count("\n for(const s of bossShots){s.t+=dt;") == 1:
+    rep("\n for(const s of bossShots){s.t+=dt;", "\n const PT_=P;if(window.CO&&CO.P0)P=CO.P0;for(const s of bossShots){s.t+=dt;", 'boss shots P0')
+    rep("\n bossShots=bossShots.filter(s=>!s.dead)}", "\n P=PT_;bossShots=bossShots.filter(s=>!s.dead)}", 'boss shots P0 end')
+    rep("if(P.onGround&&Math.abs(P.x-e.x)<280)hurtPlayer(14,Math.sign(P.x-e.x)||1);",
+        "{const PT_=P;if(window.CO&&CO.P0)P=CO.P0;if(P.onGround&&Math.abs(P.x-e.x)<280)hurtPlayer(14,Math.sign(P.x-e.x)||1);P=PT_}", 'boss land P0')
 # 準備画面：さそわれた人は「じゅんび OK」、さそった人は じゅんびの 人数を 見ながら しゅっぱつ
 rep("pill(36,bh-78,262,60,STAGES[modal.stage||'s1'].name+'へ しゅっぱつ！',",
     "pill(36,bh-78,262,60,(window.CO&&CO.departLabel&&CO.departLabel(modal.stage||'s1'))||STAGES[modal.stage||'s1'].name+'へ しゅっぱつ！',", 'depart label')
@@ -47,6 +58,6 @@ if "const T=48,CW=30,CHT=15,VHT=720," in s:  # ゲーム本体に まだ 入っ�
 END = '\n}\n</script>'
 i = s.rfind(END)
 if i < 0 or s.count('window.__s={') != 1 or i < s.index('window.__s={'): sys.exit('ゲーム本体の おわりが 見つからない')
-s = s[:i] + '\n/* ---------- 協力プレイ（coop.js） ---------- */\n' + coop + ('\n/* ---------- のぼるステージ（climb.js） ---------- */\n' + climb if climb else '') + ('\n/* ---------- とちゅうで やめる（quit.js） ---------- */\n' + quit if quit else '') + s[i:]
+s = s[:i] + '\n/* ---------- 協力プレイ（coop.js） ---------- */\n' + coop + ('\n/* ---------- のぼるステージ（climb.js） ---------- */\n' + climb if climb else '') + ('\n/* ---------- とちゅうで やめる（quit.js） ---------- */\n' + quit if quit else '') + ('\n/* ---------- ともだちの おうちに あそびにいく（visit.js） ---------- */\n' + visit if visit else '') + s[i:]
 open(p, 'w', encoding='utf8').write(s)
 print('coop ok', len(s))
