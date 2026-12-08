@@ -19,12 +19,18 @@ def rep(old, new, what):
 # 敵：ホストは近いほうの人を ねらう。相方の iPad では ホストの 敵を まねする
 rep("for(const e of enemies){\n  e.t+=dt;e.flash-=dt;",
     "const P0=P;if(window.CO&&CO.guest)CO.puppets(dt);else try{for(const e of enemies){P=P0;\n  e.t+=dt;e.flash-=dt;", 'enemy loop')
-if s.count("\n  if(e.hang){") == 1:  # がびょうボム：真下の人に おちてくる
+DECOY = "\n  {const _q=decoyTgt(e);if(_q)P=_q}if(e.hang){"  # ポップコーンの ぶんしん（chars_ext.js）：CO.tgt の あとで ぶんしんを ねらう
+if s.count(DECOY) == 1:
+    rep(DECOY, "\n  if(window.CO)P=CO.tgt(e,P0);{const _q=decoyTgt(e);if(_q)P=_q}if(e.hang){", 'enemy target')
+elif s.count("\n  if(e.hang){") == 1:  # がびょうボム：真下の人に おちてくる
     rep("\n  if(e.hang){", "\n  if(window.CO)P=CO.tgt(e,P0);if(e.hang){", 'enemy target')
 else:
     rep("const near=Math.abs(e.x-P.x)<VW*.75&&Math.abs(e.y-P.y)<600;",
         "if(window.CO)P=CO.tgt(e,P0);const near=Math.abs(e.x-P.x)<VW*.75&&Math.abs(e.y-P.y)<600;", 'enemy target')
-rep("\n }\n updMinions(dt);", "\n }}finally{P=P0}\n updMinions(dt);", 'enemy loop end')
+if s.count("\n }\n if(PREAL){P=PREAL;PREAL=null}updMinions(dt);") == 1:  # ぶんしん：P を もとに もどす
+    rep("\n }\n if(PREAL){P=PREAL;PREAL=null}updMinions(dt);", "\n }}finally{P=P0}\n if(PREAL){P=PREAL;PREAL=null}updMinions(dt);", 'enemy loop end')
+else:
+    rep("\n }\n updMinions(dt);", "\n }}finally{P=P0}\n updMinions(dt);", 'enemy loop end')
 # やられても いっしょなら ふっかつ
 rep("if(P.hp<=0&&state==='play'){state='dead'", "if(P.hp<=0&&state==='play'&&!(window.CO&&CO.down())){state='dead'", 'down')
 # 相方を かく
