@@ -701,7 +701,6 @@ function extSkill(k){const pw=P.skP||1,lv=charLv(k),dur=1+.12*(lv-1);
   P.ms=P.ms||[];for(let i=0;i<5;i++){P.ms.push({x:P.x+(-36+i*18)*K*P.face,y:top,vx:(i-2)*90,vy:-760-R()*120,t:-i*.07,tg:tg[i],dmg:Math.round(16*pw),i});SFXX.launch(i)}
   if(tg[0].isBoss)banner={t:1.2,text:'いちごミサイル！',sub:'ボスに ぜんぶ ねらいうち！'};shake=Math.max(shake,5)}}
 function cakeLand(){if(P.ch==='beni'){if((P.airT||0)>.3)sporeLand();return}
- if(P.ch==='popc'&&(P.airT||0)>.3){P.vy=-330;P.onGround=false;SFXX.pon();for(let i=0;i<8;i++)parts.push(part(P.x,P.y-10,i%2?'#fff8e0':'#ffd34d',200));return}
  if(P.ch!=='cake'||!((P.airT||0)>.28))return;const pw=P.skP||skPow();shake=Math.max(shake,12);SFXX.zushin();
  waves.push({x:P.x,y:P.y-4,r:10,max:260,life:.4,col:'#fff3d6',flat:1});for(let i=0;i<18;i++)parts.push(Object.assign(part(P.x+(R()-.5)*160,P.y-4,i%2?'#fffaf2':'#f3cf8e',300),{vy:-200-R()*300}));
  for(const e of enemies)if(!e.dead&&!e.isBoss&&Math.abs(e.x-P.x)<260&&Math.abs(e.y-P.y)<140){damage(e,{dmg:Math.round(3*pw),kb:140,lift:320,stop:.01,shake:2},Math.sign(e.x-P.x)||P.face);if(!e.dead)e.stun=Math.max(e.stun||0,1)}}
@@ -818,7 +817,7 @@ CH.popc={name:'ポップコーン',role:'a',skill:'ぶんしんの じゅつ',co
   if(!FLASH){c.save();PTH(c,c=>{c.moveTo(-36,-8);c.lineTo(36,-8);c.lineTo(30,46);c.lineTo(-30,46);c.closePath()});c.clip();c.fillStyle='#e8413c';for(const x of [-30,-10,10,30]){c.beginPath();c.moveTo(x-5,-10);c.lineTo(x+5,-10);c.lineTo(x+4,50);c.lineTo(x-4,50);c.closePath();c.fill()}c.restore()}
   PTH(c,c=>{for(const [x,y,r] of PU){c.moveTo(x+r,y);c.arc(x,y,r,0,6.2832)}});felt(c,'#fff8e0','#f5d77a');
   if(!FLASH){c.fillStyle='rgba(255,205,60,.75)';for(const [x,y,r] of [[-14,-30,5],[16,-36,4],[-30,-14,4],[30,-16,5],[2,-48,4]]){c.beginPath();c.arc(x,y,r,0,7);c.fill()}}}};
-CHAR.popc={name:'ポップコーン',hp:70,spd:390,jump:960,heal:40,kb:1.2,note:'すばやい。ジャンプの たびに ポンと はねる。HPは すくない'};
+CHAR.popc={name:'ポップコーン',hp:70,spd:390,jump:960,heal:40,kb:1.2,note:'すばやい。HPは すくない'};
 SKILL.popc={name:'ぶんしんの じゅつ',cd:12,col:'#e8a400'};
 CROWN_Y.popc=-70;NEWCH.push('popc');
 let PREAL=null;
@@ -876,7 +875,7 @@ CH.tengu={name:'テングタケ',role:'a',skill:'まどわしの ほうし',colo
   PTH(c,c=>{c.moveTo(-46,6);c.bezierCurveTo(-48,-38,-14,-52,0,-52);c.bezierCurveTo(14,-52,48,-38,46,6);c.quadraticCurveTo(0,0,-46,6)});felt(c,'#9a6a38','#d6a874');
   if(!FLASH){c.fillStyle='#f3e8d2';for(const [x,y,r] of [[-26,-12,4],[-8,-30,5],[14,-26,4],[30,-8,4],[0,-12,3],[-20,-28,3]]){c.beginPath();c.ellipse(x,y,r,r*.8,0,0,7);c.fill()}
    c.strokeStyle='rgba(255,255,255,.35)';c.lineWidth=3;c.beginPath();c.arc(-12,-30,14,3.6,4.6);c.stroke()}}};
-CHAR.tengu={name:'テングタケ',hp:85,spd:380,jump:990,heal:40,kb:1.1,note:'すばやい。ひっさつわざの ほうしで てきを こんらん させて、てきどうしを たたかわせる'};
+CHAR.tengu={name:'テングタケ',hp:85,spd:380,jump:990,heal:40,kb:1.1,note:'すばやい。ひっさつわざの ほうしで てきを こんらん させて、てきどうしを たたかわせる。こんらんした てきに たたかれた てきも こんらんして、どんどん うつる'};
 SKILL.tengu={name:'まどわしの ほうし',cd:12,col:'#a0703a'};
 CROWN_Y.tengu=-66;NEWCH.push('tengu');
 function mFogR(){return 210+30*(charLv('tengu')-1)}
@@ -892,7 +891,7 @@ function tengu2Tick(dt){mShotTick(dt);if(P.ch!=='tengu')return;P.sporeT=AUTO_ATK
  if(P.chips){for(const h of P.chips){if(!h.sp)continue;h.t+=dt;const e=h.tg;if(!e||e.dead){h.done=1;continue}const tx=e.x,ty=e.y-e.h/2,dx=tx-h.x,dy=ty-h.y,d=Math.hypot(dx,dy)||1,sp=650*dt;
    if(d<30||h.t>1.2){h.done=1;e.conf=Math.max(e.conf||0,1.5);puff(tx,ty,'#f2c96b',8,160)}else{h.x+=dx/d*sp;h.y+=dy/d*sp-Math.sin(h.t*8)*3}}P.chips=P.chips.filter(h=>!h.done)}}
 function confTgt(e,list,pos,hit,far){if(!(e.conf>0)||e.dead)return null;const me=pos(e);let best=null,bd=far;for(const o of list){if(o===e||o.dead)continue;const q=pos(o),d=Math.hypot(q.x-me.x,q.y-me.y);if(d<bd){bd=d;best=o}}if(!best)return null;
- const px=e._cp||(e._cp=mkDecoy({ch:'tengu'}));if(px.tg===best&&px.hp<999){hit(best,Math.min(20,999-px.hp));}px.hp=999;px.inv=Math.max(0,(px.inv||0)-.016);px.tg=best;px.vx=px.vy=px.vz=0;Object.assign(px,{x:best.x,y:best.y,z:best.z});return px}
+ const px=e._cp||(e._cp=mkDecoy({ch:'tengu'}));if(px.tg===best&&px.hp<999){hit(best,Math.min(20,999-px.hp));if(!best.isBoss&&!best.boss&&!best.dead&&!(best.conf>1)){best.conf=Math.max(best.conf||0,mConfT());if(best.z===undefined&&typeof nums!=='undefined')nums.push({x:best.x,y:best.y-best.h-30,v:'こんらんが うつった！',t:0})}}px.hp=999;px.inv=Math.max(0,(px.inv||0)-.016);px.tg=best;px.vx=px.vy=px.vz=0;Object.assign(px,{x:best.x,y:best.y,z:best.z});return px}
 function confMark(x,y){c.save();c.translate(x,y);c.fillStyle='#9b59c6';c.font='900 26px "Zen Maru Gothic",sans-serif';c.textAlign='center';c.fillText('？',Math.sin(clock*6)*6,0);c.fillStyle='#ffd34d';for(let i=0;i<3;i++){const a=clock*5+i*2.09;c.beginPath();c.arc(Math.cos(a)*22,6+Math.sin(a)*7,4,0,7);c.fill()}c.restore()}
 function mConfT(){return 8+(charLv('tengu')-1)}
 function mConfuse(t,list,pos,near){const tq=pos(t);let n=0;for(const e of list){if(e.dead||e.isBoss||e.boss)continue;const q=pos(e);if(e===t||Math.hypot(q.x-tq.x,q.y-tq.y)<near){e.conf=Math.max(e.conf||0,mConfT());n++}}return n}
@@ -4276,7 +4275,6 @@ function extSkill3(k){const pw=P.skP||1,lv=charLv(k),dur=1+.12*(lv-1);
   P.ms=P.ms||[];for(let i=0;i<5;i++){const ox=(i-2)*.22;P.ms.push({x:P.x+ox,y:P.y+1.3,z:P.z,vx:ox*3,vz:0,vy:7+Rn()*1.5,t:-i*.07,tg:tg[i],dmg:Math.round(16*pw),i});SFXX.launch(i)}
   if(tg[0].boss)banner={t:1.2,text:'いちごミサイル！',sub:'ボスに ぜんぶ ねらいうち！'};shake=Math.max(shake,5)}}
 function cakeLand3(){if(P.ch==='beni'){if((P.airT||0)>.3)sporeLand3();return}
- if(P.ch==='popc'&&(P.airT||0)>.3){P.vy=3.2;P.onGround=false;SFXX.pon();fxPuff(P.x,P.y+.2,P.z,'#ffd34d',8,2);return}
  if(P.ch!=='cake'||!((P.airT||0)>.28))return;const pw=P.skP||skPow();shake=Math.max(shake,12);SFXX.zushin();ring(P.x,P.z,P.y,3.4,'#fff3d6');ring(P.x,P.z,P.y,2,'#f3cf8e');
  for(let i=0;i<18;i++){const a=Rn()*6.28,v=2+Rn()*3;D.fx.push({x:P.x,y:P.y,z:P.z,vx:Math.cos(a)*v,vz:Math.sin(a)*v,vy:3+Rn()*4,life:.7,col:i%2?'#fffaf2':'#f3cf8e',r:3+Rn()*4,g:14})}
  for(const e of D.ens){if(e.dead||e.boss)continue;const d=Math.hypot(e.x-P.x,e.z-P.z);if(d<3.4&&e.y<P.y+.8){hitE(e,{dmg:Math.round(3*pw),kb:140,lift:320,stop:.01,shake:2},(e.x-P.x)/(d||1),(e.z-P.z)/(d||1),false);if(!e.dead)e.stun=Math.max(e.stun||0,1)}}}
