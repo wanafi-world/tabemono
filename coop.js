@@ -166,6 +166,7 @@
       case 'nojoin': toast(CO.mem[from].n + ' は まだ ほかの ことを しているよ'); return;
       case 'hits': if(CO.host && d.run === CO.run) applyHits(d.h || []); return;
       case 'obj': if(d.run === CO.run) remoteObj(from, d.k, d.i); return;
+      case 'chx': if(d.run === CO.run && CO.run && typeof chxMsg === 'function') chxMsg(d); return; // チョコケーキの かいふく・ふっかつ
       case 'left': if(d.run === CO.run && CO.run) toast('🏳 ' + CO.mem[from].n + ' が ステージを やめて 拠点に もどったよ', 4000); return;
     }
   }
@@ -382,6 +383,11 @@
     let best = null, bd = 1e9;
     for(const m of CO.here()){ if(m.q.down) continue; const d = pick === 'top' ? m.q.y : Math.hypot(m.q.x - P.x, m.q.y - P.y); if(d < bd){ bd = d; best = m; } }
     return best;
+  };
+  // チョコケーキ：そばの なかまを かいふく・ふっかつ（chars_ext.js の CHX）
+  if(typeof CHX !== 'undefined') CHX.net = {
+    near: r => CO.here().filter(m => Math.hypot(m.q.x - P.x, m.q.y - P.y) < r).map(m => ({ id: m.id, x: m.q.x, y: m.q.y, down: !!m.q.down })),
+    send: (id, d) => send(id, 'chx', Object.assign({ run: CO.run }, d))
   };
   CO.down = function(){
     if(P.downT > 0) return true;
