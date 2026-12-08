@@ -1,7 +1,7 @@
 <!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="tabemono-build" content="20261208-0922">
+<meta name="tabemono-build" content="20261208-0934">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
@@ -12,8 +12,8 @@
 <link rel="icon" type="image/png" href="icon-192.png">
 <script src="lib/firebase-app-compat.js"></script>
 <script src="lib/firebase-database-compat.js"></script>
-<script src="firebase-config.js?v=20261208-0922"></script>
-<script src="fb-shim.js?v=20261208-0922"></script>
+<script src="firebase-config.js?v=20261208-0934"></script>
+<script src="fb-shim.js?v=20261208-0934"></script>
 <title>たべもの探検隊</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -527,12 +527,12 @@ function updBoss(e,dt){const p2=e.ph===2,dx=P.x-e.x;
  else if(S==='dash'){e.open=.5+.5*Math.sin(e.t*40);if(R()<.6)parts.push(Object.assign(part(e.x-e.face*60,e.y-4,'#cfc6b8',140),{vy:-80}));bossTouch(e,18);
   if(e.hitWall||e.tm<=0){e.hitWall=0;e.vx=0;shake=Math.max(shake,12);SFX.thud();if(p2&&e.dashes<2){e.st='wind';e.next='dash';e.tm=.35}else{e.dashes=0;e.st='rest';e.tm=p2?.9:1.2}}}
  else if(S==='jump'){bossTouch(e,16);e.open=.9;if(e.onGround&&!wasG){e.vx=0;shake=22;stop=.06;SFX.gong();waves.push({x:e.x,y:e.y-4,r:20,max:300,life:.45,col:'#ffd27a',flat:1});for(let i=0;i<24;i++)parts.push(Object.assign(part(e.x+(R()-.5)*240,e.y-4,'#cfc6b8',380),{vy:-260-R()*380}));
-   if(P.onGround&&Math.abs(P.x-e.x)<280)hurtPlayer(14,Math.sign(P.x-e.x)||1);e.st='rest';e.tm=p2?.8:1.1}}
+   {const PT_=P;if(window.CO&&CO.P0)P=CO.P0;if(P.onGround&&Math.abs(P.x-e.x)<280)hurtPlayer(14,Math.sign(P.x-e.x)||1);P=PT_}e.st='rest';e.tm=p2?.8:1.1}}
  else if(S==='shards'){e.vx=0;if(e.tm<=0){e.st='rest';e.tm=.6}}
  else if(S==='rest'){e.vx=0;e.open=.2;if(e.tm<=0){e.st='idle';e.tm=p2?.6:1}}
- for(const s of bossShots){s.t+=dt;s.vy+=1100*dt;s.x+=s.vx*dt;s.y+=s.vy*dt;s.r+=dt*12;if(solidAt(s.x,s.y)||s.t>3){s.dead=1;puff(s.x,s.y,'#fffdf6',6,160)}
+ const PT_=P;if(window.CO&&CO.P0)P=CO.P0;for(const s of bossShots){s.t+=dt;s.vy+=1100*dt;s.x+=s.vx*dt;s.y+=s.vy*dt;s.r+=dt*12;if(solidAt(s.x,s.y)||s.t>3){s.dead=1;puff(s.x,s.y,'#fffdf6',6,160)}
   else if(Math.abs(s.x-P.x)<34&&s.y>P.y-110&&s.y<P.y){if(hurtPlayer(10,Math.sign(s.vx)||1)||P.inv>0){s.dead=1;puff(s.x,s.y,'#fffdf6',8,200)}}}
- bossShots=bossShots.filter(s=>!s.dead)}
+ P=PT_;bossShots=bossShots.filter(s=>!s.dead)}
 function bossDown(e){slow=1.2;shake=30;SFX.fanfare();banner={t:3.4,text:'ハサミ将軍を たおした！',sub:'レモンの おりが ひらいたよ'};
  for(let i=0;i<80;i++)parts.push(part(e.x,e.y-120,['#e8413c','#dfe5ee','#ffd34d','#fff'][i%4],800,5+R()*8));waves.push({x:e.x,y:e.y-120,r:20,max:340,life:.6,col:'#ffe27a'});
  dropCoins(e.x,e.y-120,40);bossShots=[];for(const o of objs)if(o.type==='cage')o.lock=0;
@@ -1327,7 +1327,7 @@ function drawUI(){if(scene==='stage')drawBossBar();
  const ob=scene!=='stage'?[]:SAVE.cleared[stageId]&&!P.firstClear?[[false,'でぐちを めざそう']]:[[rescued,'なかまを たすける'],[gotWeapon,'あたらしい武器']];if(scene==='stage'){const tl=STG.time-runTime,mm=Math.floor(Math.abs(tl)/60),ss=Math.floor(Math.abs(tl)%60);ob.push([tl>=0,'⏱ '+(tl<0?'-':'')+mm+':'+String(ss).padStart(2,'0')]);const ne=enemies.filter(e=>!e.dead).length,nc=objs.filter(o=>o.type==='chest'&&!o.open).length;ob.push([!nc,nc?'★ のこり たからばこ '+nc:'★ たからばこ ぜんぶ あけた！'])}
  ob.forEach(([ok,t],i)=>{const y=74+i*28;c.fillStyle='rgba(20,18,40,.6)';c.beginPath();c.roundRect(20,y-18,200,24,12);c.fill();c.fillStyle=ok?'#7ee08f':'#fff';c.fillText((ok?'✓ ':'○ ')+t,32,y)});
  coinShape(W-150,46,15,clock*3);c.font='900 26px "Zen Maru Gothic",sans-serif';c.fillStyle='#fff';c.strokeStyle='rgba(20,18,40,.8)';c.lineWidth=5;c.textAlign='left';c.strokeText(money,W-128,56);c.fillText(money,W-128,56);
- if(scene==='stage')drawMinimap();else drawBaseHUD();
+ if(scene==='stage')drawMinimap();else drawBaseHUD();if(scene==='stage')ffStageBtn();
  if(combo>=2){const s=1+Math.max(0,comboT-1.3)*2;c.save();c.translate(W/2,90);c.scale(s,s);c.textAlign='center';c.font='900 44px "Zen Maru Gothic",sans-serif';c.lineWidth=8;c.strokeStyle='#1c1a17';c.strokeText(combo+' HIT!',0,0);c.fillStyle=combo>=8?'#ff6a3d':'#ffd34d';c.fillText(combo+' HIT!',0,0);c.restore()}
  const [w1,w2]=LOADOUTS[lo];
  for(const b of btns()){
@@ -1996,7 +1996,7 @@ function update3D(dt){clock+=dt;if(banner){banner.t-=dt;if(banner.t<=0)banner=nu
  if(mode3==='map'){updateMap(dt);return}
  const smv=stickMove(dt),mv=smv||stepChar(P3,dt,Math.min(12,3.4+P3.path.length*.35));P3.t+=dt;if(!mv&&pendingAct){const a=pendingAct;pendingAct=null;a()}
  placeChar(P3,P3.x,P3.z,P3.t,P3.face,mv);updTown(dt);
- for(const r of residents){r.t+=dt;let m2=false;if(r.home){m2=stepChar(r,dt,1.4);if(!m2){r.wait-=dt;if(r.wait<=0){r.wait=2+Math.random()*4;const cells=r.room.cells.filter(([a,b])=>!blocked(a,b));const c2=cells[Math.floor(Math.random()*cells.length)];if(c2){const p=findPath(Math.floor(r.x),Math.floor(r.z),c2[0],c2[1]);if(p)r.path=p.map(([a,b])=>[a+.5,b+.5])}}}}
+ for(const r of residents){r.t+=dt;let m2=false;if(tlRes(r,dt))continue;if(r.home){m2=stepChar(r,dt,1.4);if(!m2){r.wait-=dt;if(r.wait<=0){r.wait=2+Math.random()*4;const cells=r.room.cells.filter(([a,b])=>!blocked(a,b));const c2=cells[Math.floor(Math.random()*cells.length)];if(c2){const p=findPath(Math.floor(r.x),Math.floor(r.z),c2[0],c2[1]);if(p)r.path=p.map(([a,b])=>[a+.5,b+.5])}}}}
   else{r.face=screenFace(P3.x-r.x,P3.z-r.z)||r.face}
   placeChar(r,r.x,r.z,r.t,r.face,m2)}
  animFurn(dt);
@@ -2040,6 +2040,8 @@ function b3Up(id){if(bjoy&&bjoy.id===id){const j=bjoy;bjoy=null;if(j.moved){if(!
 function b3Tap(x,y){if(!R3)return;
  if(mode3==='map'){mapTap(x,y);return}
  if(mode3==='live'&&homePick){homeTap(x,y);return}
+ if(mode3==='live'&&tlTap(x,y))return;
+ if(mode3==='live'&&ffTap(x,y))return;
  if(mode3==='live'){const hits=pickAt(x,y,[R3.fr,R3.ct,...[P3,...residents].filter(o=>o.obj).map(o=>o.obj.sp)]);
   for(const h of hits){let o=h.object;while(o&&!o.userData.act&&!o.userData.charObj)o=o.parent;if(!o)continue;
    if(o.userData.act==='fridge'){walkTo(LOTW+3,Math.floor(LOTD/2)+1,openMap);return}
@@ -2096,7 +2098,7 @@ function sellPick(x,y){const cand=[];for(const q of pickAt(x,y,R3.furnG.children
 function selSell(o){b3.sellSel=o;const G=R3.ghostG;clearG(G);if(!o)return;const f=fpOf(o);
  const pl=new THREE.Mesh(new THREE.PlaneGeometry(f.w+.2,f.d+.2),new THREE.MeshBasicMaterial({color:0xff4a3a,transparent:true,opacity:.45,depthWrite:false}));pl.rotation.x=-Math.PI/2;pl.position.set(o.x+f.w/2,.05,o.z+f.d/2);G.add(pl);
  const bx=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(f.w+.1,F3[o.k].flat?.2:1.6,f.d+.1)),new THREE.LineBasicMaterial({color:0xff4a3a}));bx.position.set(o.x+f.w/2,F3[o.k].flat?.1:.8,o.z+f.d/2);G.add(bx)}
-function sellFurn(o){selSell(null);const i=H3.fu.indexOf(o);if(i<0)return;H3.fu.splice(i,1);money+=F3[o.k].p;SFX.coin();say(F3[o.k].name+' を うった（+'+F3[o.k].p+'）');rebuildFurn();detectRooms3();saveH3()}
+function sellFurn(o){selSell(null);tlOnSell(o);const i=H3.fu.indexOf(o);if(i<0)return;H3.fu.splice(i,1);ffOnSell(o);money+=F3[o.k].p;SFX.coin();say(F3[o.k].name+' を うった（+'+F3[o.k].p+'）');rebuildFurn();detectRooms3();saveH3()}
 function nearFurn(px,pz){let best=null,bd=1.2;for(const o of H3.fu){const f=fpOf(o);const dx=Math.max(o.x-px,0,px-(o.x+f.w)),dz=Math.max(o.z-pz,0,pz-(o.z+f.d)),d=Math.hypot(dx,dz);if(d<bd){bd=d;best=o}}return best}
 function placeErr(o){const d=F3[o.k],f=fpOf(o),x=o.x,z=o.z;
  for(let a=x;a<x+f.w;a++)for(let b=z;b<z+f.d;b++){if(!inLot(a,b))return '土地の そとには おけないよ';if(BLOCKC.has(a+','+b))return 'そこには おけないよ';const ex=furnAtCell(a,b,false);if(ex&&ex!==o&&!(d.flat^!!F3[ex.k].flat))return 'ほかの 家具と かさなるよ';if(!d.flat&&(Math.floor(P3.x)===a&&Math.floor(P3.z)===b))return 'キャラの いる ところには おけないよ'}
@@ -2172,16 +2174,16 @@ function drawBase3UI(){UIT={ox:0,oy:0,u:1};zoomTrack=null;
  // labels over fridge/cart/residents
  drawStick();
  if(mode3==='live'&&!modal&&homePick)drawHomePick();
- if(mode3==='live'&&!modal&&!homePick){const f=toScreen(LOTW+4,4.8,LOTD/2);pill(f.x-66,f.y-24,132,44,'ぼうけんへ',()=>walkTo(LOTW+3,Math.floor(LOTD/2)+1,openMap),{bg:'#2f6fd6',fs:18,ring:'#fffdf6'});
+ if(mode3==='live'&&!modal&&!homePick&&!(window.VS&&VS.hideMenu())){const f=toScreen(LOTW+4,4.8,LOTD/2);pill(f.x-66,f.y-24,132,44,'ぼうけんへ',()=>walkTo(LOTW+3,Math.floor(LOTD/2)+1,openMap),{bg:'#2f6fd6',fs:18,ring:'#fffdf6'});
   const ct=toScreen(-4.5,4.6,LOTD/2);pill(ct.x-58,ct.y-24,116,44,'おみせ',()=>walkTo(-4,Math.floor(LOTD/2)+1,()=>openShop('wagon')),{bg:'#e8541c',fs:18,ring:'#fffdf6'});
   const hl=residents.filter(r=>!r.home&&r.obj),hi=Math.floor(clock/3.5)%Math.max(1,hl.length),bb=[];for(const r of hl.slice(hi,hi+1)){const s=toScreen(r.x,1.9,r.z),t=CH[r.k].name+(rooms3.some(q=>q.ok)?'「タップして すむ へやを えらんでね」':'「とびらと ベッドの ある へやが ほしいな」');c.font='900 14px "Zen Maru Gothic",sans-serif';const w=c.measureText(t).width+24;bb.push({x:s.x,y:s.y,w});c.fillStyle='#fffdf6';c.beginPath();c.roundRect(s.x-w/2,s.y-34,w,30,12);c.fill();c.beginPath();c.moveTo(s.x-7,s.y-5);c.lineTo(s.x,s.y+5);c.lineTo(s.x+7,s.y-5);c.fill();c.fillStyle='#1c1a17';c.textAlign='center';c.fillText(t,s.x,s.y-14)}}
  // money
  if(mode3==='live'){coinShape(W-150,46,15,clock*3);c.font='900 26px "Zen Maru Gothic",sans-serif';c.fillStyle='#fff';c.strokeStyle='rgba(20,18,40,.8)';c.lineWidth=5;c.textAlign='left';c.strokeText(money,W-128,56);c.fillText(money,W-128,56);
-  if(!modal&&!homePick){pill(W-196,80,176,48,'　けんちく',enterBuild3,{bg:'#6b5a4a',fs:18});hammer(W-166,104,1);pill(W-196,134,176,48,'家具を かう',enterBuy3,{bg:'#3fa66a',fs:18});pill(W-196,188,176,48,'ずかん',openZukan,{bg:'#9b59c6',fs:18});pill(W-196,242,176,48,'こうぼう',openForge,{bg:'#c0392b',fs:18});pill(W-196,296,176,48,'ガチャ　🪙'+(SAVE.gcoin||0),openGacha,{bg:'#e86a9a',fs:18});pill(W-196,350,176,40,'⚙ せってい',openAdmin,{bg:'#4a4560',fs:15});if(window.TB)pill(W-196,396,176,40,'💾 セーブ',()=>{SFX.pop();TB.open()},{bg:'#2f6fd6',fs:15});if(window.CO)pill(W-196,442,176,40,CO.label(),()=>CO.openLobby(),{bg:CO.on?'#1f8a7a':'#3fa66a',fs:15});}
+  if(!modal&&!homePick&&!(window.VS&&VS.hideMenu())){pill(W-196,80,176,48,'　けんちく',enterBuild3,{bg:'#6b5a4a',fs:18});hammer(W-166,104,1);pill(W-196,134,176,48,'家具を かう',enterBuy3,{bg:'#3fa66a',fs:18});pill(W-196,188,176,48,'ずかん',openZukan,{bg:'#9b59c6',fs:18});pill(W-196,242,176,48,'こうぼう',openForge,{bg:'#c0392b',fs:18});pill(W-196,296,176,48,'ガチャ　🪙'+(SAVE.gcoin||0),openGacha,{bg:'#e86a9a',fs:18});pill(W-196,350,176,40,'⚙ せってい',openAdmin,{bg:'#4a4560',fs:15});if(window.TB)pill(W-196,396,176,40,'💾 セーブ',()=>{SFX.pop();TB.open()},{bg:'#2f6fd6',fs:15});if(window.CO)pill(W-196,442,176,40,CO.label(),()=>CO.openLobby(),{bg:CO.on?'#1f8a7a':'#3fa66a',fs:15});if(window.VS)pill(W-196,488,176,40,VS.label(),()=>VS.openList(),{bg:'#c98a4b',fs:15});}
   if(!modal)camButtons()}
  if(mode3==='build')drawBuild3UI();if(mode3==='buy')drawBuy3UI();
  if(banner&&mode3==='live'){const a=Math.min(1,banner.t*2,(3.5-banner.t)*4);c.globalAlpha=Math.max(0,Math.min(1,a));c.textAlign='center';c.font='900 40px "Zen Maru Gothic",sans-serif';c.lineWidth=9;c.strokeStyle='#1c1a17';c.strokeText(banner.text,W/2,H*.22);c.fillStyle='#ffe27a';c.fillText(banner.text,W/2,H*.22);c.font='900 18px "Zen Maru Gothic",sans-serif';c.lineWidth=6;c.strokeText(banner.sub,W/2,H*.22+36);c.fillStyle='#fff';c.fillText(banner.sub,W/2,H*.22+36);c.globalAlpha=1}
- if(modal&&modal.type==='shop')drawShop();if(modal&&modal.type==='depart')drawDepart();if(modal&&modal.type==='zukan')drawZukan();if(modal&&modal.type==='forge')drawForge();if(modal&&modal.type==='admin')drawAdmin();if(modal&&modal.type==='news')drawNews();if(modal&&modal.type==='gacha')drawGacha();
+ ffUI();tlUI();if(modal&&modal.type==='shop')drawShop();if(modal&&modal.type==='depart')drawDepart();if(modal&&modal.type==='zukan')drawZukan();if(modal&&modal.type==='forge')drawForge();if(modal&&modal.type==='admin')drawAdmin();if(modal&&modal.type==='news')drawNews();if(modal&&modal.type==='gacha')drawGacha();
  if(toast){c.globalAlpha=Math.min(1,toast.t*3);c.font='900 18px "Zen Maru Gothic",sans-serif';const w=c.measureText(toast.text).width+40;const ty=mode3==='live'?20:TOPH3+10;c.fillStyle='rgba(28,26,23,.85)';c.beginPath();c.roundRect(W/2-w/2,ty,w,40,20);c.fill();c.fillStyle='#fff';c.textAlign='center';c.fillText(toast.text,W/2,ty+27);c.globalAlpha=1}}
 function topBar(title,hint){c.fillStyle='rgba(28,26,40,.84)';c.fillRect(0,0,W,TOPH3);c.fillStyle='#fff';c.font='900 18px "Zen Maru Gothic",sans-serif';c.textAlign='left';c.fillText(title,18,39);
  if(hint&&W>900){c.fillStyle='#ffe27a';c.font='700 13px "Zen Maru Gothic",sans-serif';c.fillText(hint,150,39)}pill(W-126,11,110,42,'おわる',exitMode3,{bg:'#3fa66a',fs:17})}
@@ -2460,7 +2462,8 @@ function drawAdmin(){const {bw,bh}=modalFrame('せってい','なかまや 武�
   c.fillStyle='#6b5a4a';c.font='700 14px "Zen Maru Gothic",sans-serif';c.textAlign='left';c.fillText('ほしの かず：'+totalStars()+'（'+STAR_NEED+'こで ひみつの ステージ）',40,bh-24)}}
 
 /* ---------- what's new after an update ---------- */
-const GAME_VER=36,NEWS=[
+const GAME_VER=37,NEWS=[
+ [37,['はたけ・つり・すいそう！ まちに はたけを おいて やさいを そだてよう。いけで つり、すいそうで さかなを かえるよ','🧺 たべもの：やさい・さかなを たべると なかまの けいけんちに。ステージの「たべる」ボタンで HP かいふく','まちに やおや・さかなや・カフェ！ しなものを ならべると なかまが かいに きて お金が はいるよ']],
  [36,['3D めいろ「けしゴムの めいきゅう」も 🤝 いっしょに あそべるように！ さそった人が 冷蔵庫で えらぶと、みんなで 同じ めいろへ']],
  [35,['あたらしい なかまが 3人！ 🍩ドーナツ（あなあきレーザー）・🎂おおきいケーキ（いちごミサイル）・🍫チョコケーキ（なかまを かいふく）。しゅっぱつ じゅんびで えらべるよ']],
  [34,['あたらしい 3D めいろ「けしゴムの めいきゅう」！ あそぶ たびに 道が かわるよ。ジャンプで 高い 台や あなを こえよう（えんぴつの森の となり）']],
@@ -2532,6 +2535,330 @@ function petTick(g,t,dt,a){const P=a.p||(a.p={x:0,z:0,tx:0,tz:0,w:1+Math.random(
  if(d>.03){const s=Math.min(d,sp*dt);P.x+=dx/d*s;P.z+=dz/d*s;mv=true;P.ry=Math.atan2(dx,dz)}else{P.w-=dt;if(P.w<=0){P.w=1.5+Math.random()*3;const an=Math.random()*6.28,rr=.4+Math.random()*1.1;P.tx=Math.cos(an)*rr;P.tz=Math.sin(an)*rr}}
  const rot=-a.o.r*Math.PI/2,c2=Math.cos(rot),s2=Math.sin(rot),lx=P.x*c2-P.z*s2,lz=P.x*s2+P.z*c2;const hop=mv?Math.abs(Math.sin(t*(a.k==='rabbit'?8:12)))*(a.k==='rabbit'?.18:.06):0;
  g.children.forEach(m=>{if(m.userData.bx===undefined){m.userData.bx=m.position.x;m.userData.by=m.position.y;m.userData.bz=m.position.z}const ca=Math.cos(P.ry-rot),sa=Math.sin(P.ry-rot);m.position.x=lx+(m.userData.bx*ca+m.userData.bz*sa);m.position.z=lz+(-m.userData.bx*sa+m.userData.bz*ca);m.position.y=m.userData.by+hop;m.rotation.y=P.ry-rot})}
+/*FARM_FISH_1208*/
+/* ---------- はたけ・つり・すいそう（farm_fish.js, 12-08） ----------
+   はたけ（まちの 家具）に たねを まく → じかんで そだつ → しゅうかく
+   いけ を タップ → つり（ウキが しずんだら タップ → れんだで つりあげる）
+   とれた もの は 🧺 たべもの へ。たべると なかまの けいけんち に なる
+   さかなは すいそう で かえる（すいそう 1つに 6ぴき まで）           */
+const FF_CROP={
+ potato:{n:'じゃがいも',seed:5,min:2,xp:1,y:3,col:'#c99a5b'},
+ tomato:{n:'トマト',seed:8,min:4,xp:2,y:3,col:'#e8413c'},
+ corn:{n:'とうもろこし',seed:12,min:6,xp:3,y:2,col:'#f5c21b'},
+ pumpkin:{n:'かぼちゃ',seed:20,min:10,xp:5,y:2,col:'#f08a2a'},
+ suika:{n:'すいか',seed:30,min:15,xp:10,y:1,col:'#3f9a4a'}};
+const FF_FISH={
+ medaka:{n:'メダカ',xp:1,w:26,col:'#c9b88a',cm:[2,4],s:.6},
+ kingyo:{n:'きんぎょ',xp:1,w:22,col:'#ff6a3a',cm:[4,9],s:.7},
+ funa:{n:'フナ',xp:2,w:18,col:'#9a9a6a',cm:[10,25],s:.9},
+ zari:{n:'ザリガニ',xp:2,w:14,col:'#d8402a',cm:[8,12],s:.8,crab:1},
+ nijimasu:{n:'ニジマス',xp:3,w:10,col:'#a9bccf',st:'#ff8aa8',cm:[20,40],s:1},
+ koi:{n:'コイ',xp:4,w:8,col:'#fffdf6',sp:'#e8413c',cm:[30,60],s:1.1},
+ namazu:{n:'ナマズ',xp:5,w:6,col:'#5b5a4a',cm:[30,70],s:1.2,hige:1},
+ kinkoi:{n:'きんいろ コイ',xp:12,w:2,col:'#f5c21b',sp:'#fff4b0',cm:[50,80],s:1.2,gold:1},
+ boot:{n:'ながぐつ',xp:0,w:6,col:'#3d6a3d',junk:1}};
+const FF_TANK=6;
+function ffItem(k){return FF_CROP[k]||FF_FISH[k]}
+function ffBag(){if(!SAVE.ffBag)SAVE.ffBag={};return SAVE.ffBag}
+function ffAdd(k,n){const b=ffBag();b[k]=(b[k]||0)+n}
+function ffNow(){return Date.now()}
+function ffStage(o){const cr=o&&o.crop;if(!cr)return 0;const d=FF_CROP[cr.k];if(!d)return 0;const f=(ffNow()-cr.t0)/(d.min*60000);return f>=1?3:f>=.45?2:1}
+function ffLeft(o){const cr=o.crop,d=FF_CROP[cr.k];return Math.max(0,cr.t0+d.min*60000-ffNow())}
+function ffTime(ms){const s=Math.ceil(ms/1000),m=Math.floor(s/60);return m?m+'ふん '+(s%60)+'びょう':s+'びょう'}
+
+Object.assign(F3,{farm:{name:'はたけ',p:20,w:2,d:2,col:'#7a4e2d',town:1,note:'たねを まいて やさいを そだてる'}});
+F3.pond.note='タップで つりが できるよ';
+F3.aquarium.note='つった さかなを かえる（6ぴき）';
+
+/* ----- 3D ----- */
+function ffCropMesh(G,k,st){const d=FF_CROP[k],pos=k==='suika'?[[0,0]]:k==='pumpkin'?[[-.45,0],[.45,0]]:[[-.5,-.55],[.5,-.55],[-.5,0],[.5,0],[-.5,.55],[.5,.55]];
+ for(const [x,z] of pos){
+  if(st===1){G.add(at(cyl(.02,.03,.18,'#5fae70',6),x,.32,z));G.add(at(sph(.07,'#6fc37a'),x+.05,.42,z));G.add(at(sph(.06,'#5fae70'),x-.05,.4,z));continue}
+  const big=st===3;
+  if(k==='potato'){G.add(at(sph(big?.2:.15,'#4f9a62'),x,.38,z));if(big)for(const s of [-1,1])G.add(at(sph(.08,d.col),x+s*.16,.27,z+.12))}
+  else if(k==='tomato'){G.add(at(cyl(.02,.02,big?.7:.45,'#c98a4b',6),x,big?.6:.48,z));G.add(at(sph(big?.17:.13,'#3f8a50'),x,big?.62:.5,z));if(big){G.add(at(sph(.09,d.col),x+.12,.55,z+.08));G.add(at(sph(.08,d.col),x-.1,.7,z+.06));G.add(at(sph(.08,d.col),x,.45,z-.1))}}
+  else if(k==='corn'){G.add(at(cyl(.04,.05,big?.95:.55,'#5fae70',6),x,big?.72:.52,z));G.add(at(sph(.12,'#6fc37a'),x,big?1.1:.75,z));if(big){const e=cyl(.07,.06,.3,d.col,10);e.rotation.z=.4;G.add(at(e,x+.1,.75,z))}}
+  else if(k==='pumpkin'){G.add(at(sph(big?.18:.15,'#4f9a62'),x,.38,z-.15));if(big){const p=sph(.3,d.col);p.scale.set(1.2,.8,1.2);G.add(at(p,x,.45,z+.12));G.add(at(cyl(.03,.03,.1,'#5b3d22',6),x,.72,z+.12))}}
+  else if(k==='suika'){G.add(at(sph(.2,'#4f9a62'),x-.4,.38,z-.4));G.add(at(sph(.18,'#4f9a62'),x+.4,.36,z+.4));if(big){const s=sph(.36,d.col);s.scale.set(1.15,.85,1);G.add(at(s,x,.5,z));for(let i=0;i<5;i++){const r=new THREE.Mesh(gk('ffstr',()=>new THREE.TorusGeometry(.365,.022,6,24,Math.PI)),mat('#1f5a2a'));r.position.set(x,.5,z);r.rotation.y=i*Math.PI/5;r.scale.set(1.15,.85,1);G.add(r)}}else G.add(at(sph(.14,'#6fc37a'),x,.36,z))}}}
+function ffFishMesh(k){const d=FF_FISH[k]||FF_FISH.medaka,g=new THREE.Group(),s=.09*(d.s||1);
+ const b=sph(s,d.col);b.scale.set(1.7,1,.7);g.add(b);
+ const t=box(s*.2,s*1.3,s*.9,d.st||d.col);t.position.x=-s*1.8;g.add(t);
+ if(d.sp){const q=sph(s*.45,d.sp);q.position.set(s*.3,s*.6,0);g.add(q)}
+ if(d.st){const q=box(s*2.4,s*.3,s*.72,d.st);g.add(q)}
+ if(d.crab)for(const z of [-1,1]){const q=sph(s*.45,d.col);q.position.set(s*1.7,0,z*s*.5);g.add(q)}
+ for(const z of [-1,1]){const e=sph(s*.18,'#1c1a17');e.position.set(s*1.2,s*.25,z*s*.55);g.add(e)}
+ if(d.gold)b.material=kmat('ffgold',()=>new THREE.MeshStandardMaterial({color:'#f5c21b',metalness:.6,roughness:.35,emissive:'#5a4000'}));
+ return g}
+Object.assign(ANIM,{
+ farm:{mk(g){g.add(at(box(1.96,.2,1.96,'#6e4426'),0,.1,0));g.add(at(box(1.8,.06,1.8,'#7a4e2d'),0,.22,0));for(const z of [-.55,0,.55])g.add(at(box(1.7,.08,.28,'#8a5a32'),0,.27,z));const cg=new THREE.Group();g.add(cg);g.userData.cg=cg},
+  tick(g,t,dt,a){const o=a.o,st=ffStage(o),key=st?o.crop.k+st:'';const cg=g.userData.cg;if(!cg)return;if(g.userData.key!==key){g.userData.key=key;clearG(cg);if(st)ffCropMesh(cg,o.crop.k,st)}cg.position.y=st===3?Math.abs(Math.sin(t*3))*.04:0}},
+ aquarium:{mk(g){g.add(at(box(1.6,.7,.6,'#5b4a3a'),0,.35,0));g.add(at(box(1.46,.08,.5,'#e6cf9a'),0,.74,0));for(const x of [-.5,.45])g.add(at(cyl(.03,.05,.45,'#3fa66a',6),x,.95,-.1));g.add(at(sph(.06,'#c9c3b8'),.1,.8,.1));
+  const gl=new THREE.Mesh(bgeo(1.5,.72,.55),kmat('ffglass',()=>new THREE.MeshStandardMaterial({color:'#9fdcf5',transparent:true,opacity:.32,roughness:.15,depthWrite:false})));gl.position.y=1.07;g.add(gl);g.add(at(box(1.54,.05,.59,'#3d3e46'),0,1.44,0));const fg=new THREE.Group();g.add(fg);g.userData.fg=fg},
+  tick(g,t,dt,a){const fg=g.userData.fg;if(!fg)return;const L=a.o.fish||[],key=L.join(',');if(g.userData.key!==key){g.userData.key=key;clearG(fg);for(const k of L)fg.add(ffFishMesh(k))}
+   fg.children.forEach((m,i)=>{const sp=.5+(i%3)*.17,ph=i*1.7,x=Math.sin(t*sp+ph)*.55;m.position.set(x,.88+((i*37)%10)/10*.36+Math.sin(t*2+i)*.03,(i%3-1)*.13);m.rotation.y=Math.cos(t*sp+ph)>=0?0:Math.PI;m.children[1]&&(m.children[1].rotation.y=Math.sin(t*12+i)*.5)})}}});
+
+/* ----- 2D icons ----- */
+function ffDrawCrop(k,x,y,s){const d=FF_CROP[k];c.save();c.translate(x,y);c.scale(s,s);c.lineWidth=3;c.strokeStyle='rgba(28,26,23,.55)';
+ if(k==='potato'){c.fillStyle=d.col;c.beginPath();c.ellipse(0,0,24,17,.3,0,7);c.fill();c.stroke();c.fillStyle='rgba(90,60,30,.5)';for(const [a,b] of [[-8,-4],[6,5],[10,-6]]){c.beginPath();c.arc(a,b,2.4,0,7);c.fill()}}
+ else if(k==='tomato'){c.fillStyle=d.col;c.beginPath();c.arc(0,4,22,0,7);c.fill();c.stroke();c.fillStyle='#3fa66a';for(let i=0;i<5;i++){c.save();c.translate(0,-15);c.rotate(i*1.256);c.beginPath();c.ellipse(0,-6,3.5,8,0,0,7);c.fill();c.restore()}c.fillStyle='rgba(255,255,255,.5)';c.beginPath();c.ellipse(-9,-3,5,3,-.6,0,7);c.fill()}
+ else if(k==='corn'){c.fillStyle='#6fc37a';c.beginPath();c.ellipse(-10,8,8,24,-.3,0,7);c.fill();c.beginPath();c.ellipse(10,8,8,24,.3,0,7);c.fill();c.fillStyle=d.col;c.beginPath();c.ellipse(0,-2,12,26,0,0,7);c.fill();c.stroke();c.fillStyle='rgba(200,140,0,.45)';for(let yy=-20;yy<18;yy+=7)for(let xx=-6;xx<=6;xx+=6){c.beginPath();c.arc(xx,yy,2,0,7);c.fill()}}
+ else if(k==='pumpkin'){c.fillStyle=d.col;for(const [a,r] of [[-12,15],[12,15],[0,17]]){c.beginPath();c.ellipse(a,4,r,19,0,0,7);c.fill();c.stroke()}c.fillStyle='#5b3d22';c.fillRect(-3,-22,6,10)}
+ else if(k==='suika'){c.fillStyle=d.col;c.beginPath();c.arc(0,2,24,0,7);c.fill();c.stroke();c.strokeStyle='#1f5a2a';c.lineWidth=3.5;for(const a of [-14,-5,5,14]){c.beginPath();c.moveTo(a*.6,-21);c.quadraticCurveTo(a*1.3,2,a*.6,25);c.stroke()}}
+ c.restore()}
+function ffDrawFish(k,x,y,s,t){const d=FF_FISH[k];c.save();c.translate(x,y);c.scale(s,s);if(t)c.rotate(Math.sin(t*6)*.08);c.lineWidth=3;c.strokeStyle='rgba(28,26,23,.55)';
+ if(d.junk){c.fillStyle=d.col;c.beginPath();c.roundRect(-10,-26,20,34,5);c.fill();c.stroke();c.beginPath();c.roundRect(-10,0,32,14,6);c.fill();c.stroke();c.restore();return}
+ if(d.crab){c.fillStyle=d.col;c.beginPath();c.ellipse(-4,0,20,10,0,0,7);c.fill();c.stroke();for(const sg of [-1,1]){c.beginPath();c.ellipse(22,sg*11,8,5,sg*.4,0,7);c.fill();c.stroke()}c.fillStyle='#1c1a17';c.beginPath();c.arc(12,-4,2.4,0,7);c.arc(12,4,2.4,0,7);c.fill();c.restore();return}
+ c.fillStyle=d.st||d.col;c.beginPath();c.moveTo(-18,0);c.lineTo(-32,-12);c.lineTo(-30,12);c.closePath();c.fill();c.stroke();
+ c.fillStyle=d.col;c.beginPath();c.ellipse(0,0,24,13,0,0,7);c.fill();c.stroke();
+ if(d.st){c.fillStyle=d.st;c.fillRect(-18,-2,34,5)}if(d.sp){c.fillStyle=d.sp;c.beginPath();c.ellipse(-4,-5,7,5,0,0,7);c.fill();c.beginPath();c.ellipse(8,4,5,4,0,0,7);c.fill()}
+ if(d.hige){c.strokeStyle='#3d3e46';c.lineWidth=2;c.beginPath();c.moveTo(20,2);c.quadraticCurveTo(30,6,34,16);c.moveTo(20,2);c.quadraticCurveTo(32,-2,36,-8);c.stroke()}
+ if(d.gold){c.fillStyle='rgba(255,255,255,.7)';c.beginPath();c.ellipse(-2,-5,8,3,0,0,7);c.fill()}
+ c.fillStyle='#1c1a17';c.beginPath();c.arc(13,-3,2.6,0,7);c.fill();c.restore()}
+function ffIcon(k,x,y,s,t){if(FF_CROP[k])ffDrawCrop(k,x,y,s);else ffDrawFish(k,x,y,s,t)}
+
+/* ----- タップで ひらく ----- */
+const FF_TAPK={farm:1,pond:1,aquarium:1};
+function ffTap(x,y){if(!R3||!H3)return false;let o=null;for(const h of pickAt(x,y,[R3.fr,R3.ct,...R3.furnG.children].filter(Boolean))){const f=h.object.userData.furn;if(f&&FF_TAPK[f.k])o=f;break}if(!o)return false;
+ const f=fpOf(o),tx=Math.round(o.x+f.w/2),tz=o.z+f.d;const go=()=>{if(o.k==='farm')ffOpenFarm(o);else if(o.k==='pond')ffOpenFish(o);else ffOpenTank(o)};
+ if(P3&&Math.hypot(P3.x-(o.x+f.w/2),P3.z-(o.z+f.d/2))<f.w/2+f.d/2+1.2){go();return true}walkTo(tx,tz,go);return true}
+function ffOpen(m){modal=m;if(typeof held!=='undefined')held.clear();joy=null;SFX.pop()}
+function ffOpenFarm(o){ffOpen({type:'fffarm',o})}
+function ffOpenFish(o){ffOpen({type:'fffish',o,st:'idle',t:0})}
+function ffOpenTank(o){if(!o.fish)o.fish=[];ffOpen({type:'fftank',o})}
+function ffOpenBag(){ffOpen({type:'ffbag',sel:null,msg:null})}
+function ffOnSell(o){if(o.fish&&o.fish.length){for(const k of o.fish)ffAdd(k,1);say('すいそうの さかなは 🧺 に うつしたよ')}if(o.crop&&ffStage(o)===3){const d=FF_CROP[o.crop.k];ffAdd(o.crop.k,d.y)}}
+function ffTanks(){return H3?H3.fu.filter(o=>o.k==='aquarium'):[]}
+function ffTankRoom(){return ffTanks().find(o=>(o.fish||[]).length<FF_TANK)}
+
+/* ----- はたけ ----- */
+function ffPlant(o,k){const d=FF_CROP[k];if(money<d.seed){say('お金が たりないよ（あと '+(d.seed-money)+'）');SFX.hurt();return}money-=d.seed;o.crop={k,t0:ffNow()};SFX.coin();say(d.n+'の たねを まいた！');saveH3()}
+function ffWater(o){const cr=o.crop;if(cr.w){say('もう おみずは たっぷり！');return}cr.w=1;const d=FF_CROP[cr.k];cr.t0-=Math.min(ffLeft(o),d.min*60000)*.4;SFX.splat?SFX.splat():SFX.pop();say('おみずを あげた！ はやく そだつよ');saveH3()}
+function ffHarvest(o){const d=FF_CROP[o.crop.k];ffAdd(o.crop.k,d.y);ffZk('c',o.crop.k);o.crop=null;SFX.coin();SFX.fanfare&&SFX.fanfare();say(d.n+' を '+d.y+'こ しゅうかく！ 🧺 で たべられるよ');saveH3()}
+function drawFFFarm(){const m=modal,o=m.o,{bw,bh}=modalFrame('はたけ','たねを まく → そだつのを まつ → しゅうかく。たべると けいけんちに なるよ','#7a4e2d');const st=ffStage(o);
+ if(!st){c.fillStyle='#1c1a17';c.font='900 20px "Zen Maru Gothic",sans-serif';c.textAlign='left';c.fillText('どの たねを まく？',40,140);
+  Object.keys(FF_CROP).forEach((k,i)=>{const d=FF_CROP[k],x=40+i*166,y=160,w=152,h=300;c.fillStyle='rgba(122,78,45,.1)';c.beginPath();c.roundRect(x,y,w,h,18);c.fill();ffDrawCrop(k,x+w/2,y+70,1.5);
+   c.fillStyle='#1c1a17';c.textAlign='center';c.font='900 19px "Zen Maru Gothic",sans-serif';c.fillText(d.n,x+w/2,y+140);c.font='700 15px "Zen Maru Gothic",sans-serif';c.fillStyle='#6b5a4a';c.fillText('そだつ: '+d.min+'ふん',x+w/2,y+170);c.fillText('とれる: '+d.y+'こ',x+w/2,y+194);c.fillText('けいけんち +'+d.xp+'／こ',x+w/2,y+218);
+   pill(x+12,y+234,w-24,50,'🪙'+d.seed+' まく',()=>ffPlant(o,k),{bg:money>=d.seed?'#3fa66a':'#b9b3a8',fs:18,r:16})});
+ }else{const cr=o.crop,d=FF_CROP[cr.k];ffDrawCrop(cr.k,bw/2,250+(st===3?Math.sin(clock*5)*6:0),st===3?2.6:st===2?1.6:1);c.textAlign='center';c.fillStyle='#1c1a17';c.font='900 26px "Zen Maru Gothic",sans-serif';
+  if(st===3){c.fillText(d.n+'が みのった！',bw/2,380);pill(bw/2-130,420,260,70,'しゅうかく！',()=>{ffHarvest(o);modal=null},{bg:'#e8541c',fs:26,r:22})}
+  else{const all=d.min*60000,left=ffLeft(o),p=1-left/all;c.fillText(d.n+'を そだてているよ'+(st===1?'（めが でた）':'（すくすく）'),bw/2,380);c.fillStyle='#e6ddcc';c.beginPath();c.roundRect(bw/2-220,400,440,26,13);c.fill();c.fillStyle='#3fa66a';c.beginPath();c.roundRect(bw/2-220,400,Math.max(26,440*p),26,13);c.fill();
+   c.fillStyle='#6b5a4a';c.font='700 17px "Zen Maru Gothic",sans-serif';c.fillText('あと '+ffTime(left),bw/2,452);pill(bw/2-120,470,240,58,cr.w?'💧 おみず OK':'💧 おみずを あげる',()=>ffWater(o),{bg:cr.w?'#b9b3a8':'#4a8ad6',fs:20,r:18})}}
+ c.restore()}
+
+/* ----- つり ----- */
+function ffRoll(){const ks=Object.keys(FF_FISH);let s=0;for(const k of ks)s+=FF_FISH[k].w;let r=Math.random()*s;for(const k of ks){r-=FF_FISH[k].w;if(r<0)return k}return'medaka'}
+function ffCast(){const m=modal;m.st='wait';m.t=0;m.wait=1.6+Math.random()*3.2;m.fish=ffRoll();m.res=null;SFX.swish?SFX.swish():SFX.pop()}
+function ffPull(){const m=modal;if(m.st==='wait'){m.st='miss';m.t=0;m.why='はやすぎた！ さかなが にげちゃった';SFX.hurt();return}
+ if(m.st==='bite'){const d=FF_FISH[m.fish];m.st='reel';m.t=0;m.need=d.junk?4:5+Math.round(d.xp*1.6);m.lim=3.2+(d.xp||1)*.28;m.pw=0;SFX.hit?SFX.hit():SFX.kon();return}
+ if(m.st==='reel'){m.pw=Math.min(1,m.pw+1/m.need);m.shake=.12;SFX.pop();if(m.pw>=1)ffLand()}}
+function ffLand(){const m=modal,k=m.fish,d=FF_FISH[k];m.st='got';m.t=0;const cm=d.cm?Math.round(d.cm[0]+Math.random()*(d.cm[1]-d.cm[0])):0;const nw=ffZk('f',k,cm);m.res={k,cm,nw:nw.nw,rec:nw.rec};
+ if(d.junk){money+=5;say('ながぐつ…！ リサイクルで 🪙5');SFX.thud?SFX.thud():SFX.pop()}else{SFX.fanfare&&SFX.fanfare()}saveGame()}
+function ffZk(t,k,cm){if(!SAVE.ffZk)SAVE.ffZk={c:{},f:{}};const z=SAVE.ffZk[t]||(SAVE.ffZk[t]={});const nw=!z[k],rec=t==='f'&&!nw&&cm>z[k];if(t==='f')z[k]=Math.max(z[k]||0,cm||1);else z[k]=(z[k]||0)+1;return{nw,rec}}
+function ffKeep(to){const m=modal,k=m.res.k;if(to==='tank'){const tk=ffTankRoom();if(!tk){say('すいそうが いっぱい（家具を かう → すいそう）');SFX.hurt();return}tk.fish=(tk.fish||[]).concat([k]);saveH3();say(FF_FISH[k].n+'を すいそうに いれた！')}else{ffAdd(k,1);saveGame();say(FF_FISH[k].n+'を 🧺 に いれた')}m.st='idle';m.res=null;SFX.coin()}
+function drawFFFish(){const m=modal,{bw,bh}=modalFrame('つり','ウキが しずんだら すぐ タップ！ そのあと れんだで つりあげよう','#2f6fd6');const dt=Math.min(.05,Math.max(0,clock-(m.lc===undefined?clock:m.lc)));m.lc=clock;m.t+=dt;if(m.shake)m.shake=Math.max(0,m.shake-dt);
+ // いけ
+ const px=40,py=120,pw=bw-80,ph=330;c.fillStyle='#6fc3e8';c.beginPath();c.roundRect(px,py,pw,ph,30);c.fill();c.fillStyle='rgba(255,255,255,.25)';for(let i=0;i<7;i++){const xx=px+60+((i*131+clock*20)%(pw-120)),yy=py+40+i*40;c.beginPath();c.ellipse(xx,yy,30,4,0,0,7);c.fill()}
+ c.fillStyle='#3fa66a';for(const [a,b] of [[px+40,py+ph-40],[px+pw-60,py+50],[px+pw-120,py+ph-60]]){c.beginPath();c.ellipse(a,b,26,12,0,0,7);c.fill()}
+ const bx=bw/2,by=py+ph/2;
+ if(m.st==='wait'&&m.t>m.wait){m.st='bite';m.t=0;m.bw=.85+Math.random()*.4;SFX.splat?SFX.splat():SFX.pop()}
+ if(m.st==='bite'&&m.t>m.bw){m.st='miss';m.t=0;m.why='おそかった… さかなが にげちゃった';SFX.hurt()}
+ if(m.st==='reel'){m.pw=Math.max(0,m.pw-dt*.07);if(m.t>m.lim){m.st='miss';m.t=0;m.why='いとが きれちゃった… もういちど！';SFX.hurt()}}
+ // いと と ウキ
+ if(m.st==='wait'||m.st==='bite'||m.st==='reel'){const sink=m.st==='bite'?14+Math.sin(m.t*30)*6:m.st==='reel'?18:Math.sin(clock*3)*3;
+  c.strokeStyle='rgba(28,26,23,.6)';c.lineWidth=2;c.beginPath();c.moveTo(bw-60,py-40);c.quadraticCurveTo(bx+120,py+20,bx,by-10+sink);c.stroke();
+  if(m.st==='bite'||m.st==='reel'){c.strokeStyle='rgba(255,255,255,.8)';c.lineWidth=3;for(let i=0;i<3;i++){const r=((m.t*60+i*20)%60)+10;c.globalAlpha=1-r/70;c.beginPath();c.ellipse(bx,by+8,r*1.6,r*.5,0,0,7);c.stroke()}c.globalAlpha=1}
+  c.fillStyle='#e8413c';c.beginPath();c.arc(bx,by+sink-6,10,Math.PI,0);c.fill();c.fillStyle='#fffdf6';c.beginPath();c.arc(bx,by+sink-6,10,0,Math.PI);c.fill();
+  if(m.st==='bite'){c.fillStyle='#ffe27a';c.strokeStyle='#1c1a17';c.lineWidth=6;c.font='900 70px "Zen Maru Gothic",sans-serif';c.textAlign='center';c.strokeText('！',bx,by-50);c.fillText('！',bx,by-50)}
+  if(m.st==='reel'){const sx=m.shake?Math.sin(clock*80)*4:0;c.save();c.globalAlpha=.55;ffIcon(m.fish,bx+Math.sin(m.t*7)*40+sx,by+40,1.3,m.t);c.restore();
+   c.fillStyle='rgba(28,26,40,.7)';c.beginPath();c.roundRect(bx-230,py+ph-56,460,34,17);c.fill();c.fillStyle=m.pw>.7?'#ffd34d':'#3fd46a';c.beginPath();c.roundRect(bx-226,py+ph-52,Math.max(26,452*m.pw),26,13);c.fill();
+   c.fillStyle='#fff';c.font='900 16px "Zen Maru Gothic",sans-serif';c.textAlign='center';c.fillText('のこり '+Math.max(0,m.lim-m.t).toFixed(1)+' びょう',bx,py+ph-33)}}
+ // ボタン と けっか
+ c.textAlign='center';const by2=py+ph+24;
+ if(m.st==='idle'){c.fillStyle='#1c1a17';c.font='900 22px "Zen Maru Gothic",sans-serif';c.fillText('なにが つれるかな？',bx,by-10);pill(bx-130,by2,260,76,'🎣 なげる',ffCast,{bg:'#2f6fd6',fs:28,r:24})}
+ else if(m.st==='wait'||m.st==='bite')pill(bx-150,by2,300,76,'つりあげる！',ffPull,{bg:m.st==='bite'?'#e8541c':'#8a8f9e',fs:28,r:24});
+ else if(m.st==='reel')pill(bx-150,by2,300,76,'れんだ！ れんだ！',ffPull,{bg:'#e8541c',fs:28,r:24});
+ else if(m.st==='miss'){c.fillStyle='rgba(255,253,246,.9)';c.beginPath();c.roundRect(bx-260,by-40,520,70,20);c.fill();c.fillStyle='#1c1a17';c.font='900 22px "Zen Maru Gothic",sans-serif';c.fillText(m.why,bx,by+4);pill(bx-130,by2,260,76,'🎣 もういちど',ffCast,{bg:'#2f6fd6',fs:26,r:24})}
+ else if(m.st==='got'&&m.res){const r=m.res,d=FF_FISH[r.k];c.fillStyle='rgba(255,253,246,.92)';c.beginPath();c.roundRect(bx-280,py+20,560,ph-40,26);c.fill();
+  const sc=1+Math.min(1,m.t*3)*1.6;ffIcon(r.k,bx,py+120,sc,clock);c.fillStyle='#1c1a17';c.font='900 30px "Zen Maru Gothic",sans-serif';c.fillText(d.n+(d.junk?'':' '+r.cm+'cm')+'！',bx,py+220);
+  c.font='900 18px "Zen Maru Gothic",sans-serif';c.fillStyle=r.nw?'#e8541c':'#6b5a4a';c.fillText(d.junk?'ざんねん… でも リサイクルで 🪙5':(r.nw?'★ はじめて つれた！':r.rec?'★ きろく こうしん！':'')+'　けいけんち +'+d.xp,bx,py+254);
+  if(d.junk)pill(bx-130,by2,260,76,'🎣 もういちど',ffCast,{bg:'#2f6fd6',fs:26,r:24});
+  else{pill(bx-290,by2,280,76,'🧺 もちかえる',()=>ffKeep('bag'),{bg:'#3fa66a',fs:24,r:24});pill(bx+10,by2,280,76,ffTanks().length?'🐟 すいそうへ':'すいそうが ないよ',()=>{if(!ffTanks().length){say('家具を かう →「へや」の すいそうを おいてね');SFX.hurt();return}ffKeep('tank')},{bg:ffTankRoom()?'#4a8ad6':'#b9b3a8',fs:24,r:24})}}
+ c.restore()}
+
+/* ----- すいそう ----- */
+function drawFFTank(){const m=modal,o=m.o,L=o.fish||(o.fish=[]),{bw,bh}=modalFrame('すいそう','つった さかなを かえるよ（'+L.length+' / '+FF_TANK+' ぴき）','#4a8ad6');
+ const tx=60,ty=120,tw=bw-120,th=250;c.fillStyle='#9fdcf5';c.beginPath();c.roundRect(tx,ty,tw,th,20);c.fill();c.fillStyle='#e6cf9a';c.fillRect(tx+6,ty+th-34,tw-12,28);c.fillStyle='#3fa66a';for(const a of [.15,.8,.6]){c.beginPath();c.ellipse(tx+tw*a,ty+th-60,8,34,Math.sin(clock*2+a*9)*.2,0,7);c.fill()}
+ c.fillStyle='rgba(255,255,255,.6)';for(let i=0;i<5;i++){const yy=ty+th-((clock*40+i*50)%th);c.beginPath();c.arc(tx+tw*.82+Math.sin(clock*3+i)*6,yy,4+i%2*2,0,7);c.fill()}
+ L.forEach((k,i)=>{const sp=.4+(i%3)*.15,ph=i*1.7,x=tx+tw/2+Math.sin(clock*sp+ph)*(tw/2-70),y=ty+50+((i*37)%10)/10*(th-120)+Math.sin(clock*2+i)*6,dir=Math.cos(clock*sp+ph)>=0?1:-1;c.save();c.translate(x,y);c.scale(dir,1);ffIcon(k,0,0,1.1,clock+i);c.restore()});
+ if(!L.length){c.fillStyle='#1c1a17';c.font='900 20px "Zen Maru Gothic",sans-serif';c.textAlign='center';c.fillText('まだ さかなが いないよ。いけ で つって いれてね',bw/2,ty+th/2)}
+ // したの れつ：すいそうの さかな（タップで 🧺 へ）と 🧺 の さかな（タップで いれる）
+ c.textAlign='left';c.fillStyle='#4a8ad6';c.font='900 16px "Zen Maru Gothic",sans-serif';c.fillText('すいそうの さかな（タップで 🧺 に もどす）',40,ty+th+30);
+ L.forEach((k,i)=>{const x=40+i*92,y=ty+th+40;c.fillStyle='rgba(74,138,214,.12)';c.beginPath();c.roundRect(x,y,84,56,12);c.fill();ffIcon(k,x+42,y+28,.8);hitPush(x,y,84,56,()=>{L.splice(i,1);ffAdd(k,1);saveH3();SFX.pop();say(FF_FISH[k].n+'を 🧺 に もどした')})});
+ const bag=ffBag(),bf=Object.keys(FF_FISH).filter(k=>bag[k]>0&&!FF_FISH[k].junk);c.fillStyle='#3fa66a';c.fillText('🧺 の さかな（タップで すいそうに いれる）',40,ty+th+126);
+ if(!bf.length){c.fillStyle='#6b5a4a';c.font='700 15px "Zen Maru Gothic",sans-serif';c.fillText('なし',40,ty+th+160)}
+ bf.forEach((k,i)=>{const x=40+i*92,y=ty+th+136;c.fillStyle='rgba(63,166,106,.12)';c.beginPath();c.roundRect(x,y,84,56,12);c.fill();ffIcon(k,x+42,y+26,.8);c.fillStyle='#1c1a17';c.font='900 13px "Zen Maru Gothic",sans-serif';c.textAlign='right';c.fillText('×'+bag[k],x+80,y+52);c.textAlign='left';
+  hitPush(x,y,84,56,()=>{if(L.length>=FF_TANK){say('この すいそうは いっぱい（6ぴき まで）');SFX.hurt();return}bag[k]--;L.push(k);saveH3();SFX.coin();say(FF_FISH[k].n+'を いれた！')})});
+ c.restore()}
+
+/* ----- 🧺 たべもの（たべて けいけんち） ----- */
+function ffEat(k,ch){const bag=ffBag(),d=ffItem(k);if(!(bag[k]>0))return;if(!SAVE.xp)SAVE.xp={};if(charLv(ch)>=LV_MAX){modal.msg={t:2.5,text:CH[ch].name+'は もう Lv.'+LV_MAX+'（いちばん つよい）'};SFX.hurt();return}
+ const l0=charLv(ch);bag[k]--;SAVE.xp[ch]=charXp(ch)+d.xp;const l1=charLv(ch);saveGame();
+ if(l1>l0){SFX.fanfare();modal.msg={t:3.2,text:'レベルアップ！ '+CH[ch].name+' Lv.'+l1,up:1};banner={t:3,text:'レベルアップ！ Lv.'+l1,sub:CH[ch].name+'の '+(SKILL[ch]?SKILL[ch].name:'わざ')+'が つよくなった！'}}
+ else{SFX.heal?SFX.heal():SFX.coin();modal.msg={t:2,text:'もぐもぐ… おいしい！ けいけんち +'+d.xp}}
+ modal.eat={ch,t:0};if(!(bag[k]>0))modal.sel=null}
+function drawFFBag(){const m=modal,bag=ffBag(),{bw,bh}=modalFrame('🧺 たべもの','たべると けいけんち。ぼうけんでは ひだりうえの「たべる」で HP かいふく','#3fa66a');const dt=Math.min(.05,Math.max(0,clock-(m.lc===undefined?clock:m.lc)));m.lc=clock;
+ const ks=[...Object.keys(FF_CROP),...Object.keys(FF_FISH).filter(k=>!FF_FISH[k].junk)].filter(k=>bag[k]>0);
+ if(!ks.length){c.fillStyle='#1c1a17';c.font='900 20px "Zen Maru Gothic",sans-serif';c.textAlign='center';c.fillText('まだ なにも ないよ',bw/2,200);c.font='700 17px "Zen Maru Gothic",sans-serif';c.fillStyle='#6b5a4a';
+  c.fillText('「家具を かう」→「🌳 まち」で はたけ や いけ を おいてみよう',bw/2,240);c.fillText('はたけ を タップ → たねを まく ／ いけ を タップ → つり',bw/2,272);c.fillText('とれた もの は ぼうけんに もっていけて、ステージで「たべる」と HP が かいふく するよ',bw/2,304)}
+ if(m.sel&&!(bag[m.sel]>0))m.sel=null;if(!m.sel&&ks.length)m.sel=ks[0];
+ ks.forEach((k,i)=>{const col=i%8,row=Math.floor(i/8),x=36+col*104,y=112+row*104,sel=m.sel===k,d=ffItem(k);c.fillStyle=sel?'#ffe27a':'rgba(63,166,106,.12)';c.beginPath();c.roundRect(x,y,96,96,16);c.fill();if(sel){c.strokeStyle='#e8541c';c.lineWidth=4;c.stroke()}
+  ffIcon(k,x+48,y+40,FF_FISH[k]?.85:.95,sel?clock:0);c.fillStyle='#1c1a17';c.font='900 13px "Zen Maru Gothic",sans-serif';c.textAlign='center';c.fillText(d.n,x+48,y+80);c.textAlign='right';c.font='900 15px "Zen Maru Gothic",sans-serif';c.fillText('×'+bag[k],x+90,y+20);hitPush(x,y,96,96,()=>{m.sel=k;SFX.pop()})});
+ if(m.sel){const d=ffItem(m.sel),cy=330;c.textAlign='left';c.fillStyle='#1c1a17';c.font='900 18px "Zen Maru Gothic",sans-serif';c.fillText(d.n+'（けいけんち +'+d.xp+'）を だれが たべる？',40,cy);
+  const chs=ALLCH.filter(k=>SAVE.chars.includes(k)),n=chs.length,cw=Math.min(96,(bw-72)/Math.max(1,n));
+  chs.forEach((k,i)=>{const x=36+i*cw,y=cy+14,w=cw-8,h=176,lv=charLv(k),nx=lvNext(k),eat=m.eat&&m.eat.ch===k?m.eat:null;c.fillStyle='rgba(63,166,106,.1)';c.beginPath();c.roundRect(x,y,w,h,14);c.fill();
+   const jump=eat?Math.abs(Math.sin(eat.t*10))*14*Math.max(0,1-eat.t):0;c.save();c.translate(x+w/2,y+96-jump);const s=Math.min(.36,w/220);c.scale(s,s);c.translate(0,-(CH[k].hh+34));drawChar(c,k,eat?clock:0,-1,1,true);c.restore();
+   c.fillStyle='#1c1a17';c.font='900 13px "Zen Maru Gothic",sans-serif';c.textAlign='center';c.fillText(CH[k].name,x+w/2,y+118);c.font='900 14px "Zen Maru Gothic",sans-serif';c.fillStyle='#e8541c';c.fillText('Lv.'+lv,x+w/2,y+136);
+   const p=nx?Math.min(1,(charXp(k)-(lv>1?LV_XP[lv-1]:0))/(nx-(lv>1?LV_XP[lv-1]:0))):1;c.fillStyle='#e6ddcc';c.beginPath();c.roundRect(x+8,y+146,w-16,12,6);c.fill();c.fillStyle=nx?'#3fa66a':'#f5c21b';c.beginPath();c.roundRect(x+8,y+146,Math.max(12,(w-16)*p),12,6);c.fill();
+   c.fillStyle='#6b5a4a';c.font='700 11px "Zen Maru Gothic",sans-serif';c.fillText(nx?'あと '+(nx-charXp(k)):'MAX',x+w/2,y+172);hitPush(x,y,w,h,()=>ffEat(m.sel,k))})}
+ if(m.eat){m.eat.t+=dt;if(m.eat.t>1.2)m.eat=null}
+ if(m.msg){m.msg.t-=dt;c.globalAlpha=Math.max(0,Math.min(1,m.msg.t*3));c.font='900 22px "Zen Maru Gothic",sans-serif';const w=c.measureText(m.msg.text).width+50;c.fillStyle=m.msg.up?'#e8541c':'rgba(28,26,23,.86)';c.beginPath();c.roundRect(bw/2-w/2,bh-62,w,42,21);c.fill();c.fillStyle='#fff';c.textAlign='center';c.fillText(m.msg.text,bw/2,bh-34);c.globalAlpha=1;if(m.msg.t<=0)m.msg=null}
+ c.restore()}
+
+/* ----- 拠点の 画面に つなぐ ----- */
+function ffUI(){if(!R3||!H3)return;
+ if(mode3==='live'&&!modal&&!homePick){
+  // みのった はたけ の うえに ふきだし
+  c.font='900 14px "Zen Maru Gothic",sans-serif';c.textAlign='center';for(const o of H3.fu){if(o.k!=='farm'||ffStage(o)!==3)continue;const s=toScreen(o.x+1,1.3,o.z+1);if(s.x<-40||s.x>W+40||s.y<-40||s.y>H+40)continue;const yb=s.y-8+Math.sin(clock*4)*3;c.fillStyle='#fffdf6';c.beginPath();c.roundRect(s.x-46,yb-26,92,28,12);c.fill();c.beginPath();c.moveTo(s.x-6,yb+1);c.lineTo(s.x,yb+9);c.lineTo(s.x+6,yb+1);c.fill();c.fillStyle='#e8541c';c.fillText('しゅうかく！',s.x,yb-7)}
+  const bag=ffBag(),n=Object.keys(bag).reduce((a,k)=>a+(bag[k]>0&&!(FF_FISH[k]&&FF_FISH[k].junk)?bag[k]:0),0);
+  pill(W-196,396,176,44,'🧺 たべもの'+(n?' '+n:''),ffOpenBag,{bg:'#7a9a3a',fs:17})}
+ if(!modal)return;const t=modal.type;if(t==='fffarm')drawFFFarm();else if(t==='fffish')drawFFFish();else if(t==='fftank')drawFFTank();else if(t==='ffbag')drawFFBag()}
+/* ----- ステージで たべて かいふく ----- */
+const FF_HEAL={potato:15,tomato:20,corn:25,pumpkin:35,suika:60,medaka:10,kingyo:10,funa:20,zari:20,nijimasu:30,koi:35,namazu:45,kinkoi:999};
+let ffCd=0,ffPop=null;
+function ffHealKs(){const b=ffBag();return Object.keys(FF_HEAL).filter(k=>b[k]>0)}
+function ffHealN(){const b=ffBag();return ffHealKs().reduce((a,k)=>a+b[k],0)}
+function ffHealPick(){const ks=ffHealKs();if(!ks.length)return null;const miss=P.maxHp-P.hp;ks.sort((a,b)=>FF_HEAL[a]-FF_HEAL[b]);return ks.find(k=>FF_HEAL[k]>=miss)||ks[ks.length-1]}
+function ffStageEat(){if(state!=='play'||!P||!(P.hp>0)||P.downT>0||P.dn>0)return;if(ffCd>0)return;if(P.hp>=P.maxHp){ffPop={t:1.4,text:'HP は まんたん！'};return}const k=ffHealPick();if(!k)return;
+ const n=Math.min(P.maxHp-P.hp,FF_HEAL[k]);ffBag()[k]--;P.hp+=n;ffCd=1.2;saveGame();SFX.heal?SFX.heal():SFX.coin();ffPop={t:1.6,text:ffItem(k).n+' もぐもぐ HP +'+n,heal:1};
+ if(!(P.z!==undefined&&window.__dg&&__dg.D.on)&&typeof nums!=='undefined')nums.push({x:P.x,y:P.y-150,v:'+'+n,t:0,heal:1})}
+function ffStageBtn(){if(state!=='play'||modal||!P||!(P.hp>0))return;const n=ffHealN();if(!n)return;const dt=Math.min(.05,Math.max(0,clock-(ffStageBtn.lc===undefined?clock:ffStageBtn.lc)));ffStageBtn.lc=clock;ffCd=Math.max(0,ffCd-dt);
+ const k=ffHealPick(),x=20,y=Math.min(H-150,186),w=150,h=52,full=P.hp>=P.maxHp;
+ UIT={ox:0,oy:0,u:1};pill(x,y,w,h,'',ffStageEat,{bg:full||ffCd>0?'rgba(60,58,70,.75)':'#3fa66a',r:18});ffIcon(k,x+30,y+h/2,FF_FISH[k]?.55:.62,0);c.fillStyle='#fff';c.font='900 16px "Zen Maru Gothic",sans-serif';c.textAlign='left';c.fillText('たべる',x+58,y+22);c.font='900 13px "Zen Maru Gothic",sans-serif';c.fillText('のこり '+n+'こ',x+58,y+42);
+ if(ffPop){ffPop.t-=dt;c.globalAlpha=Math.max(0,Math.min(1,ffPop.t*3));c.font='900 16px "Zen Maru Gothic",sans-serif';const tw=c.measureText(ffPop.text).width+28;c.fillStyle=ffPop.heal?'rgba(40,120,70,.9)':'rgba(28,26,23,.85)';c.beginPath();c.roundRect(x+w+8,y+8,tw,36,18);c.fill();c.fillStyle='#fff';c.fillText(ffPop.text,x+w+22,y+32);c.globalAlpha=1;if(ffPop.t<=0)ffPop=null}}
+/*FARM_FISH_END*/
+/*TOWN_LIFE_1208*/
+/* ---------- まちの おみせ（town_life.js, 12-08） ----------
+   やおや・さかなや・カフェ（まちの 家具）。🧺 の やさい・さかなを たなに ならべると、
+   なかま（residents）が まちを あるいて かいに くる → お金が はいる。
+   はたけ・つり（farm_fish.js）が さきに はいっている ことが ひつよう。
+   ともだちの いえに あそびに いっている あいだ（VS.on）は なにも しない。        */
+const TL_SHOP={
+ tlyaoya:{n:'やおや',col:'#3fa66a',aw:['#3fa66a','#fffdf6'],stay:1.6,mult:1,sub:'はたけで とれた やさいを うるよ',none:'はたけで やさいを そだてて しゅうかく しよう'},
+ tlsakana:{n:'さかなや',col:'#2f6fd6',aw:['#2f6fd6','#fffdf6'],stay:1.6,mult:1,sub:'つった さかなを うるよ',none:'いけで さかなを つってこよう'},
+ tlcafe:{n:'カフェ',col:'#c0702a',aw:['#e86a9a','#fffdf6'],stay:4.5,mult:1.5,sub:'やさいや さかなで りょうりを つくって だすよ（たかく うれる）',none:'やさいか さかなを とってこよう'}};
+const TL_PRICE={potato:3,tomato:5,corn:9,pumpkin:16,suika:45,medaka:3,kingyo:4,funa:8,zari:6,nijimasu:14,koi:22,namazu:28,kinkoi:80};
+const TL_DISH={potato:'ポテトフライ',tomato:'トマトジュース',corn:'コーンスープ',pumpkin:'かぼちゃプリン',suika:'すいかジュース'};
+const TL_MAX=30;
+function tlOk(sk,k){const crop=!!FF_CROP[k],fish=!!(FF_FISH[k]&&!FF_FISH[k].junk);return sk==='tlyaoya'?crop:sk==='tlsakana'?fish:(crop||fish)}
+function tlName(sk,k){const d=ffItem(k);if(sk!=='tlcafe')return d?d.n:k;return TL_DISH[k]||(FF_FISH[k]?(d.n+'サンド'):k)}
+function tlPrice(sk,k){const d=ffItem(k);const b=TL_PRICE[k]||(d?Math.max(2,(d.xp||1)*3):3);return Math.round(b*TL_SHOP[sk].mult)}
+function tlStockN(o){let n=0;for(const k in (o.stock||{}))n+=o.stock[k];return n}
+function tlShops(){return H3?H3.fu.filter(o=>TL_SHOP[o.k]):[]}
+function tlVisiting(){return !!(window.VS&&VS.on)}
+
+Object.assign(F3,{
+ tlyaoya:{name:'やおや',p:120,w:3,d:2,col:'#3fa66a',town:1,note:'やさいを ならべると なかまが かいに くる'},
+ tlsakana:{name:'さかなや',p:120,w:3,d:2,col:'#2f6fd6',town:1,note:'さかなを ならべると なかまが かいに くる'},
+ tlcafe:{name:'カフェ',p:180,w:3,d:2,col:'#e86a9a',town:1,note:'やさい・さかなを りょうりして たかく うる'}});
+
+/* ----- 3D ----- */
+function tlSignMat(sk){return kmat('tlsign'+sk,()=>new THREE.MeshStandardMaterial({roughness:1,map:canvasTex(256,80,(g,w,h)=>{const s=TL_SHOP[sk];g.fillStyle='#fffdf6';g.fillRect(0,0,w,h);g.strokeStyle=s.col;g.lineWidth=8;g.strokeRect(4,4,w-8,h-8);g.fillStyle=s.col;g.font='900 46px "Zen Maru Gothic",sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(s.n,w/2,h/2+3)})}))}
+function tlStall(g,sk){const s=TL_SHOP[sk],[c1,c2]=s.aw,B=(w,h,d,col,x,y,z)=>g.add(at(box(w,h,d,col),x,y,z));
+ B(2.9,.08,1.9,'#c9b89a',0,.04,0);B(2.7,1.6,.14,sk==='tlcafe'?'#f6e3d0':'#e9dcc4',0,.84,-.85);
+ for(const x of [-1.38,1.38])for(const z of [-.86,.88])B(.1,2.25,.1,'#6e4426',x,1.12,z);
+ B(2.6,.84,.6,sk==='tlcafe'?'#8a5a32':'#a0662d',0,.42,.55);B(2.72,.07,.72,'#c98a4b',0,.88,.55);
+ B(2.5,.06,.34,'#8a5a32',0,1.25,-.66);B(2.5,.06,.34,'#8a5a32',0,1.75,-.66);
+ for(let i=0;i<6;i++){const x=-1.25+i*.5,col=i%2?c2:c1;B(.5,.07,2.12,col,x,2.28,.02);B(.5,.3,.04,col,x,2.12,1.08)}
+ const sg=new THREE.Mesh(gk('tlsignG',()=>new THREE.PlaneGeometry(1.5,.47)),tlSignMat(sk));sg.position.set(0,2.62,1.06);g.add(sg);B(1.6,.55,.05,'#6e4426',0,2.62,1.03);
+ if(sk==='tlyaoya'){for(const [x,col] of [[-.9,'#e8413c'],[-.3,'#f5c21b'],[.3,'#3f9a4a'],[.9,'#c99a5b']]){B(.5,.18,.3,'#c98a4b',x,1.37,-.66);for(let j=0;j<3;j++)g.add(at(sph(.08,col),x-.13+j*.13,1.5,-.66))}}
+ else if(sk==='tlsakana'){B(2.5,.12,.6,'#dfeef5',0,.96,.55);for(let i=0;i<5;i++)g.add(at(sph(.07,'#bfe3ff'),-1+i*.5,1.32,-.64))}
+ else{g.add(at(cyl(.16,.18,.42,'#3d3e46',14),-1,1.13,.5));g.add(at(cyl(.06,.06,.12,'#e8413c',10),-1,1.4,.5));g.add(at(cyl(.3,.3,.04,'#fffdf6',20),.8,.94,.5));g.add(at(cyl(.22,.22,.18,'#f5c9a0',20),.8,1.05,.5));g.add(at(sph(.06,'#e8413c'),.8,1.18,.5));
+  for(const x of [-.8,.8]){g.add(at(cyl(.07,.06,.12,'#fffdf6',12),x,1.36,-.66))}}
+ const goods=new THREE.Group();goods.name='tlgoods';g.add(goods)}
+function tlGoods(g,o){const G=g.getObjectByName('tlgoods');if(!G)return;const sig=JSON.stringify(o.stock||{});if(G.userData.sig===sig)return;G.userData.sig=sig;clearG(G);
+ const ks=Object.keys(o.stock||{}).filter(k=>o.stock[k]>0).slice(0,6);ks.forEach((k,i)=>{const d=ffItem(k),x=-1.05+i*.42,n=Math.min(4,o.stock[k]);
+  if(o.k==='tlcafe'){G.add(at(cyl(.16,.16,.03,'#fffdf6',16),x,.93,.62));G.add(at(sph(.1,d?d.col:'#ccc'),x,1.01,.62))}
+  else for(let j=0;j<n;j++)G.add(at(sph(o.k==='tlsakana'?.08:.1,d?d.col:'#ccc'),x+(j%2-.5)*.16,o.k==='tlsakana'?1.06:.98+Math.floor(j/2)*.13,.52+(j%2)*.1))})}
+Object.assign(ANIM,{
+ tlyaoya:{mk(g){tlStall(g,'tlyaoya')},tick(g,t,dt,a){tlGoods(g,a.o)}},
+ tlsakana:{mk(g){tlStall(g,'tlsakana')},tick(g,t,dt,a){tlGoods(g,a.o)}},
+ tlcafe:{mk(g){tlStall(g,'tlcafe')},tick(g,t,dt,a){tlGoods(g,a.o)}}});
+
+/* ----- なかまが かいに くる ----- */
+const TL={fx:[]};
+const TL_DIR=[[0,1],[-1,0],[0,-1],[1,0]];
+function tlSpot(o,slot){const f=fpOf(o),cx=o.x+f.w/2,cz=o.z+f.d/2,[dx,dz]=TL_DIR[o.r%4];return[Math.floor(cx+dx*(f.w/2+.5)-dz*slot),Math.floor(cz+dz*(f.d/2+.5)+dx*slot)]}
+function tlCust(o){return residents.filter(r=>r.tl&&r.tl.o===o&&r.tl.st!=='back')}
+function tlHomeCell(r){if(r.home&&r.room){const cs=r.room.cells.filter(([a,b])=>!blocked(a,b));if(cs.length)return cs[Math.floor(Math.random()*cs.length)]}return null}
+function tlBack(r){const q=r.tl;q.st='back';let tgt=tlHomeCell(r);if(!tgt)tgt=[Math.floor(q.home[0]),Math.floor(q.home[1])];const p=findPath(Math.floor(r.x),Math.floor(r.z),tgt[0],tgt[1]);
+ if(p){r.path=p.map(([a,b])=>[a+.5,b+.5]);if(!(r.home&&r.room))q.end=q.home}else{r.path=[];r.x=tgt[0]+.5;r.z=tgt[1]+.5}}
+function tlGo(r){const cand=tlShops().filter(o=>tlStockN(o)>0&&tlCust(o).length<3);if(!cand.length)return false;const o=cand[Math.floor(Math.random()*cand.length)];
+ const used=tlCust(o).map(q=>q.tl.slot);const sx=Math.floor(r.x),sz=Math.floor(r.z);
+ for(const slot of [0,-1,1]){if(used.includes(slot))continue;const [tx,tz]=tlSpot(o,slot);if(blocked(tx,tz))continue;const p=findPath(sx,sz,tx,tz);if(!p)continue;
+  r.tl={st:'go',o,slot,home:[r.x,r.z]};r.path=p.map(([a,b])=>[a+.5,b+.5]);return true}
+ return false}
+function tlBuy(r,q){const o=q.o,st=o.stock||{},ks=Object.keys(st).filter(k=>st[k]>0);if(!ks.length){r.bub={t:2.2,text:'うりきれ…'};return}
+ const k=ks[Math.floor(Math.random()*ks.length)],p=tlPrice(o.k,k);st[k]--;if(st[k]<=0)delete st[k];money+=p;o.earn=(o.earn||0)+p;SAVE.tlEarn=(SAVE.tlEarn||0)+p;
+ const f=fpOf(o);TL.fx.push({x:o.x+f.w/2,z:o.z+f.d/2,t:0,text:'+'+p});r.carry={k,t:3.2};SFX.coin();
+ if(!tlStockN(o))say(TL_SHOP[o.k].n+' が うりきれ！ 🧺 から ならべてね');saveH3()}
+function tlRes(r,dt){if(tlVisiting()||!H3||!R3)return false;
+ if(r.carry){r.carry.t-=dt;if(r.carry.t<=0)r.carry=null}if(r.bub){r.bub.t-=dt;if(r.bub.t<=0)r.bub=null}
+ if(!r.tl){if(r.path&&r.path.length)return false;if(r.tlT===undefined)r.tlT=3+Math.random()*8;r.tlT-=dt;if(r.tlT>0)return false;r.tlT=8+Math.random()*16;if(mode3!=='live'||!tlGo(r))return false}
+ const q=r.tl;let mv=false;
+ if(q.st!=='back'&&!H3.fu.includes(q.o))tlBack(r);
+ if(q.st==='go'){mv=stepChar(r,dt,1.9);if(!mv){const sp=tlSpot(q.o,q.slot);if(Math.hypot(r.x-sp[0]-.5,r.z-sp[1]-.5)>1.2){r.tl=null;return false}q.st='buy';q.t=TL_SHOP[q.o.k].stay;const f=fpOf(q.o);r.face=screenFace(q.o.x+f.w/2-r.x,q.o.z+f.d/2-r.z)||r.face;if(q.o.k==='tlcafe')r.bub={t:q.t,text:'もぐもぐ…'}}}
+ else if(q.st==='buy'){q.t-=dt;if(q.t<=0){tlBuy(r,q);tlBack(r)}}
+ else{mv=stepChar(r,dt,1.6);if(!mv){if(q.end){r.x=q.end[0];r.z=q.end[1]}r.tl=null;r.wait=1+Math.random()*2}}
+ placeChar(r,r.x,r.z,r.t,r.face,mv);return true}
+function tlOnSell(o){if(!o||!TL_SHOP[o.k]||!H3.fu.includes(o))return;const st=o.stock||{};let n=0;for(const k in st){ffAdd(k,st[k]);n+=st[k]}o.stock={};if(n)say('おみせの しなものは 🧺 に もどしたよ')}
+
+/* ----- おみせを タップ ----- */
+function tlTap(x,y){if(!R3||!H3||tlVisiting())return false;let o=null;for(const h of pickAt(x,y,[R3.fr,R3.ct,...R3.furnG.children].filter(Boolean))){const f=h.object.userData.furn;if(f&&TL_SHOP[f.k])o=f;break}if(!o)return false;tlVisit(o);return true}
+function tlVisit(o){const f=fpOf(o),go=()=>{if(!o.stock)o.stock={};modal={type:'tlshop',o,msg:null};if(typeof held!=='undefined')held.clear();joy=null;SFX.pop()};
+ if(P3&&Math.hypot(P3.x-(o.x+f.w/2),P3.z-(o.z+f.d/2))<f.w/2+f.d/2+1.2){go();return}const [tx,tz]=tlSpot(o,0);walkTo(tx,tz,go)}
+function tlPut(o,k,all){const bag=ffBag(),room=TL_MAX-tlStockN(o);if(room<=0){modal.msg={t:2,text:'たなが いっぱい（'+TL_MAX+'こ まで）'};SFX.hurt();return 0}
+ const have=bag[k]||0;const n=Math.min(all?have:1,have,room);if(!(n>0))return 0;bag[k]-=n;if(bag[k]<=0)delete bag[k];o.stock[k]=(o.stock[k]||0)+n;return n}
+function tlPutAll(o){let n=0;for(const k of Object.keys(ffBag()))if(tlOk(o.k,k))n+=tlPut(o,k,true);if(n){SFX.coin();modal.msg={t:2,text:n+'こ ならべたよ！'};saveH3()}}
+function tlTake(o,k){if(!(o.stock[k]>0))return;o.stock[k]--;if(o.stock[k]<=0)delete o.stock[k];ffAdd(k,1);SFX.pop();saveH3()}
+function drawTLShop(){const m=modal,o=m.o,sk=o.k,s=TL_SHOP[sk],{bw,bh}=modalFrame(s.n,s.sub,s.col);const dt=Math.min(.05,Math.max(0,clock-(m.lc===undefined?clock:m.lc)));m.lc=clock;
+ const T=(t,x,y,f,col,al)=>{c.fillStyle=col||'#1c1a17';c.font=f;c.textAlign=al||'left';c.fillText(t,x,y)};
+ const tile=(k,x,y,n,sel,price,fn)=>{c.fillStyle=sel?'rgba(245,194,27,.25)':'rgba(107,90,74,.1)';c.beginPath();c.roundRect(x,y,96,96,16);c.fill();ffIcon(k,x+48,y+38,FF_FISH[k]?.8:.9,0);
+  if(sk==='tlcafe'&&sel){c.strokeStyle='#c0702a';c.lineWidth=3;c.beginPath();c.ellipse(x+48,y+56,30,7,0,0,Math.PI*2);c.stroke()}
+  T(sel?tlName(sk,k):ffItem(k).n,x+48,y+76,'900 12px "Zen Maru Gothic",sans-serif','#1c1a17','center');T('×'+n,x+90,y+20,'900 15px "Zen Maru Gothic",sans-serif','#1c1a17','right');if(price)T(price+'まい',x+48,y+92,'900 12px "Zen Maru Gothic",sans-serif','#e8541c','center');hitPush(x,y,96,96,fn)};
+ const st=o.stock||(o.stock={}),sks=Object.keys(st).filter(k=>st[k]>0);
+ T('おみせの たな（'+tlStockN(o)+' / '+TL_MAX+'）　タップで 🧺 に もどす',36,124,'900 18px "Zen Maru Gothic",sans-serif');T('うりあげ ごうけい '+(o.earn||0),bw-36,124,'900 18px "Zen Maru Gothic",sans-serif','#e8541c','right');
+ if(!sks.length)T('まだ なにも ならんで いないよ。したの 🧺 から ならべよう',36,180,'700 17px "Zen Maru Gothic",sans-serif','#6b5a4a');
+ sks.slice(0,16).forEach((k,i)=>tile(k,36+(i%8)*104,138+Math.floor(i/8)*104,st[k],true,tlPrice(sk,k),()=>tlTake(o,k)));
+ const by=138+Math.max(1,Math.ceil(Math.min(16,sks.length)/8))*104+22,bag=ffBag(),bks=Object.keys(bag).filter(k=>bag[k]>0&&tlOk(sk,k));
+ T('🧺 から ならべる（タップで 1こ）',36,by,'900 18px "Zen Maru Gothic",sans-serif');if(bks.length)pill(bw-236,by-30,200,42,'ぜんぶ ならべる',()=>tlPutAll(o),{bg:s.col,fs:17});
+ if(!bks.length)T('ならべられる ものが ないよ。'+s.none,36,by+44,'700 17px "Zen Maru Gothic",sans-serif','#6b5a4a');
+ bks.slice(0,16).forEach((k,i)=>tile(k,36+(i%8)*104,by+14+Math.floor(i/8)*104,bag[k],false,0,()=>{if(tlPut(o,k,false)){SFX.pop();saveH3()}}));
+ if(m.msg){m.msg.t-=dt;c.globalAlpha=Math.max(0,Math.min(1,m.msg.t*3));c.font='900 22px "Zen Maru Gothic",sans-serif';const w=c.measureText(m.msg.text).width+50;c.fillStyle='rgba(28,26,23,.86)';c.beginPath();c.roundRect(bw/2-w/2,bh-64,w,46,23);c.fill();c.fillStyle='#fff';c.textAlign='center';c.fillText(m.msg.text,bw/2,bh-33);c.globalAlpha=1;if(m.msg.t<=0)m.msg=null}
+ c.restore()}
+
+/* ----- 拠点の 画面に つなぐ ----- */
+function tlUI(){if(!R3||!H3)return;
+ if(mode3==='live'&&!modal&&!homePick){const dt=Math.min(.05,Math.max(0,clock-(TL.lc===undefined?clock:TL.lc)));TL.lc=clock;
+  c.textAlign='center';
+  for(const o of tlShops()){const f=fpOf(o),s=toScreen(o.x+f.w/2,3.2,o.z+f.d/2);if(s.x<-80||s.x>W+80||s.y<-40||s.y>H+40)continue;const n=tlStockN(o),t=n?TL_SHOP[o.k].n+' ×'+n:TL_SHOP[o.k].n+'（からっぽ）';
+   c.font='900 14px "Zen Maru Gothic",sans-serif';const w=c.measureText(t).width+26;pill(s.x-w/2,s.y-30,w,30,t,tlVisiting()?null:()=>tlVisit(o),{bg:n?TL_SHOP[o.k].col:'#8a8f9e',fs:14,r:12})}
+  for(const r of residents){if(!r.obj||!(r.carry||r.bub))continue;const s=toScreen(r.x,1.75,r.z);
+   if(r.bub){c.font='900 13px "Zen Maru Gothic",sans-serif';const w=c.measureText(r.bub.text).width+20;c.fillStyle='#fffdf6';c.beginPath();c.roundRect(s.x-w/2,s.y-28,w,24,10);c.fill();c.fillStyle='#1c1a17';c.fillText(r.bub.text,s.x,s.y-11)}
+   else{c.fillStyle='rgba(255,253,246,.92)';c.beginPath();c.arc(s.x,s.y-18,17,0,Math.PI*2);c.fill();ffIcon(r.carry.k,s.x,s.y-18,.3,0)}}
+  for(const p of TL.fx){p.t+=dt;const s=toScreen(p.x,2.4+p.t*.9,p.z);c.globalAlpha=Math.max(0,1-p.t/1.6);c.font='900 24px "Zen Maru Gothic",sans-serif';c.lineWidth=5;c.strokeStyle='#1c1a17';c.strokeText(p.text,s.x,s.y);c.fillStyle='#ffd34d';c.fillText(p.text,s.x,s.y);c.globalAlpha=1}
+  TL.fx=TL.fx.filter(p=>p.t<1.6)}
+ if(modal&&modal.type==='tlshop')drawTLShop()}
+/*TOWN_LIFE_END*/
 function animFurn(dt){if(!R3.animF)return;tvT+=dt;let tv=false;for(const a of R3.animF){a.t+=dt;ANIM[a.k].tick(a.g,a.t,dt,a);if(a.k==='animtv')tv=true}if(tv&&TVC&&(Math.floor(tvT*15)!==Math.floor((tvT-dt)*15)))drawTV(tvT)}
 /* gacha modal */
 function openGacha(){modal={type:'gacha',st:'idle',t:0,res:null};held.clear();joy=null;SFX.pop()}
@@ -3277,7 +3604,7 @@ function drawDun(){c.setTransform(DPR,0,0,DPR,0,0);c.clearRect(0,0,W,H);
  // あたりを くらく
  const vg=c.createRadialGradient(W/2,H*.52,H*.38,W/2,H*.52,Math.max(W,H)*.8);vg.addColorStop(0,'rgba(10,8,25,0)');vg.addColorStop(1,'rgba(10,8,25,.45)');c.fillStyle=vg;c.fillRect(0,0,W,H);
  uiBtns=[];
- DC.overlay();drawHUD3();
+ DC.overlay();drawHUD3();ffStageBtn();
  if(state==='dead'&&endT>.8)panel('やられた…',['拠点に もどります','もちかえり：お金 '+runMoney+' まい'],'タップで 拠点へ','#c0392b');
  if(state==='clear'&&endT>.5){panel('ステージ クリア！',(P.firstClear?['3D めいろを クリアした！','あたらしい武器：'+WEAP[STG.weap].name,'もちかえり：お金 '+runMoney+' まい']:['もちかえり：お金 '+runMoney+' まい']).concat([CH[P.ch].name+' Lv.'+charLv(P.ch)+(charLv(P.ch)>(P.lv0||1)?'　★レベルアップ！ '+SKILL[P.ch].name+'が つよくなった':'　つぎまで あと '+((lvNext(P.ch)||charXp(P.ch))-charXp(P.ch))),'','','']),'タップで 拠点へ','#e8541c');
   if(P.starRes){const nL=(P.firstClear?3:1)+4,bh=150+nL*30,y0=H/2-bh/2+96+(nL-3)*30+18;const lab=['クリア','たからばこ ぜんぶ','タイム '+Math.floor(STG.time/60)+':'+String(STG.time%60).padStart(2,'0')];
