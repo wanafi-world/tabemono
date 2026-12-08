@@ -1,7 +1,7 @@
 <!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="tabemono-build" content="t20261208-0758">
+<meta name="tabemono-build" content="t20261208-0838">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
@@ -12,9 +12,9 @@
 <link rel="icon" type="image/png" href="../icon-192.png">
 <script src="../lib/firebase-app-compat.js"></script>
 <script src="../lib/firebase-database-compat.js"></script>
-<script src="../firebase-config.js?v=t20261208-0758"></script>
+<script src="../firebase-config.js?v=t20261208-0838"></script>
 <script>window.TB_CFG={prefix:"tabemonot",cloud:"t",room:"room_t",seedFrom:"tabemono"}</script>
-<script src="../fb-shim.js?v=t20261208-0758"></script>
+<script src="../fb-shim.js?v=t20261208-0838"></script>
 <title>たべもの探検隊 テスト版</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -513,7 +513,7 @@ function hurtPlayer(d,dir){if(P.inv>0||P.slide>0||P.roll>0||state!=='play')retur
 function bossTouch(e,d){if(ov({x:e.x-e.w*.4,y:e.y-e.h*.9,w:e.w*.8,h:e.h*.9},{x:P.x-22,y:P.y-100,w:44,h:100}))hurtPlayer(d,Math.sign(P.x-e.x)||1)}
 function updBoss(e,dt){const p2=e.ph===2,dx=P.x-e.x;
  if(e.hitKx){e.x+=e.hitKx*dt*4;e.hitKx*=Math.pow(.001,dt);if(Math.abs(e.hitKx)<5)e.hitKx=0}
- e.vy=Math.min(e.vy+G*dt,1500);const wasG=e.onGround;moveBody(e,dt);e.tm-=dt;
+ e.vy=Math.min(e.vy+G*dt,1500);const wasG=e.onGround;moveBody(e,dt);e.tm-=dt;{const hw=e.w/2,lo=T+hw+1,hi=(WW-1)*T-hw-1,fl=(CHT-2)*T;if(!(e.x>=lo)){e.x=lo;e.hitKx=0}if(!(e.x<=hi)){e.x=hi;e.hitKx=0}if(!(e.y<=fl)){e.y=fl;e.vy=0;e.onGround=true}}
  if(e.ph===1&&e.hp<e.max*.5){e.ph=2;e.st='rage';e.tm=1.3;e.vx=0;banner={t:2.4,text:'ハサミ将軍が おこった！',sub:'うごきが はやく なるぞ'};shake=18;SFX.gong();for(let i=0;i<30;i++)parts.push(part(e.x,e.y-150,i%2?'#e8413c':'#ffd34d',600))}
  const S=e.st;
  if(S==='intro'){e.vx=0;e.face=dx>0?1:-1;if(e.tm<=0){e.st='idle';e.tm=1}}
@@ -957,7 +957,7 @@ function drawKind(p){c.save();c.translate(p.x,p.y);const k=p.kind;
  else if(k==='ice'){c.rotate(Math.sin(p.t*20)*.1);c.fillStyle='rgba(190,230,255,.95)';c.strokeStyle='#6fa8d6';c.lineWidth=2;c.beginPath();c.roundRect(-18,-16,36,32,7);c.fill();c.stroke();c.fillStyle='rgba(255,255,255,.9)';c.beginPath();c.roundRect(-12,-11,10,8,3);c.fill()}
  else if(k==='pop'){c.rotate(p.t*8);c.fillStyle='#e8b04a';c.beginPath();c.ellipse(0,0,10,8,0,0,7);c.fill();c.fillStyle='#fff3c4';c.beginPath();c.arc(-3,-3,4,0,7);c.fill()}
  c.restore()}
-const NOAIM=['board','whisk','mixer','cutter'];
+const NOAIM=['board','whisk','mixer'];
 function aimRaw(){let x=0,y=0;if(keys.ArrowLeft||keys.KeyA)x-=1;if(keys.ArrowRight||keys.KeyD)x+=1;if(keys.KeyW)y-=1;if(keys.KeyS||keys.ArrowDown)y+=1;
  if(joy){const dx=joy.x-joy.ox,dy=joy.y-joy.oy;if(Math.hypot(dx,dy)>30){x=dx;y=dy}}return(x||y)?Math.round(Math.atan2(y,x)/(Math.PI/8))*(Math.PI/8):null}
 function aimAng(){const a=aimRaw();return a===null?(P.face>0?0:Math.PI):a}
@@ -1040,7 +1040,7 @@ function update(dt){
   if(a.multi){while(atk.mi<a.multi.length&&atk.t>=a.multi[atk.mi]){atk.mi++;const hb=hitbox(a);for(const e of enemies)if(!e.dead&&ov(hb,erect(e)))damage(e,a,Math.sign(e.x-P.x)||P.face);hitObjects(a);SFX.whirr();waves.push({x:P.x,y:P.y-70,r:20,max:120,life:.15,col:'#d7f1ff'})}}
   else if(!atk.done&&atk.t>=a.hit){
    atk.done=true;
-   if(a.shot&&a.boom){const m=muzzle();const dm=P.ch==='lemon'?1.4:1;projs.push({x:m.x,y:m.y,vx:P.face*1100,v0:P.face,vy:0,life:2,t:0,boom:1,hit:new Set(),a:dm>1?Object.assign({},a,{dmg:Math.round(a.dmg*dm)}):a});SFX.swish(1.3)}
+   if(a.shot&&a.boom){const m=muzzle();const dm=P.ch==='lemon'?1.4:1;const ba=atk.ang??(P.face>0?0:Math.PI),bdx=Math.cos(ba),bdy=Math.sin(ba);projs.push({x:m.x,y:m.y,vx:bdx*1100,vy:bdy*1100,dx:bdx,dy:bdy,sp:1100,v0:Math.abs(bdx)>.05?Math.sign(bdx):P.face,life:2.6,t:0,boom:1,hit:new Set(),a:dm>1?Object.assign({},a,{dmg:Math.round(a.dmg*dm)}):a});SFX.swish(1.3)}
    else if(a.shot&&a.kind)fireKind(a);
    else if(a.shot){const m=muzzle();const dm=P.ch==='lemon'?1.4:1;const ag=atk.ang??(P.face>0?0:Math.PI),spd=a.dart?1500:1150;projs.push({x:m.x,y:m.y,vx:Math.cos(ag)*spd,vy:Math.sin(ag)*spd+(a.dart?-10:-60),life:1,a:dm>1?Object.assign({},a,{dmg:Math.round(a.dmg*dm)}):a,dart:a.dart,ket:a.ket});P.recoil=a.dart?.4:1;P.vx-=Math.cos(ag)*(a.dart?60:240);shake=Math.max(shake,a.dart?2:5);if(a.dart)SFX.swish(1.6);else SFX.boom();
     for(let i=0;i<14;i++)parts.push(Object.assign(part(m.x,m.y,i%2?'#fff6d8':'#ffcf5a',380,3+R()*4),{vx:P.face*(200+R()*500),vy:(R()-.5)*260}));waves.push({x:m.x,y:m.y,r:6,max:50,life:.18,col:'#ffe9a0'})}
@@ -1087,9 +1087,9 @@ function update(dt){
  }}finally{P=P0}
  updMinions(dt);
  enemies=enemies.filter(e=>!(e.dead&&e.flash<-.2));
- for(const p of projs){if(p.kind){updKind(p,dt);continue}if(p.boom){p.t+=dt;p.life-=dt;p.vx-=p.v0*2400*dt;p.x+=p.vx*dt;const ty=P.y-70;p.y+=(ty-p.y)*Math.min(1,dt*(p.t>.4?6:1));if(R()<.6)parts.push(Object.assign(part(p.x,p.y,'#ffd34d',40,3),{life:.2,g:0}));
-   if(Math.sign(p.vx)!==p.v0&&!p.back){p.back=1;p.hit=new Set()}
-   for(const e of enemies)if(!e.dead&&!p.hit.has(e)&&ov({x:p.x-24,y:p.y-24,w:48,h:48},erect(e))){p.hit.add(e);damage(e,p.a,p.v0*(p.back?-1:1),1)}
+ for(const p of projs){if(p.kind){updKind(p,dt);continue}if(p.boom){p.t+=dt;p.life-=dt;if(p.sp===undefined){p.sp=Math.abs(p.vx);p.dx=Math.sign(p.vx)||1;p.dy=0}p.sp-=2400*dt;if(p.sp>0&&solidAt(p.x+p.dx*20,p.y+p.dy*20)){p.sp=0;puff(p.x,p.y,'#fffdf6',5,140)}if(p.sp>0){p.vx=p.dx*p.sp;p.vy=p.dy*p.sp}else{const hx=P.x-p.x,hy=P.y-70-p.y,hd=Math.hypot(hx,hy)||1,s=Math.min(1600,200-p.sp);p.vx=hx/hd*s;p.vy=hy/hd*s}p.x+=p.vx*dt;p.y+=p.vy*dt;if(R()<.6)parts.push(Object.assign(part(p.x,p.y,'#ffd34d',40,3),{life:.2,g:0}));
+   if(p.sp<=0&&!p.back){p.back=1;p.hit=new Set()}
+   for(const e of enemies)if(!e.dead&&!p.hit.has(e)&&ov({x:p.x-24,y:p.y-24,w:48,h:48},erect(e))){p.hit.add(e);damage(e,p.a,Math.sign(p.vx)||p.v0,1)}
    for(const o of objs)if(o.type==='cage'&&!o.broken&&!o.lock&&!p.hit.has(o)&&Math.abs(o.x-p.x)<70&&Math.abs(o.y-80-p.y)<100){p.hit.add(o);o.hp-=p.a.dmg;o.shake=.2;SFX.crack();if(o.hp<=0)hitObjects({dmg:0,stop:0,shake:0,reach:9999,spin:1})}
    if(p.back&&Math.abs(p.x-P.x)<50&&Math.abs(p.y-(P.y-70))<80)p.life=0;continue}
   p.x+=p.vx*dt;p.vy+=500*dt;p.y+=p.vy*dt;p.life-=dt;
