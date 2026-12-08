@@ -1,7 +1,7 @@
 <!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="tabemono-build" content="20261208-1302">
+<meta name="tabemono-build" content="20261208-1337">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
@@ -12,8 +12,8 @@
 <link rel="icon" type="image/png" href="icon-192.png">
 <script src="lib/firebase-app-compat.js"></script>
 <script src="lib/firebase-database-compat.js"></script>
-<script src="firebase-config.js?v=20261208-1302"></script>
-<script src="fb-shim.js?v=20261208-1302"></script>
+<script src="firebase-config.js?v=20261208-1337"></script>
+<script src="fb-shim.js?v=20261208-1337"></script>
 <title>たべもの探検隊</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -2874,7 +2874,8 @@ function drawAdmin(){const {bw,bh}=modalFrame('せってい','なかまや 武�
   c.fillStyle='#6b5a4a';c.font='700 14px "Zen Maru Gothic",sans-serif';c.textAlign='left';c.fillText('ほしの かず：'+totalStars()+'（'+STAR_NEED+'こで ひみつの ステージ）',40,bh-24)}}
 
 /* ---------- what's new after an update ---------- */
-const GAME_VER=45,NEWS=[
+const GAME_VER=46,NEWS=[
+ [46,['下水道の ジェットが きれなく なったよ。ジャンプを おしている あいだ ずっと とべる！']],
  [45,['🔫 やたいに あたらしい 武器が 4つ！','やきぐり ばくだん：ころがって ドカン','ゼリー ボール：かべで ポヨンと はねて ドカン','レンジ ビーム：かべで はねかえる／あわあわ シャボン：てきを おいかける','げすいどうの 土は ばくはつ したときだけ ほれるよ']],
  [44,['👒 きせかえが キャラごとに 6こ ずつ！（23キャラで 138こ）','いしょうを きると ふくや からだの いろ・かたちが かわるよ。★レアは かぎの たからばこ','レベルアップは たたかいの がめんに 大きく でるように なったよ（キャラの バッジや マントは なくなったよ）','まえの いしょうを もっていた人には そざいを かえしたよ']],
  [43,['下水道の ヘドロに かぎの たからばこ！ てきが たまに 🔑かぎを おとすよ','たからばこには レアな「にじいろの ぬの」や、ごくまれに レア いしょう','にじいろの ぬので つくれる いしょうが 3つ ふえたよ']],
@@ -4546,6 +4547,90 @@ addEventListener('keydown',e=>{if(D.on&&scene==='stage'&&(e.code==='ShiftLeft'||
 window.__dg={get D(){return D},get DC(){return DC},start:()=>startStage('dg'),press:id=>press(id),get P(){return P},get money(){return money},dbg:{hitE:(e,n)=>hitE(e,{dmg:n,kb:100,lift:0,stop:0,shake:0},1,0,true),step:n=>{for(let i=0;i<n;i++)updDun(1/30)}},get state(){return state},get SAVE(){return SAVE},setW:w=>{LOADOUTS[lo][0]=w;if(LOADOUTS[lo][1]===w)LOADOUTS[lo][1]=w==='knife'?'mayo':'knife'},setCh:k=>{P.ch=k;P.st=CHAR[k]}};
 })();
 
+/* ---------- げすいどうの 武器（weap_sewer.js） ---------- */
+// げすいどう むけの 武器（12-08）：やきぐり ばくだん・ゼリー ボール・レンジ ビーム・あわあわ シャボン
+// ルール：ばくはつ する ときだけ つちを ほれる（_dg=2 で cave.js の ほる しょりを とめる。あたった ときの しょうげきはも ほらない）
+(function(){
+const NW={kuri:{name:'やきぐり ばくだん',desc:'ころがって ドカン！'},
+ jelly:{name:'ゼリー ボール',desc:'かべで はねて ドカン！'},
+ beam:{name:'レンジ ビーム',desc:'かべで はねかえる ビーム'},
+ awa:{name:'あわあわ シャボン',desc:'てきを おいかける あわ'}};
+Object.assign(WEAP,NW);
+ATK.kuri=[{dur:.42,hit:.12,shot:1,kind:'kuri',dmg:30,kb:480,lift:440,stop:.09,shake:12,big:1}];
+ATK.jelly=[{dur:.36,hit:.1,shot:1,kind:'jelly',dmg:22,kb:380,lift:340,stop:.07,shake:9,big:1}];
+ATK.beam=[{dur:.3,hit:.06,shot:1,kind:'beam',dmg:11,kb:140,lift:60,stop:.03,shake:3}];
+ATK.awa=[{dur:.5,hit:.12,shot:1,kind:'awa',dmg:9,kb:120,lift:120,stop:.03,shake:3}];
+for(const k in NW)if(!RANGED.includes(k))RANGED.push(k);
+try{for(const [k,p] of [['kuri',100],['jelly',110],['beam',140],['awa',120]])if(!SHOPS.wagon.items.some(i=>i.k===k))SHOPS.wagon.items.push({t:'w',k,p})}catch(e){}
+try{for(const k in NW)if(!ZK_W.includes(k)){ZK_W.push(k);ZK_HINT[k]='やたい'}}catch(e){}
+
+const MINE=['kuri','jelly','beam','awa'];
+// ほらない あたり（あたった ときの しょうげきはを ほらない ように する）
+function hitND(e,a,dir){const n=waves.length;damage(e,a,dir,1);for(let i=n;i<waves.length;i++)waves[i]._dg=1}
+function boomAt(p,r,dmg,col){kindBurst(p,r,dmg,col,1);shake=Math.max(shake,14);stop=Math.max(stop,.06);SFX.boom();
+ try{if(typeof CV!=='undefined'&&CV&&typeof digAt==='function')digAt(p.x,p.y,r*.68)}catch(e){}}
+function zap(f0,f1,v){try{if(AC)tone(AC.currentTime,.12,'square',f0,f1,v)}catch(e){}}
+function touchE(p,r){for(const e of enemies)if(!e.dead&&ov({x:p.x-r,y:p.y-r,w:r*2,h:r*2},erect(e)))return e;return null}
+// かべで はねる（x と y を べつべつに しらべる）
+function bounceMove(p,dt,keep,rad){let hit=0;const nx=p.x+p.vx*dt;
+ if(solidAt(nx+Math.sign(p.vx)*rad,p.y)){p.vx=-p.vx*keep;hit=1}else p.x=nx;
+ const ny=p.y+p.vy*dt;
+ if(solidAt(p.x,ny+Math.sign(p.vy)*rad)){p.vy=-p.vy*keep;hit=2}else p.y=ny;
+ return hit}
+
+const oFire=fireKind;
+fireKind=function(a){if(!MINE.includes(a.kind))return oFire(a);
+ const m=muzzle(),dm=P.ch==='lemon'?1.4:1,A=dm>1?Object.assign({},a,{dmg:Math.round(a.dmg*dm)}):a,f=P.face,ag=P.atk&&P.atk.ang!==undefined?P.atk.ang:(f>0?0:Math.PI),cs=Math.cos(ag),sn=Math.sin(ag);
+ const S=o=>projs.push(Object.assign({x:m.x,y:m.y,t:0,a:A,_dg:2,rot:0},o));
+ if(a.kind==='kuri'){S({kind:'kuri',y:m.y-10,vx:cs*620,vy:sn*640-400,life:1.7,fuse:1.7});SFX.swish(.6)}
+ else if(a.kind==='jelly'){S({kind:'jelly',vx:cs*880,vy:sn*880-160,life:2.6,fuse:2.6,sq:0});SFX.swish(.8)}
+ else if(a.kind==='beam'){S({kind:'beam',vx:cs*1700,vy:sn*1700,life:1.25,bn:0,hit:new Map(),tr:[]});zap(1600,500,.22)}
+ else if(a.kind==='awa'){for(const o of [-.45,0,.45])S({kind:'awa',vx:Math.cos(ag+o)*420,vy:Math.sin(ag+o)*420-60,life:3.2,ph:R()*6});SFX.pop()}
+ P.recoil=.6;shake=Math.max(shake,3)};
+
+const oUpdK=updKind;
+updKind=function(p,dt){const k=p.kind;if(!MINE.includes(k))return oUpdK(p,dt);p.t+=dt;p.life-=dt;p._dg=2;
+ if(k==='kuri'){p.vy+=1700*dt;const h=bounceMove(p,dt,.45,12);if(h===2&&Math.abs(p.vy)<120)p.vy=0;if(h===2){p.vx*=.7;if(Math.abs(p.vx)>60)SFX.kon()}
+  p.rot+=p.vx*dt/12;
+  if(touchE(p,18)||p.life<=0){p.life=0;boomAt(p,175,p.a.dmg,['#ff8a3d','#ffd34d','#8a4b22'])}return}
+ if(k==='jelly'){p.vy+=900*dt;const h=bounceMove(p,dt,.92,16);
+  if(h){p.sq=.25;SFX.kon();if(h===2&&Math.abs(p.vy)<520)p.vy=520*Math.sign(p.vy||-1);for(let i=0;i<4;i++)parts.push(Object.assign(part(p.x,p.y,'#8fe3a0',200,3),{life:.25}))}
+  if(Math.hypot(p.vx,p.vy)<300){const s=Math.hypot(p.vx,p.vy)||1;p.vx*=300/s;p.vy*=300/s}
+  p.sq=Math.max(0,p.sq-dt);
+  if(touchE(p,20)||p.life<=0){p.life=0;boomAt(p,140,p.a.dmg,['#5ad17a','#c6ffd0','#ffffff'])}return}
+ if(k==='beam'){const n=3;for(let s=0;s<n;s++){const d=dt/n;p.tr.push([p.x,p.y]);if(bounceMove(p,d,1,6)){p.bn++;zap(1200,700,.12);for(let i=0;i<5;i++)parts.push(Object.assign(part(p.x,p.y,'#ff9ad5',260,2),{spark:1,life:.2}));if(p.bn>6)p.life=0}
+   for(const e of enemies){if(e.dead)continue;const lt=p.hit.get(e)||-9;if(clock-lt<.25)continue;if(ov({x:p.x-12,y:p.y-12,w:24,h:24},erect(e))){p.hit.set(e,clock);hitND(e,p.a,Math.sign(p.vx)||1)}}}
+  while(p.tr.length>14)p.tr.shift();return}
+ if(k==='awa'){let tg=null,bd=700;for(const e of enemies){if(e.dead)continue;const d=Math.hypot(e.x-p.x,e.y-e.h/2-p.y);if(d<bd){bd=d;tg=e}}
+  if(tg&&p.t>.2){const dx=tg.x-p.x,dy=tg.y-tg.h/2-p.y,d=Math.hypot(dx,dy)||1;p.vx+=(dx/d*520-p.vx)*Math.min(1,dt*2.6);p.vy+=(dy/d*520-p.vy)*Math.min(1,dt*2.6)}
+  else{p.vx*=1-dt*.8;p.vy+=(Math.sin(p.t*4+p.ph)*60-p.vy)*dt*2}
+  bounceMove(p,dt,.3,14);
+  const e=touchE(p,16);if(e||p.life<=0){p.life=0;if(e)hitND(e,p.a,Math.sign(e.x-p.x)||1);SFX.pop();for(let i=0;i<10;i++)parts.push(Object.assign(part(p.x,p.y,i%2?'#ffffff':'#bfe8ff',220,3),{life:.3,g:0}))}return}};
+
+const oDrawK=drawKind;
+drawKind=function(p){const k=p.kind;if(!MINE.includes(k))return oDrawK(p);
+ if(k==='beam'){c.save();c.globalCompositeOperation='lighter';c.lineCap='round';const t=p.tr;if(t.length>1){for(const [w,col] of [[24,'rgba(255,80,180,.3)'],[11,'rgba(255,150,220,.85)'],[4.5,'#ffffff']]){c.strokeStyle=col;c.lineWidth=w;c.beginPath();c.moveTo(t[0][0],t[0][1]);for(const q of t)c.lineTo(q[0],q[1]);c.lineTo(p.x,p.y);c.stroke()}}c.restore();return}
+ c.save();c.translate(p.x,p.y);
+ if(k==='kuri'){const bl=p.life<.6&&Math.floor(p.life*12)%2===0;c.rotate(p.rot);c.fillStyle=bl?'#ff4a3a':'#7a3e1a';c.beginPath();c.moveTo(0,-15);c.quadraticCurveTo(15,-6,13,6);c.quadraticCurveTo(0,15,-13,6);c.quadraticCurveTo(-15,-6,0,-15);c.fill();c.fillStyle='#e8c48a';c.beginPath();c.ellipse(0,8,11,5,0,0,7);c.fill();c.fillStyle='rgba(255,255,255,.5)';c.beginPath();c.ellipse(-5,-6,3,4,-.5,0,7);c.fill()}
+ else if(k==='jelly'){const s=p.sq||0;c.scale(1+s,1-s);c.fillStyle='rgba(90,209,122,.88)';c.strokeStyle='#2f9a52';c.lineWidth=2;c.beginPath();c.arc(0,0,16,0,7);c.fill();c.stroke();c.fillStyle='rgba(255,255,255,.75)';c.beginPath();c.ellipse(-6,-6,5,3.5,-.6,0,7);c.fill();if(p.life<.6&&Math.floor(p.life*12)%2===0){c.fillStyle='rgba(255,80,60,.6)';c.beginPath();c.arc(0,0,16,0,7);c.fill()}}
+ else if(k==='awa'){const r=18+Math.sin(p.t*7+p.ph)*2;c.fillStyle='rgba(190,232,255,.5)';c.strokeStyle='rgba(255,255,255,.9)';c.lineWidth=3;c.beginPath();c.arc(0,0,r,0,7);c.fill();c.stroke();c.strokeStyle='rgba(255,150,220,.8)';c.beginPath();c.arc(0,0,r-3,.3,1.6);c.stroke();c.fillStyle='#fff';c.beginPath();c.ellipse(-5,-5,3.5,2.5,-.6,0,7);c.fill()}
+ c.restore()};
+
+// 手に もつ ときの え（weaponIcon も これを つかう）
+const oDW=drawWeapon;
+drawWeapon=function(c,w,x,y,ang){if(!MINE.includes(w))return oDW(c,w,x,y,ang);c.save();c.translate(x,y);c.rotate(ang);
+ if(w==='kuri'){c.fillStyle='#7a3e1a';c.beginPath();c.moveTo(14,-15);c.quadraticCurveTo(29,-6,27,6);c.quadraticCurveTo(14,15,1,6);c.quadraticCurveTo(-1,-6,14,-15);c.fill();c.fillStyle='#e8c48a';c.beginPath();c.ellipse(14,8,11,5,0,0,7);c.fill();c.fillStyle='rgba(255,255,255,.5)';c.beginPath();c.ellipse(9,-6,3,4,-.5,0,7);c.fill()}
+ else if(w==='jelly'){c.fillStyle='rgba(90,209,122,.92)';c.strokeStyle='#2f9a52';c.lineWidth=2;c.beginPath();c.arc(16,0,16,0,7);c.fill();c.stroke();c.fillStyle='rgba(255,255,255,.75)';c.beginPath();c.ellipse(10,-6,5,3.5,-.6,0,7);c.fill()}
+ else if(w==='beam'){c.fillStyle='#e9eef5';c.strokeStyle='#7a8698';c.lineWidth=2;c.beginPath();c.roundRect(-4,-14,46,28,6);c.fill();c.stroke();c.fillStyle='#2b3440';c.beginPath();c.roundRect(2,-9,24,18,3);c.fill();c.fillStyle='#ff6ac1';c.beginPath();c.roundRect(29,-9,9,6,2);c.fill();c.fillStyle='#ff9ad5';c.beginPath();c.arc(48,0,5,0,7);c.fill();c.fillStyle='rgba(255,170,230,.5)';c.beginPath();c.arc(48,0,9,0,7);c.fill()}
+ else if(w==='awa'){c.fillStyle='#ffb8d9';c.beginPath();c.roundRect(-4,-4,26,8,4);c.fill();c.strokeStyle='#ff7ab8';c.lineWidth=3;c.beginPath();c.arc(34,0,11,0,7);c.stroke();c.fillStyle='rgba(190,232,255,.5)';c.strokeStyle='rgba(255,255,255,.9)';c.lineWidth=1.5;for(const [bx,by,r] of [[50,-12,6],[44,12,4],[56,4,3.5]]){c.beginPath();c.arc(bx,by,r,0,7);c.fill();c.stroke()}}
+ c.restore()};
+const oWI=weaponIcon;
+weaponIcon=function(w,x,y,s){if(!MINE.includes(w))return oWI(w,x,y,s);c.save();c.translate(x,y);c.scale(s,s);if(w==='kuri'||w==='jelly')c.scale(1.7,1.7);drawWeapon(c,w,w==='beam'||w==='awa'?-26:-16,0,0);c.restore()};
+window.__ws={NW,MINE};
+})();
+
+/* ---------- げすいどうの 武器 おわり ---------- */
+
 /* ---------- どうくつ＋きせかえ（cave.js） ---------- */
 // たべもの探検隊 — どうくつステージ「ひかるキノコの どうくつ」＋ きせかえ いしょう
 // game/add_cave.py が ゲーム本体の { } の中（さいご）に 入れる。VHT を let に かえるのも add_cave.py。
@@ -5085,7 +5170,7 @@ function coopPeers(){try{if(typeof CHX!=='undefined'&&CHX.net&&window.CO&&CO.inR
 const oNewRun=newRun;
 newRun=function(id){const st=id&&STAGES[id]?STAGES[id]:STG;setZoom(st&&st.cave?VCAVE:VBASE);if(!(st&&st.cave))CV=null;
  const r=oNewRun.apply(this,arguments);
- if(STG&&STG.cave){P.jet=JET_MAX;banner={t:4.5,text:STG.name,sub:'ジャンプ ながおしで ジェット！ 土を こわすと いしょうの そざい'}}
+ if(STG&&STG.cave){P.jet=JET_MAX;banner={t:4.5,text:STG.name,sub:'ジャンプ ながおしで ジェット（ずっと とべる）！ 土を こわすと いしょうの そざい'}}
  return r};
 const oUpd=update;
 update=function(dt){
@@ -5095,7 +5180,8 @@ update=function(dt){
   const hold=isHeld('jump')||keys.Space||keys.ArrowUp;if(P.jet===undefined)P.jet=JET_MAX;
   if(P.onGround)P.jet=Math.min(JET_MAX,P.jet+dt*3);
   P.jetOn=false;
-  if(hold&&!P.onGround&&!P.cling&&!P.climb&&P.vy>-420&&P.jet>0){P.jet=Math.max(0,P.jet-dt);P.vy=Math.max(-480,P.vy-4400*dt);P.jetOn=true;P.coyote=0;
+  if(hold&&!P.onGround&&!P.cling&&!P.climb&&P.vy>-420){P.jet=JET_MAX;// ジェットは きれない（12-08 オーナー）
+   P.vy=Math.max(-480,P.vy-4400*dt);P.jetOn=true;P.coyote=0;
    for(let j=0;j<2;j++)parts.push({x:P.x-P.face*((CH[P.ch]?CH[P.ch].hw:40)*.8+14)+(R()-.5)*10,y:P.y-34,vx:(R()-.5)*90,vy:380+R()*260,life:.18+R()*.12,max:1,col:R()<.5?'#ffb02e':'#ff6a3d',r:5+R()*4,rot:0,vr:0,g:0,sq:true});
    if(typeof AC!=='undefined'&&AC&&clock-CV.jsnd>.11){CV.jsnd=clock;try{noise(AC.currentTime,.13,'bandpass',700,420,.045,.8)}catch(e){}}}
   // ほる：とびどうぐ・しょうげきは・ちかくの こうげき
@@ -5258,90 +5344,6 @@ window.__cv={get CV(){return CV},digAt,setZoom,openCos,gainRare,gainCosMat,ev:sr
 })();
 
 /* ---------- どうくつ おわり ---------- */
-
-/* ---------- げすいどうの 武器（weap_sewer.js） ---------- */
-// げすいどう むけの 武器（12-08）：やきぐり ばくだん・ゼリー ボール・レンジ ビーム・あわあわ シャボン
-// ルール：ばくはつ する ときだけ つちを ほれる（_dg=2 で cave.js の ほる しょりを とめる。あたった ときの しょうげきはも ほらない）
-(function(){
-const NW={kuri:{name:'やきぐり ばくだん',desc:'ころがって ドカン！'},
- jelly:{name:'ゼリー ボール',desc:'かべで はねて ドカン！'},
- beam:{name:'レンジ ビーム',desc:'かべで はねかえる ビーム'},
- awa:{name:'あわあわ シャボン',desc:'てきを おいかける あわ'}};
-Object.assign(WEAP,NW);
-ATK.kuri=[{dur:.42,hit:.12,shot:1,kind:'kuri',dmg:30,kb:480,lift:440,stop:.09,shake:12,big:1}];
-ATK.jelly=[{dur:.36,hit:.1,shot:1,kind:'jelly',dmg:22,kb:380,lift:340,stop:.07,shake:9,big:1}];
-ATK.beam=[{dur:.3,hit:.06,shot:1,kind:'beam',dmg:11,kb:140,lift:60,stop:.03,shake:3}];
-ATK.awa=[{dur:.5,hit:.12,shot:1,kind:'awa',dmg:9,kb:120,lift:120,stop:.03,shake:3}];
-for(const k in NW)if(!RANGED.includes(k))RANGED.push(k);
-try{for(const [k,p] of [['kuri',100],['jelly',110],['beam',140],['awa',120]])if(!SHOPS.wagon.items.some(i=>i.k===k))SHOPS.wagon.items.push({t:'w',k,p})}catch(e){}
-try{for(const k in NW)if(!ZK_W.includes(k)){ZK_W.push(k);ZK_HINT[k]='やたい'}}catch(e){}
-
-const MINE=['kuri','jelly','beam','awa'];
-// ほらない あたり（あたった ときの しょうげきはを ほらない ように する）
-function hitND(e,a,dir){const n=waves.length;damage(e,a,dir,1);for(let i=n;i<waves.length;i++)waves[i]._dg=1}
-function boomAt(p,r,dmg,col){kindBurst(p,r,dmg,col,1);shake=Math.max(shake,14);stop=Math.max(stop,.06);SFX.boom();
- try{if(typeof CV!=='undefined'&&CV&&typeof digAt==='function')digAt(p.x,p.y,r*.68)}catch(e){}}
-function zap(f0,f1,v){try{if(AC)tone(AC.currentTime,.12,'square',f0,f1,v)}catch(e){}}
-function touchE(p,r){for(const e of enemies)if(!e.dead&&ov({x:p.x-r,y:p.y-r,w:r*2,h:r*2},erect(e)))return e;return null}
-// かべで はねる（x と y を べつべつに しらべる）
-function bounceMove(p,dt,keep,rad){let hit=0;const nx=p.x+p.vx*dt;
- if(solidAt(nx+Math.sign(p.vx)*rad,p.y)){p.vx=-p.vx*keep;hit=1}else p.x=nx;
- const ny=p.y+p.vy*dt;
- if(solidAt(p.x,ny+Math.sign(p.vy)*rad)){p.vy=-p.vy*keep;hit=2}else p.y=ny;
- return hit}
-
-const oFire=fireKind;
-fireKind=function(a){if(!MINE.includes(a.kind))return oFire(a);
- const m=muzzle(),dm=P.ch==='lemon'?1.4:1,A=dm>1?Object.assign({},a,{dmg:Math.round(a.dmg*dm)}):a,f=P.face,ag=P.atk&&P.atk.ang!==undefined?P.atk.ang:(f>0?0:Math.PI),cs=Math.cos(ag),sn=Math.sin(ag);
- const S=o=>projs.push(Object.assign({x:m.x,y:m.y,t:0,a:A,_dg:2,rot:0},o));
- if(a.kind==='kuri'){S({kind:'kuri',y:m.y-10,vx:cs*620,vy:sn*640-400,life:1.7,fuse:1.7});SFX.swish(.6)}
- else if(a.kind==='jelly'){S({kind:'jelly',vx:cs*880,vy:sn*880-160,life:2.6,fuse:2.6,sq:0});SFX.swish(.8)}
- else if(a.kind==='beam'){S({kind:'beam',vx:cs*1700,vy:sn*1700,life:1.25,bn:0,hit:new Map(),tr:[]});zap(1600,500,.22)}
- else if(a.kind==='awa'){for(const o of [-.45,0,.45])S({kind:'awa',vx:Math.cos(ag+o)*420,vy:Math.sin(ag+o)*420-60,life:3.2,ph:R()*6});SFX.pop()}
- P.recoil=.6;shake=Math.max(shake,3)};
-
-const oUpdK=updKind;
-updKind=function(p,dt){const k=p.kind;if(!MINE.includes(k))return oUpdK(p,dt);p.t+=dt;p.life-=dt;p._dg=2;
- if(k==='kuri'){p.vy+=1700*dt;const h=bounceMove(p,dt,.45,12);if(h===2&&Math.abs(p.vy)<120)p.vy=0;if(h===2){p.vx*=.7;if(Math.abs(p.vx)>60)SFX.kon()}
-  p.rot+=p.vx*dt/12;
-  if(touchE(p,18)||p.life<=0){p.life=0;boomAt(p,175,p.a.dmg,['#ff8a3d','#ffd34d','#8a4b22'])}return}
- if(k==='jelly'){p.vy+=900*dt;const h=bounceMove(p,dt,.92,16);
-  if(h){p.sq=.25;SFX.kon();if(h===2&&Math.abs(p.vy)<520)p.vy=520*Math.sign(p.vy||-1);for(let i=0;i<4;i++)parts.push(Object.assign(part(p.x,p.y,'#8fe3a0',200,3),{life:.25}))}
-  if(Math.hypot(p.vx,p.vy)<300){const s=Math.hypot(p.vx,p.vy)||1;p.vx*=300/s;p.vy*=300/s}
-  p.sq=Math.max(0,p.sq-dt);
-  if(touchE(p,20)||p.life<=0){p.life=0;boomAt(p,140,p.a.dmg,['#5ad17a','#c6ffd0','#ffffff'])}return}
- if(k==='beam'){const n=3;for(let s=0;s<n;s++){const d=dt/n;p.tr.push([p.x,p.y]);if(bounceMove(p,d,1,6)){p.bn++;zap(1200,700,.12);for(let i=0;i<5;i++)parts.push(Object.assign(part(p.x,p.y,'#ff9ad5',260,2),{spark:1,life:.2}));if(p.bn>6)p.life=0}
-   for(const e of enemies){if(e.dead)continue;const lt=p.hit.get(e)||-9;if(clock-lt<.25)continue;if(ov({x:p.x-12,y:p.y-12,w:24,h:24},erect(e))){p.hit.set(e,clock);hitND(e,p.a,Math.sign(p.vx)||1)}}}
-  while(p.tr.length>14)p.tr.shift();return}
- if(k==='awa'){let tg=null,bd=700;for(const e of enemies){if(e.dead)continue;const d=Math.hypot(e.x-p.x,e.y-e.h/2-p.y);if(d<bd){bd=d;tg=e}}
-  if(tg&&p.t>.2){const dx=tg.x-p.x,dy=tg.y-tg.h/2-p.y,d=Math.hypot(dx,dy)||1;p.vx+=(dx/d*520-p.vx)*Math.min(1,dt*2.6);p.vy+=(dy/d*520-p.vy)*Math.min(1,dt*2.6)}
-  else{p.vx*=1-dt*.8;p.vy+=(Math.sin(p.t*4+p.ph)*60-p.vy)*dt*2}
-  bounceMove(p,dt,.3,14);
-  const e=touchE(p,16);if(e||p.life<=0){p.life=0;if(e)hitND(e,p.a,Math.sign(e.x-p.x)||1);SFX.pop();for(let i=0;i<10;i++)parts.push(Object.assign(part(p.x,p.y,i%2?'#ffffff':'#bfe8ff',220,3),{life:.3,g:0}))}return}};
-
-const oDrawK=drawKind;
-drawKind=function(p){const k=p.kind;if(!MINE.includes(k))return oDrawK(p);
- if(k==='beam'){c.save();c.globalCompositeOperation='lighter';c.lineCap='round';const t=p.tr;if(t.length>1){for(const [w,col] of [[24,'rgba(255,80,180,.3)'],[11,'rgba(255,150,220,.85)'],[4.5,'#ffffff']]){c.strokeStyle=col;c.lineWidth=w;c.beginPath();c.moveTo(t[0][0],t[0][1]);for(const q of t)c.lineTo(q[0],q[1]);c.lineTo(p.x,p.y);c.stroke()}}c.restore();return}
- c.save();c.translate(p.x,p.y);
- if(k==='kuri'){const bl=p.life<.6&&Math.floor(p.life*12)%2===0;c.rotate(p.rot);c.fillStyle=bl?'#ff4a3a':'#7a3e1a';c.beginPath();c.moveTo(0,-15);c.quadraticCurveTo(15,-6,13,6);c.quadraticCurveTo(0,15,-13,6);c.quadraticCurveTo(-15,-6,0,-15);c.fill();c.fillStyle='#e8c48a';c.beginPath();c.ellipse(0,8,11,5,0,0,7);c.fill();c.fillStyle='rgba(255,255,255,.5)';c.beginPath();c.ellipse(-5,-6,3,4,-.5,0,7);c.fill()}
- else if(k==='jelly'){const s=p.sq||0;c.scale(1+s,1-s);c.fillStyle='rgba(90,209,122,.88)';c.strokeStyle='#2f9a52';c.lineWidth=2;c.beginPath();c.arc(0,0,16,0,7);c.fill();c.stroke();c.fillStyle='rgba(255,255,255,.75)';c.beginPath();c.ellipse(-6,-6,5,3.5,-.6,0,7);c.fill();if(p.life<.6&&Math.floor(p.life*12)%2===0){c.fillStyle='rgba(255,80,60,.6)';c.beginPath();c.arc(0,0,16,0,7);c.fill()}}
- else if(k==='awa'){const r=18+Math.sin(p.t*7+p.ph)*2;c.fillStyle='rgba(190,232,255,.5)';c.strokeStyle='rgba(255,255,255,.9)';c.lineWidth=3;c.beginPath();c.arc(0,0,r,0,7);c.fill();c.stroke();c.strokeStyle='rgba(255,150,220,.8)';c.beginPath();c.arc(0,0,r-3,.3,1.6);c.stroke();c.fillStyle='#fff';c.beginPath();c.ellipse(-5,-5,3.5,2.5,-.6,0,7);c.fill()}
- c.restore()};
-
-// 手に もつ ときの え（weaponIcon も これを つかう）
-const oDW=drawWeapon;
-drawWeapon=function(c,w,x,y,ang){if(!MINE.includes(w))return oDW(c,w,x,y,ang);c.save();c.translate(x,y);c.rotate(ang);
- if(w==='kuri'){c.fillStyle='#7a3e1a';c.beginPath();c.moveTo(14,-15);c.quadraticCurveTo(29,-6,27,6);c.quadraticCurveTo(14,15,1,6);c.quadraticCurveTo(-1,-6,14,-15);c.fill();c.fillStyle='#e8c48a';c.beginPath();c.ellipse(14,8,11,5,0,0,7);c.fill();c.fillStyle='rgba(255,255,255,.5)';c.beginPath();c.ellipse(9,-6,3,4,-.5,0,7);c.fill()}
- else if(w==='jelly'){c.fillStyle='rgba(90,209,122,.92)';c.strokeStyle='#2f9a52';c.lineWidth=2;c.beginPath();c.arc(16,0,16,0,7);c.fill();c.stroke();c.fillStyle='rgba(255,255,255,.75)';c.beginPath();c.ellipse(10,-6,5,3.5,-.6,0,7);c.fill()}
- else if(w==='beam'){c.fillStyle='#e9eef5';c.strokeStyle='#7a8698';c.lineWidth=2;c.beginPath();c.roundRect(-4,-14,46,28,6);c.fill();c.stroke();c.fillStyle='#2b3440';c.beginPath();c.roundRect(2,-9,24,18,3);c.fill();c.fillStyle='#ff6ac1';c.beginPath();c.roundRect(29,-9,9,6,2);c.fill();c.fillStyle='#ff9ad5';c.beginPath();c.arc(48,0,5,0,7);c.fill();c.fillStyle='rgba(255,170,230,.5)';c.beginPath();c.arc(48,0,9,0,7);c.fill()}
- else if(w==='awa'){c.fillStyle='#ffb8d9';c.beginPath();c.roundRect(-4,-4,26,8,4);c.fill();c.strokeStyle='#ff7ab8';c.lineWidth=3;c.beginPath();c.arc(34,0,11,0,7);c.stroke();c.fillStyle='rgba(190,232,255,.5)';c.strokeStyle='rgba(255,255,255,.9)';c.lineWidth=1.5;for(const [bx,by,r] of [[50,-12,6],[44,12,4],[56,4,3.5]]){c.beginPath();c.arc(bx,by,r,0,7);c.fill();c.stroke()}}
- c.restore()};
-const oWI=weaponIcon;
-weaponIcon=function(w,x,y,s){if(!MINE.includes(w))return oWI(w,x,y,s);c.save();c.translate(x,y);c.scale(s,s);if(w==='kuri'||w==='jelly')c.scale(1.7,1.7);drawWeapon(c,w,w==='beam'||w==='awa'?-26:-16,0,0);c.restore()};
-window.__ws={NW,MINE};
-})();
-
-/* ---------- げすいどうの 武器 おわり ---------- */
 
 /* ---------- 協力プレイ（coop.js） ---------- */
 // たべもの探検隊 — 協力プレイ（同じ あいことばの iPad 2〜4台で、同じステージを いっしょに あそぶ）
