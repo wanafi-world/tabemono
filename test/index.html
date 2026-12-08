@@ -1,7 +1,7 @@
 <!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="tabemono-build" content="t20261208-1233">
+<meta name="tabemono-build" content="t20261208-1235">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
@@ -12,9 +12,9 @@
 <link rel="icon" type="image/png" href="../icon-192.png">
 <script src="../lib/firebase-app-compat.js"></script>
 <script src="../lib/firebase-database-compat.js"></script>
-<script src="../firebase-config.js?v=t20261208-1233"></script>
+<script src="../firebase-config.js?v=t20261208-1235"></script>
 <script>window.TB_CFG={prefix:"tabemonot",cloud:"t",room:"room_t",seedFrom:"tabemono"}</script>
-<script src="../fb-shim.js?v=t20261208-1233"></script>
+<script src="../fb-shim.js?v=t20261208-1235"></script>
 <title>たべもの探検隊 テスト版</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -4150,7 +4150,7 @@ DC.start=async function(){DC.peers={};DC.hits=[];DC.dead={};DC.seenR={};DC.seenS
  q.on('child_added',he);
  DC.offs=[()=>{st.off('child_added',h);st.off('child_changed',h);st.off('child_removed',hr);q.off('child_added',he)}]};
 const pName=f=>{const m=DC.peers[f];return m&&m.n||'なかま'};
-function myP(){const a=P.atk;return{x:r2(P.x),y:r2(P.y),z:r2(P.z),f:P.face,og:P.onGround?1:0,ch:P.ch,hp:Math.max(0,Math.ceil(P.hp)),mh:P.maxHp,ld:LOADOUTS[lo],
+function myP(){const a=P.atk;return{x:r2(P.x),y:r2(P.y),z:r2(P.z),f:P.face,og:P.onGround?1:0,ch:P.ch,co:(SAVE.cosw&&SAVE.cosw[P.ch])||'',hp:Math.max(0,Math.ceil(P.hp)),mh:P.maxHp,ld:LOADOUTS[lo],
  a:a&&a.w?[a.w,a.step||0,r2(a.t),r2(a.la||0)]:null,sl:P.slide>0?1:0,ro:(P.roll>0||(P.pcan&&P.pcan.ph===1))?1:0,sm:P.slam?P.slam.w:0,sh:P.shield>0?1:0,fl:P.float>0?1:0,dn:P.dn>0?1:0,wk:r2(P.walk||0),end:state!=='play'?1:0,vw:typeof wallNet3==='function'?wallNet3():0}}
 DC.tick=function(dt){
  if(!DC.ref)return;
@@ -4237,7 +4237,7 @@ DC.drawPeers=function(){const here=DC.here();
  for(const k in DC.peers){const m=DC.peers[k];if(m.spr&&!here.includes(m)){m.spr.sp.visible=false;m.spr.sh.visible=false}}
  for(const m of here){if(!m.spr)m.spr=mkSprite(SPC,.18);const p=m.p,q=m.q,ch=CHAR[p.ch]?p.ch:'bread';
   let atk=null;if(p.a&&ATK[p.a[0]]){const chain=ATK[p.a[0]];atk={w:p.a[0],a:chain[p.a[1]]||chain[0],t:p.a[2],la:p.a[3],step:p.a[1]}}
-  const fake={ch,st:CHAR[ch],face:p.f||1,onGround:!!p.og,walk:p.wk||0,atk,shield:p.sh?1:0,float:p.fl?1:0,inv:0,landSq:0,slide:p.sl?.3:0,roll:p.ro?1:0,pcan:null,slam:p.sm?{w:p.sm,t:0}:null,diving:0,recoil:0,skewer:null,dirx:1,dirz:0};
+  const fake={ch,isQ:1,cos:p.co||'',st:CHAR[ch],face:p.f||1,onGround:!!p.og,walk:p.wk||0,atk,shield:p.sh?1:0,float:p.fl?1:0,inv:0,landSq:0,slide:p.sl?.3:0,roll:p.ro?1:0,pcan:null,slam:p.sm?{w:p.sm,t:0}:null,diving:0,recoil:0,skewer:null,dirx:1,dirz:0};
   const sP=P,sL=LOADOUTS,sl=lo,sT=ptrail;
   try{P=fake;LOADOUTS=[p.ld&&p.ld.length===2?p.ld:['knife','mayo']];lo=0;ptrail=m.trail;paintPlayer(m.spr)}catch(e){console.warn(e)}
   finally{m.trail=ptrail;P=sP;LOADOUTS=sL;lo=sl;ptrail=sT}
@@ -4683,7 +4683,7 @@ function drawCosParts(g,k,id,front){const D=COS[id];if(!D||!CH[k])return;const F
  g.restore()}
 let COS_OVR=null;// きせかえ がめんの おためし
 // レベルの かざり（ほっぺ・バッジ・マント・王かん）は なくして、いしょうだけ かく
-if(typeof charDeco==='function')charDeco=function(g,k,front){if(!CH[k])return;const id=COS_OVR!==null?COS_OVR:wearing(k);if(!id)return;try{drawCosParts(g,k,id,front)}catch(e){}};
+if(typeof charDeco==='function')charDeco=function(g,k,front){if(!CH[k])return;const id=COS_OVR!==null?COS_OVR:(P&&P.isQ&&P.ch===k?(COS[P.cos]?P.cos:null):wearing(k));if(!id)return;try{drawCosParts(g,k,id,front)}catch(e){}};
 if(typeof LV_LOOK!=='undefined')LV_LOOK.fill('');
 
 function gainCosMat(m,n,x,y){cosSave();SAVE.cmat[m]=(SAVE.cmat[m]||0)+n;if(nums)nums.push({x,y:y-40,v:MATN[m]+'+'+n,t:0,mat:1});
@@ -5415,7 +5415,7 @@ window.__cv={get CV(){return CV},digAt,setZoom,openCos,gainRare,gainCosMat,ev:sr
     }
     q.tx = p.x; q.ty = p.y; q.vx = p.vx; q.vy = p.vy; q.at = now();
     q.face = p.f; q.onGround = !!p.og; q.hp = p.hp; q.maxHp = p.mh; q.walk = p.wk; q.slide = p.sl || 0; q.cling = p.cl || null; q.cface = p.cf || 1;
-    q.ld = p.ld || ['knife', 'mayo']; q.down = !!p.dn; q.dinv = p.iv || 0;
+    q.ld = p.ld || ['knife', 'mayo']; q.isQ = 1; q.cos = p.co || ''; q.down = !!p.dn; q.dinv = p.iv || 0;
     q.shield = p.sh || 0; q.float = p.fl || 0; q.roll = p.ro || 0; q.diving = !!p.dv; q.skewer = p.sk ? { dead: false } : null;
     q.shots = p.pj || []; q.vw = p.vw || 0;
     if(p.a && typeof ATK !== 'undefined' && ATK[p.a[0]]){
@@ -5438,7 +5438,7 @@ window.__cv={get CV(){return CV},digAt,setZoom,openCos,gainRare,gainCosMat,ev:sr
     const a = P.atk && P.atk.a && P.atk.a.dur ? [P.atk.w, P.atk.step || 0, r1(P.atk.t), P.atk.ang === undefined ? null : r1(P.atk.ang)] : null;
     const pj = [];
     for(const p of projs){ if(pj.length >= 10) break; pj.push([r0(p.x), r0(p.y), p.boom ? 1 : p.kind ? 2 : 0]); }
-    return { x: r0(P.x), y: r0(P.y), vx: r0(P.vx), vy: r0(P.vy), f: P.face, og: P.onGround ? 1 : 0, hp: Math.max(0, Math.ceil(P.hp)), mh: P.maxHp, ch: P.ch, wk: r1(P.walk || 0),
+    return { x: r0(P.x), y: r0(P.y), vx: r0(P.vx), vy: r0(P.vy), f: P.face, og: P.onGround ? 1 : 0, hp: Math.max(0, Math.ceil(P.hp)), mh: P.maxHp, ch: P.ch, co: (typeof SAVE !== 'undefined' && SAVE.cosw && SAVE.cosw[P.ch]) || '', wk: r1(P.walk || 0),
       sl: P.slide > 0 ? r1(P.slide) : 0, cl: P.cling || 0, cf: P.cface || 1, ld: LOADOUTS[lo], dn: P.downT > 0 ? 1 : 0, iv: P.inv > 0 ? r1(P.inv) : 0,
       sh: P.shield > 0 ? r1(P.shield) : 0, fl: P.float > 0 ? 1 : 0, ro: P.roll > 0 ? 1 : 0, dv: P.diving ? 1 : 0, sk: P.skewer ? 1 : 0, a, pj, vw: typeof wallNet === 'function' ? wallNet() : 0 };
   }
