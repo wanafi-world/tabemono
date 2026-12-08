@@ -24,6 +24,8 @@
   };
   let root = null, started = false;
   CO._dbg = (src, arg) => eval('(' + src + ')')(arg); // テスト用（ゲームの中の 変数を 見る）
+  // ほかの しかけ（visit.js：ともだちの おうちに あそびにいく）が 使う
+  CO.me = me; CO.ext = {}; CO.ref = () => root; CO.start = () => start();
 
   // ---------- 小さな道具 ----------
   function toast(t, ms){
@@ -87,6 +89,7 @@
     setTimeout(() => { r.remove().catch(()=>{}); }, 30000);
   }
   const sendAll = (ty, d) => { for(const k of ids()) send(k, ty, d); };
+  CO.send = send;
 
   // ---------- グループ ----------
   function listen(k){
@@ -131,6 +134,7 @@
   // ---------- 合図 ----------
   function onMsg(m){
     const from = m.from; let d = {}; try{ d = JSON.parse(m.d) || {}; }catch(e){}
+    if(CO.ext[m.ty]){ try{ CO.ext[m.ty](from, d); }catch(e){ console.warn(e); } return; }
     switch(m.ty){
       case 'inv':
         if(CO.on){ send(from, 'busy'); return; }

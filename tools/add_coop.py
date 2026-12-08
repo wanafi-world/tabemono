@@ -9,8 +9,8 @@ MAIN = '--main' in sys.argv
 coop = open(os.path.join(ROOT, 'coop_main.js' if MAIN else 'coop.js'), encoding='utf8').read()
 climb = open(os.path.join(ROOT, 'climb.js'), encoding='utf8').read()  # のぼるステージは 本番にも 入れる（12/7 OK）
 quit = open(os.path.join(ROOT, 'quit.js'), encoding='utf8').read()  # とちゅうで やめる（12/7 本番 OK）
-# ともだちの おうちに あそびにいく（visit.js）：テスト版だけ（本番は オーナーの OK が 出てから）
-visit = '' if MAIN else open(os.path.join(ROOT, 'visit.js'), encoding='utf8').read()
+# ともだちの おうちに あそびにいく（visit.js）
+visit = open(os.path.join(ROOT, 'visit.js'), encoding='utf8').read()  # 本番にも 入れる（12/8 OK）
 s = open(p, encoding='utf8').read()
 def rep(old, new, what):
     global s
