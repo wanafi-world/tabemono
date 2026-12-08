@@ -1,7 +1,7 @@
 <!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="tabemono-build" content="t20261208-1235">
+<meta name="tabemono-build" content="t20261208-1240">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
@@ -12,9 +12,9 @@
 <link rel="icon" type="image/png" href="../icon-192.png">
 <script src="../lib/firebase-app-compat.js"></script>
 <script src="../lib/firebase-database-compat.js"></script>
-<script src="../firebase-config.js?v=t20261208-1235"></script>
+<script src="../firebase-config.js?v=t20261208-1240"></script>
 <script>window.TB_CFG={prefix:"tabemonot",cloud:"t",room:"room_t",seedFrom:"tabemono"}</script>
-<script src="../fb-shim.js?v=t20261208-1235"></script>
+<script src="../fb-shim.js?v=t20261208-1240"></script>
 <title>たべもの探検隊 テスト版</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -4655,9 +4655,89 @@ const CCAT={
  cherry:['あかい リボン=bow:#d62839:#ffffff','ふたごの リボン=bow2:#ff6fb0:#ffffff','さくらんぼ ねこみみ=ears:#d62839:#ffc6d6','さくらの はなかんむり=flowers:#ffc6d6,#ffffff,#ff9ac8','てんしの はね=halo|wings:#ffffff:angel','ハートの かんむり=heart:#ff4f8a:#ffcf2e|necklace:#fffdf6:#ff4f8a|sparkle'],
  furi:['のりの はちまき=hachi:#1c3a2a:#ffd34d','ごま ニット=beanie:#3a3a3a:#ffffff','おすしやさんの はちまき=bandana:#ffffff:#2f8fe0','たまごいろ キャップ=cap:#ffd34d:#3fa66a','かつおぶしの かぶと=kabuto:#b07a4a:#ffd34d','きんの ふりかけ かんむり=crown:#ffcf2e:#3fa66a|laurel:#ffcf2e|sparkle']
 };
+// ふく（からだ）の ぶぶん：CCAT の じゅんばんに たいおう
+const CBOD={
+ bread:['apron:#ffffff','stripe:#ffffff:#2b3a67','dots:#bcd8f0:#ffffff','coat:#b08a5a','tint:#9adf6a','tint:#ffcf2e|apron:#fff6c0'],
+ apple:['overall:#5fbf4a','apron:#ffffff','coat:#ffffff','shirt:#ffe24a:#2f6fd6|skirt:#2f6fd6:#ffe24a','tint:#ffcf2e','tint:#ffd6f0|tutu:#ffffff'],
+ onigiri:['shirt:#ffffff:#e8413c','kimono:#1c3a2a:#6fbf4a','stripe:#d62839:#ffffff','overall:#3f7ad6','armor:#4a4a5a','tint:#ffcf2e|armor:#d9a400'],
+ carrot:['onesie:#ffffff:#ffc6d6','overall:#3f7ad6','stripe:#ffffff:#ff8a2a','suit:#1c1a17:#e8413c','armor:#dfe6ef','tint:#ffcf2e|onesie:#ffe9a8:#ffffff'],
+ lemon:['shirt:#3fa66a:#ffffff','aloha:#2f8fe0:#ffe24a','aloha:#ff7aa8:#ffffff','suit:#2b2b38:#ffe24a','robe:#ffb02e:#ffffff','tint:#fff6a0|robe:#ffe24a:#ffffff'],
+ berry:['shirt:#ffffff:#ff6fb0|skirt:#ff6fb0:#ffffff','onesie:#d62839:#ffc6d6','apron:#ffd6e6','shirt:#ffffff:#d62839|skirt:#d62839','tint:#ffd6f0|tutu:#ffd6f0','shirt:#ff6fb0:#ffffff|skirt:#ff6fb0:#ffcf2e'],
+ wiener:['stripe:#ffffff:#d62839','sailor:#2b3a67','suit:#2b2b38:#6fd6ff','suit:#7a1a1a:#ffd34d','robe:#2f6fd6:#6fd6ff','tint:#8a4fd0'],
+ natto:['kimono:#2f6fd6:#ffffff','overall:#c8a060','belt:#7a2fb0','stripe:#3fa66a:#ffd34d','kimono:#2b2b38:#555566','tint:#ff9a3a|onesie:#ff9a3a:#fff6e6'],
+ donut:['dots:#ffe24a:#ff6fb0','apron:#ff9ac8','shirt:#ff4f8a:#ffffff','stripe:#2b2b38:#ff6fb0','robe:#ffffff:#ffd34d','tint:rb'],
+ cake:['dots:#ffffff:#ff9ac8','stripe:#6fd6ff:#ffffff','apron:#ffffff|skirt:#2b2b38:#ffffff','suit:#ffffff:#ff6fb0','tint:#fff0f6|tutu:#ffd6f0','tint:#ffb3d0|skirt:#ff9ac8:#ffffff'],
+ choco:['apron:#ffffff','suit:#4a2a1a:#ff6fb0','robe:#4a2a6a:#ffd34d','stripe:#ff6fb0:#ffffff','hearts:#ff9ac8:#ff4f8a','tint:#5a2a8a|armor:#2b1a3a'],
+ wata:['tint:#ffffff','dots:#c8b0ff:#ffffff','tint:#ffd6f0|tutu:#ffd6f0','onesie:#ffd6f0:#ffffff','robe:#ffffff:#ffd34d','tint:rb'],
+ popc:['suit:#e8413c:#ffd34d','stripe:#2b2b38:#ffffff','dots:#ffd34d:#e8413c','shirt:#e8413c:#ffffff','dots:#6fd6ff:#ffd34d|tutu:#ffd34d','tint:#ffcf2e'],
+ beni:['overall:#5fbf4a','robe:#7a2fb0:#ffd34d','onesie:#6fbf4a:#c8f0a0','tint:#c8ffd6|tutu:#c8ffd6','coat:#ffffff','tint:#3fc9e0'],
+ tengu:['kimono:#2b2b38:#ffffff','kimono:#ffffff:#e8413c','tint:#3a3a4a','kimono:#8a6a3a:#3a2a1a','kimono:#2b2b38:#c0392b','tint:#8a4fd0|kimono:#7a2fb0:#ffcf2e'],
+ pump:['robe:#2b2b38:#ff9a1a','tint:#4a4a5a','onesie:#2b2b38:#ff9a1a','suit:#1c1a17:#c0392b','robe:#7a2fb0:#ff9a1a','tint:#7a2fb0'],
+ bento:['apron:#ffe9a8','shirt:#ffffff:#e8413c','overall:#3f7ad6','suit:#2b3a67:#ffd34d','kimono:#2b2b38:#ffcf2e','tint:#ff9ac8|kimono:#ff6fb0:#ffcf2e'],
+ honey:['stripe:#ffd34d:#2b2b38','coat:#f2e6cc','onesie:#ffd34d:#ffffff','shirt:#ff7aa8:#ffffff','robe:#ffcf2e:#ff9a1a','tint:#ffcf2e'],
+ mikan:['stripe:#ff9a1a:#ffffff','overall:#3fa66a','kimono:#2b2b38:#555566','shirt:#ffffff:#2b2b38','kimono:#e8413c:#ffffff','tint:#ffcf2e|kimono:#ffcf2e:#2b2b38'],
+ itac:['shirt:#ff6fb0:#ffffff|skirt:#ff6fb0:#ffffff','stripe:#2b2b38:#ff6fb0','suit:#6fd6ff:#ffffff','apron:#ffffff','armor:#dfe6ef','tint:#ffcf2e'],
+ pine:['aloha:#ff7aa8:#ffffff','aloha:#2f8fe0:#ffe24a','overall:#3f7ad6','stripe:#2f8fe0:#ffffff','shirt:#ffe24a:#ffffff|skirt:#3fa66a:#9adf6a','tint:#ffcf2e'],
+ cherry:['shirt:#ffffff:#d62839|skirt:#d62839:#ffffff','dots:#ff6fb0:#ffffff','onesie:#d62839:#ffc6d6','kimono:#ffc6d6:#ff6fb0','robe:#ffffff:#ffd34d','tint:#ff6fb0|skirt:#ff6fb0:#ffcf2e'],
+ furi:['kimono:#1c3a2a:#ffd34d','stripe:#3a3a3a:#ffffff','kimono:#ffffff:#2f6fd6','shirt:#ffd34d:#3fa66a','armor:#b07a4a','tint:#ffcf2e']
+};
+/* ---- ふく：キャラの からだ そのものに きせる（からだの かたちで きりぬく） ---- */
+function wy(F){return F.ey+18}
+function low(g,F,a){g.fillStyle=a;g.fillRect(-300,wy(F),600,600)}
+function seam(g,F,y){g.strokeStyle=INK;g.lineWidth=3;g.beginPath();g.moveTo(-300,y);g.lineTo(300,y);g.stroke()}
+const BODY={
+ shirt(g,F,a,b){low(g,F,a);seam(g,F,wy(F));g.beginPath();g.moveTo(-12,wy(F));g.lineTo(0,wy(F)+14);g.lineTo(12,wy(F));g.closePath();sf(g,b||'#fff',2)},
+ stripe(g,F,a,b){low(g,F,a);g.fillStyle=b;for(let y=wy(F)+8;y<F.hh+40;y+=16)g.fillRect(-300,y,600,7);seam(g,F,wy(F))},
+ overall(g,F,a){const y=wy(F),y2=y+(F.hh-y)*.42;g.fillStyle=a;g.fillRect(-300,y2,600,600);g.beginPath();g.roundRect(-F.hw*.42,y+6,F.hw*.84,y2-y,6);sf(g,a,2.5);seam(g,F,y2);
+  g.strokeStyle=a;g.lineWidth=7;for(const s of [-1,1]){g.beginPath();g.moveTo(s*F.hw*.36,y+10);g.lineTo(s*F.hw*.75,y-30);g.stroke()}g.fillStyle='#ffd34d';for(const s of [-1,1]){g.beginPath();g.arc(s*F.hw*.3,y+14,4,0,7);g.fill()}},
+ apron(g,F,a){const y=wy(F)-4;g.beginPath();g.roundRect(-F.hw*.6,y,F.hw*1.2,F.hh-y+30,12);sf(g,a,2.5);g.beginPath();g.roundRect(-F.hw*.25,y+(F.hh-y)*.45,F.hw*.5,14,4);g.strokeStyle='rgba(0,0,0,.35)';g.lineWidth=2;g.stroke();g.strokeStyle=a;g.lineWidth=5;g.beginPath();g.moveTo(-300,y+6);g.lineTo(300,y+6);g.stroke()},
+ kimono(g,F,a,b){const y=wy(F)-6;low(g,F,a);g.fillStyle=a;g.fillRect(-300,y,600,10);g.strokeStyle='#fffdf6';g.lineWidth=6;g.beginPath();g.moveTo(-F.hw*.5,y);g.lineTo(F.hw*.15,y+(F.hh-y)*.5);g.moveTo(F.hw*.5,y);g.lineTo(-F.hw*.05,y+(F.hh-y)*.38);g.stroke();
+  const oy=y+(F.hh-y)*.5;g.fillStyle=b||'#ffd34d';g.fillRect(-300,oy,600,13);g.strokeStyle=INK;g.lineWidth=2;g.strokeRect(-300,oy,600,13);seam(g,F,y)},
+ suit(g,F,a,b){const y=wy(F);low(g,F,a);g.beginPath();g.moveTo(-F.hw*.28,y);g.lineTo(0,F.hh+20);g.lineTo(F.hw*.28,y);g.closePath();sf(g,'#fffdf6',2);g.beginPath();g.moveTo(-5,y+2);g.lineTo(5,y+2);g.lineTo(7,y+(F.hh-y)*.6);g.lineTo(0,y+(F.hh-y)*.7);g.lineTo(-7,y+(F.hh-y)*.6);g.closePath();sf(g,b||'#e8413c',1.5);seam(g,F,y);
+  g.fillStyle='#ffd34d';for(const s of [-1,1]){g.beginPath();g.arc(s*F.hw*.42,y+(F.hh-y)*.6,3,0,7);g.fill()}},
+ robe(g,F,a,b){const y=wy(F)-8;low(g,F,a);g.fillStyle=a;g.fillRect(-300,y,600,12);g.fillStyle=b||'#ffd34d';for(const [x,yy] of [[-.5,.3],[.35,.2],[-.1,.65],[.55,.7],[-.6,.85]]){star5(g,x*F.hw,y+yy*(F.hh-y),7,3);g.fill()}seam(g,F,y)},
+ armor(g,F,a){const y=wy(F);low(g,F,a);g.strokeStyle='rgba(0,0,0,.4)';g.lineWidth=2.5;for(let yy=y+(F.hh-y)/3;yy<F.hh;yy+=(F.hh-y)/3){g.beginPath();g.moveTo(-300,yy);g.lineTo(300,yy);g.stroke()}
+  g.fillStyle='rgba(255,255,255,.55)';g.fillRect(-F.hw*.6,y+4,F.hw*.25,F.hh-y);g.fillStyle='#6b6b78';for(let i=-2;i<=2;i++){g.beginPath();g.arc(i*F.hw*.32,y+8,2.8,0,7);g.fill()}seam(g,F,y)},
+ dots(g,F,a,b){g.globalAlpha=.88;g.fillStyle=a;g.fillRect(-300,-400,600,800);g.globalAlpha=1;g.fillStyle=b;for(let y=-F.hh-80;y<F.hh+30;y+=22)for(let x=-F.hw-40+((y/22)&1)*11;x<F.hw+40;x+=22){g.beginPath();g.arc(x,y,5,0,7);g.fill()}},
+ hearts(g,F,a,b){g.globalAlpha=.85;g.fillStyle=a;g.fillRect(-300,-400,600,800);g.globalAlpha=1;for(let y=-F.hh-80;y<F.hh+30;y+=26)for(let x=-F.hw-40+((y/26)&1)*13;x<F.hw+40;x+=26){hrt(g,x,y,6);g.fillStyle=b;g.fill()}},
+ onesie(g,F,a,b){g.globalAlpha=.92;g.fillStyle=a;g.fillRect(-300,-400,600,800);g.globalAlpha=1;g.beginPath();g.ellipse(F.fx,F.ey+(F.hh-F.ey)*.62,F.hw*.5,(F.hh-F.ey)*.38,0,0,7);g.fillStyle=b||'#fff';g.fill();
+  g.strokeStyle='rgba(0,0,0,.25)';g.lineWidth=2;g.beginPath();g.ellipse(F.fx,F.ey+(F.hh-F.ey)*.62,F.hw*.5,(F.hh-F.ey)*.38,0,0,7);g.stroke()},
+ aloha(g,F,a,b){BODY.shirt(g,F,a,'#fffdf6');g.fillStyle=b||'#fff';for(const [x,yy] of [[-.55,.25],[.4,.15],[-.05,.55],[.6,.7],[-.6,.8],[.15,.92]]){const cx=x*F.hw,cy=wy(F)+yy*(F.hh-wy(F));for(let p=0;p<5;p++){const q=p*1.256;g.beginPath();g.arc(cx+Math.cos(q)*5,cy+Math.sin(q)*5,4,0,7);g.fill()}}},
+ coat(g,F,a){const y=wy(F)-6;low(g,F,a);g.fillStyle=a;g.fillRect(-300,y,600,10);g.strokeStyle='rgba(0,0,0,.4)';g.lineWidth=2.5;g.beginPath();g.moveTo(0,y);g.lineTo(0,F.hh+20);g.stroke();g.fillStyle='#8a8a9a';for(let i=1;i<4;i++){g.beginPath();g.arc(-6,y+i*(F.hh-y)/4,3,0,7);g.fill()}
+  g.strokeRect(F.hw*.2,y+(F.hh-y)*.5,F.hw*.35,(F.hh-y)*.25);seam(g,F,y)},
+ sailor(g,F,a){const y=wy(F);low(g,F,'#fffdf6');g.beginPath();g.moveTo(-F.hw,y);g.lineTo(F.hw,y);g.lineTo(F.hw*.35,y+20);g.lineTo(0,y+32);g.lineTo(-F.hw*.35,y+20);g.closePath();sf(g,a||'#2b3a67',2);g.beginPath();g.moveTo(-8,y+26);g.lineTo(8,y+26);g.lineTo(0,y+44);g.closePath();sf(g,'#e8413c',2);seam(g,F,y)},
+ belt(g,F,a){const y=F.hh-(F.hh-F.ey)*.3;g.fillStyle=a;g.fillRect(-300,y,600,18);g.beginPath();g.roundRect(-F.hw*.2,y,F.hw*.4,F.hh-y+20,4);sf(g,a,2);seam(g,F,y)},
+ tint(){}
+};
+// からだの そとに はみだす もの（スカートなど）
+const SIL={
+ skirt(g,F,a,b){const y=F.hh-(F.hh-F.ey)*.25;g.beginPath();g.moveTo(-F.hw*.85,y);g.lineTo(F.hw*.85,y);g.lineTo(F.hw*1.28,F.hh+12);g.quadraticCurveTo(0,F.hh+22,-F.hw*1.28,F.hh+12);g.closePath();sf(g,a,3);if(b){g.strokeStyle=b;g.lineWidth=4;g.beginPath();g.moveTo(F.hw*1.15,F.hh+8);g.quadraticCurveTo(0,F.hh+17,-F.hw*1.15,F.hh+8);g.stroke()}},
+ tutu(g,F,a){const y=F.hh-(F.hh-F.ey)*.22;for(let r=0;r<2;r++){g.beginPath();const n=9;for(let i=0;i<=n;i++){const x=-F.hw*1.3+i*F.hw*2.6/n;g.lineTo(x,y+(i%2?10:22)+r*6)}g.lineTo(F.hw*.9,y-4);g.lineTo(-F.hw*.9,y-4);g.closePath();g.globalAlpha=.9;sf(g,a,2);g.globalAlpha=1}}
+};
+let CUR_CK=null,CUR_COS=null;const OFF=[0,1,2].map(()=>document.createElement('canvas'));
+function offCtx(cv,w,h){if(cv.width<w)cv.width=w;if(cv.height<h)cv.height=h;const x=cv.getContext('2d');x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='source-over';x.globalAlpha=1;x.clearRect(0,0,cv.width,cv.height);return x}
+const CLC=new Map();
+function clothed(g,k,ob,th,D){const d=CH[k],F=faceOf(k),m=g.getTransform(),s=Math.min(3,Math.max(.2,Math.round(Math.hypot(m.a,m.b)*20)/20));
+ const L=d.hw+80,T=d.hh+140,w=Math.ceil((L*2)*s),h=Math.ceil((T+d.hh+60)*s);
+ const key=k+'|'+CUR_COS+'|'+s+'|'+(typeof FLASH!=='undefined'&&FLASH?1:0)+'|'+(typeof CAKE_N!=='undefined'?CAKE_N:''),now=performance.now();let E=CLC.get(key);
+ if(E&&now-E.t<150){g.drawImage(E.cv,0,0,w,h,-L,-T,w/s,h/s);g.save();g.lineJoin='round';for(const p of D.sil)SIL[p[0]](g,F,p[1],p[2]);g.restore();return}
+ if(!E){if(CLC.size>40)CLC.clear();E={cv:document.createElement('canvas'),t:0};CLC.set(key,E)}E.t=now;const [,B,C]=OFF,A=E.cv;
+ const a=offCtx(A,w,h);a.setTransform(s,0,0,s,L*s,T*s);ob.call(th,a);a.setTransform(1,0,0,1,0,0);
+ const tint=D.bod.find(p=>p[0]==='tint'),cl=D.bod.filter(p=>p[0]!=='tint');
+ if(tint){const b=offCtx(B,w,h),o=offCtx(C,w,h);o.drawImage(A,0,0);if(tint[1]==='rb'){const gr=b.createLinearGradient(0,0,0,h);RAINBOW.forEach((cc,i)=>gr.addColorStop(i/5,cc));b.fillStyle=gr}else b.fillStyle=tint[1];b.fillRect(0,0,w,h);
+  b.globalCompositeOperation='destination-in';b.drawImage(A,0,0);a.globalAlpha=.82;a.drawImage(B,0,0);a.globalAlpha=1;
+  a.globalCompositeOperation='multiply';a.globalAlpha=.4;a.drawImage(C,0,0);a.globalAlpha=1;a.globalCompositeOperation='source-over'}
+ if(cl.length){const b=offCtx(B,w,h);b.setTransform(s,0,0,s,L*s,T*s);for(const p of cl)BODY[p[0]](b,F,p[1],p[2]);b.setTransform(1,0,0,1,0,0);
+  const r=offCtx(C,w,h),o=2.6*s;for(const [dx,dy] of [[o,0],[-o,0],[0,o],[0,-o],[o*.7,o*.7],[-o*.7,o*.7],[o*.7,-o*.7],[-o*.7,-o*.7]])r.drawImage(A,dx,dy);
+  r.globalCompositeOperation='source-in';r.fillStyle=INK;r.fillRect(0,0,w,h);r.globalCompositeOperation='destination-out';r.drawImage(A,0,0);r.globalCompositeOperation='destination-in';r.drawImage(B,0,0);
+  b.globalCompositeOperation='destination-in';b.drawImage(A,0,0);a.drawImage(B,0,0);a.drawImage(C,0,0)}
+ g.drawImage(A,0,0,w,h,-L,-T,w/s,h/s);
+ g.save();g.lineJoin='round';for(const p of D.sil)SIL[p[0]](g,F,p[1],p[2]);g.restore()}
+function wrapBodies(){for(const k in CCAT){const d=CH[k];if(!d||d._cw||typeof d.body!=='function')continue;const ob=d.body;d._cw=1;
+ d.body=function(g){const D=CUR_CK===k&&CUR_COS?COS[CUR_COS]:null;if(!D||(!D.bod.length&&!D.sil.length)||typeof g.getTransform!=='function')return ob.apply(this,arguments);try{return clothed(g,k,ob,this,D)}catch(e){console.warn(e);return ob.apply(this,arguments)}}}}
 const COST_T=[{nuno:3,ito:1},{ito:4,nuno:1},{nuno:3,ito:3},{nuno:4,ito:2,bead:2},{bead:2,niji:2},null];
 const COS={};
-for(const k in CCAT)CCAT[k].forEach((s,i)=>{const [name,ps]=s.split('=');const parts=ps.split('|').map(p=>p.split(':'));COS[k+'_'+i]={ch:k,i,name,parts,rare:i===5?1:0,cost:COST_T[i],
+for(const k in CCAT)CCAT[k].forEach((s,i)=>{const [name,ps]=s.split('=');const all=(ps+'|'+((CBOD[k]||[])[i]||'')).split('|').filter(Boolean).map(p=>p.split(':'));const parts=all.filter(p=>!BODY[p[0]]&&!SIL[p[0]]);COS[k+'_'+i]={ch:k,i,name,parts,bod:all.filter(p=>BODY[p[0]]),sil:all.filter(p=>SIL[p[0]]),rare:i===5?1:0,cost:COST_T[i],
  lt:parts.some(p=>p[0]==='helm'||p[0]==='goggles'),glow:(parts.find(p=>p[0]==='glow')||[])[1]||(parts.some(p=>p[0]==='mush')?'#6ff0ff':null)}});
 const COS_IDS=Object.keys(COS),RARE_IDS=COS_IDS.filter(k=>COS[k].rare);
 // むかしの みんなの いしょう（12-08 の さいしょの ばん）→ そざいを かえす
@@ -4683,7 +4763,8 @@ function drawCosParts(g,k,id,front){const D=COS[id];if(!D||!CH[k])return;const F
  g.restore()}
 let COS_OVR=null;// きせかえ がめんの おためし
 // レベルの かざり（ほっぺ・バッジ・マント・王かん）は なくして、いしょうだけ かく
-if(typeof charDeco==='function')charDeco=function(g,k,front){if(!CH[k])return;const id=COS_OVR!==null?COS_OVR:(P&&P.isQ&&P.ch===k?(COS[P.cos]?P.cos:null):wearing(k));if(!id)return;try{drawCosParts(g,k,id,front)}catch(e){}};
+wrapBodies();
+if(typeof charDeco==='function')charDeco=function(g,k,front){if(!CH[k])return;const id=COS_OVR!==null?COS_OVR:(P&&P.isQ&&P.ch===k?(COS[P.cos]?P.cos:null):wearing(k));if(!front){CUR_CK=k;CUR_COS=id&&COS[id]?id:null}else CUR_CK=null;if(!id)return;try{drawCosParts(g,k,id,front)}catch(e){}};
 if(typeof LV_LOOK!=='undefined')LV_LOOK.fill('');
 
 function gainCosMat(m,n,x,y){cosSave();SAVE.cmat[m]=(SAVE.cmat[m]||0)+n;if(nums)nums.push({x,y:y-40,v:MATN[m]+'+'+n,t:0,mat:1});
