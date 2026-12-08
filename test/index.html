@@ -1,7 +1,7 @@
 <!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="tabemono-build" content="t20261208-0945">
+<meta name="tabemono-build" content="t20261208-0949">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
@@ -12,9 +12,9 @@
 <link rel="icon" type="image/png" href="../icon-192.png">
 <script src="../lib/firebase-app-compat.js"></script>
 <script src="../lib/firebase-database-compat.js"></script>
-<script src="../firebase-config.js?v=t20261208-0945"></script>
+<script src="../firebase-config.js?v=t20261208-0949"></script>
 <script>window.TB_CFG={prefix:"tabemonot",cloud:"t",room:"room_t",seedFrom:"tabemono"}</script>
-<script src="../fb-shim.js?v=t20261208-0945"></script>
+<script src="../fb-shim.js?v=t20261208-0949"></script>
 <title>たべもの探検隊 テスト版</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -651,7 +651,8 @@ SKILL.cake={name:'いちごミサイル',cd:9,col:'#e8413c'};
 CROWN_Y.donut=-60;CROWN_Y.cake=-72;
 const NEWCH=['donut','cake'];
 function ensureNewChars(){if(!SAVE.chars)return;let ch=0;if(!SAVE.gotDC){for(const k of ['donut','cake','choco'])if(!SAVE.chars.includes(k))SAVE.chars.push(k);SAVE.gotDC=1;ch=1}
- if(!SAVE.gotW){if(!SAVE.chars.includes('wata'))SAVE.chars.push('wata');SAVE.gotW=1;ch=1}if(ch)try{saveGame()}catch(e){}}
+ if(!SAVE.gotW){if(!SAVE.chars.includes('wata'))SAVE.chars.push('wata');SAVE.gotW=1;ch=1}
+ if(!SAVE.gotPC){if(!SAVE.chars.includes('popc'))SAVE.chars.push('popc');SAVE.gotPC=1;ch=1}if(ch)try{saveGame()}catch(e){}}
 function cakeN(){if(!P||P.ch!=='cake'||!(P.skCd>0))return 5;const cd=SKILL.cake.cd*(1-.07*(charLv('cake')-1));return Math.floor(5*(1-P.skCd/cd))}
 function spdX(){return P&&P.ch==='donut'?1+.35*Math.min(1,P.dnut||0):1}
 const SFXX={
@@ -661,6 +662,8 @@ const SFXX={
  pop(){if(!AC)return;const t=AC.currentTime;tone(t,.18,'sine',700,160,.22);noise(t,.15,'lowpass',3000,300,.2)},
  ghost(){if(!AC)return;const t=AC.currentTime;tone(t,.7,'sine',260,880,.16);tone(t+.1,.8,'triangle',520,1320,.07);noise(t,.6,'bandpass',800,3000,.08,3)},
  back(){if(!AC)return;const t=AC.currentTime;tone(t,.4,'sine',1100,240,.18);noise(t,.2,'lowpass',2000,200,.2)},
+ pon(){if(!AC)return;const t=AC.currentTime;tone(t,.08,'square',900,1500,.08);noise(t,.06,'highpass',3000,6000,.1)},
+ taunt(){if(!AC)return;const t=AC.currentTime;tone(t,.12,'triangle',700,1000,.1);tone(t+.14,.18,'triangle',1000,650,.1)},
  zushin(){if(!AC)return;const t=AC.currentTime;tone(t,.35,'sine',110,40,.4);noise(t,.25,'lowpass',600,80,.3)}};
 
 /* ---------- 2D（ステージ） ---------- */
@@ -670,20 +673,23 @@ function cakeTargets(arr,cx,cy,far,isBoss,pos){const al=arr.filter(e=>!e.dead);c
  const L=al.map(e=>[e,Math.hypot(pos(e).x-cx,pos(e).y-cy)]).filter(q=>q[1]<far).sort((a,b)=>a[1]-b[1]).map(q=>q[0]);if(!L.length)return[];const r=[];for(let i=0;i<5;i++)r.push(L[i%L.length]);return r}
 function extSkill(k){const pw=P.skP||1,lv=charLv(k),dur=1+.12*(lv-1);
  if(k==='wata'){ghostStart();return}
+ if(k==='popc'){decoyStart();return}
  if(k==='choco'){chocoSkill(false);for(let i=0;i<30;i++)parts.push(Object.assign(part(P.x+(R()-.5)*300,P.y-500,i%2?'#6b3a1f':'#4a2a18',200),{vy:600+R()*300}));return}
  if(k==='donut'){P.laser=1.3*dur;P.lzT=0;P.lzTick=0;P.lzAng=aimAng();SFXX.laser();shake=Math.max(shake,8);const o=holePos();waves.push({x:o.x,y:o.y,r:10,max:120,life:.3,col:'#ff8fbf'});return}
  if(k==='cake'){const top=P.y-(CH.cake.hh+34+50)*K;const tg=cakeTargets(enemies,P.x,P.y-60,1300,e=>e.isBoss,e=>({x:e.x,y:e.y-e.h/2}));
   if(!tg.length){nums.push({x:P.x,y:P.y-160,v:'てきが いないよ',t:0});P.skCd=1;SFX.pop();return}
   P.ms=P.ms||[];for(let i=0;i<5;i++){P.ms.push({x:P.x+(-36+i*18)*K*P.face,y:top,vx:(i-2)*90,vy:-760-R()*120,t:-i*.07,tg:tg[i],dmg:Math.round(16*pw),i});SFXX.launch(i)}
   if(tg[0].isBoss)banner={t:1.2,text:'いちごミサイル！',sub:'ボスに ぜんぶ ねらいうち！'};shake=Math.max(shake,5)}}
-function cakeLand(){if(P.ch!=='cake'||!((P.airT||0)>.28))return;const pw=P.skP||skPow();shake=Math.max(shake,12);SFXX.zushin();
+function cakeLand(){if(P.ch==='popc'&&(P.airT||0)>.3){P.vy=-330;P.onGround=false;SFXX.pon();for(let i=0;i<8;i++)parts.push(part(P.x,P.y-10,i%2?'#fff8e0':'#ffd34d',200));return}
+ if(P.ch!=='cake'||!((P.airT||0)>.28))return;const pw=P.skP||skPow();shake=Math.max(shake,12);SFXX.zushin();
  waves.push({x:P.x,y:P.y-4,r:10,max:260,life:.4,col:'#fff3d6',flat:1});for(let i=0;i<18;i++)parts.push(Object.assign(part(P.x+(R()-.5)*160,P.y-4,i%2?'#fffaf2':'#f3cf8e',300),{vy:-200-R()*300}));
  for(const e of enemies)if(!e.dead&&!e.isBoss&&Math.abs(e.x-P.x)<260&&Math.abs(e.y-P.y)<140){damage(e,{dmg:Math.round(3*pw),kb:140,lift:320,stop:.01,shake:2},Math.sign(e.x-P.x)||P.face);if(!e.dead)e.stun=Math.max(e.stun||0,1)}}
 function updCharExt(dt){if(!P)return;
- if(P.halfT>0)P.halfT-=dt;if(P.fondue>0)P.fondue-=dt;chocoTick(dt);fluffTick(dt);
+ if(P.halfT>0)P.halfT-=dt;if(P.fondue>0)P.fondue-=dt;chocoTick(dt);fluffTick(dt);popTick(dt);
  if(P.ghost){P.ghost.t-=dt;if(P.ghost.t<=0)ghostBack()}
  if(P.ch==='donut'){const fast=P.onGround&&Math.abs(P.vx)>P.st.spd*.7;P.dnut=fast?Math.min(1.2,(P.dnut||0)+dt/1.3):Math.max(0,(P.dnut||0)-dt*(Math.abs(P.vx)<120?3:.6));
   if(P.dnut>.6&&P.onGround&&R()<.5)parts.push(Object.assign(part(P.x-P.face*40,P.y-20-R()*60,'#fff',60,2),{vx:-P.face*500,vy:0,g:0,life:.2,spark:1}))}
+ if(P.ch==='popc')P.airT=P.onGround?0:(P.airT||0)+dt;
  if(P.ch==='cake'){P.airT=P.onGround?0:(P.airT||0)+dt;P.creamT=(P.creamT||0)+dt;
   if(P.creamT>=10){P.creamT=0;if(P.hp>0&&P.hp<P.maxHp){const h=Math.min(8,P.maxHp-P.hp);P.hp+=h;SFX.heal();nums.push({x:P.x,y:P.y-150,v:'クリーム +'+h,t:0});for(let i=0;i<14;i++)parts.push(Object.assign(part(P.x,P.y-80,i%2?'#fffaf2':'#ffd1dc',220),{g:-150}))}}}
  if(P.laser>0){P.laser-=dt;P.lzT+=dt;P.atk=null;const ar=aimRaw();if(ar!==null)P.lzAng=angTo(P.lzAng,ar,dt*3.2);else{const fa=P.face>0?0:Math.PI;if(Math.abs(Math.cos(P.lzAng))<.2||Math.sign(Math.cos(P.lzAng))!==P.face)P.lzAng=angTo(P.lzAng,fa,dt*3.2)}
@@ -704,7 +710,7 @@ function updCharExt(dt){if(!P)return;
     for(let i=0;i<16;i++)parts.push(part(tx,ty,i%3?'#e8413c':'#fff3d6',420));waves.push({x:tx,y:ty,r:10,max:90,life:.3,col:'#ff8fa0'})}}
   P.ms=P.ms.filter(m=>!m.done)}}
 function drawCharFx(){CAKE_N=5;if(!P)return;
- drawChoco2();drawGhost2();
+ drawChoco2();drawGhost2();drawPop2();
  if(P.laser>0){const o=holePos(),L=1150,W=30*Math.min(1,P.lzT*6)*(1+Math.sin(clock*60)*.08),fade=Math.min(1,P.laser*4);c.save();c.translate(o.x,o.y);c.rotate(P.lzAng);c.globalAlpha=fade;c.globalCompositeOperation='lighter';
   const g=c.createLinearGradient(0,-W*1.8,0,W*1.8);g.addColorStop(0,'rgba(255,80,170,0)');g.addColorStop(.5,'rgba(255,120,200,.55)');g.addColorStop(1,'rgba(255,80,170,0)');c.fillStyle=g;c.fillRect(0,-W*1.8,L,W*3.6);
   c.fillStyle='rgba(255,140,210,.85)';c.beginPath();c.roundRect(0,-W,L,W*2,W);c.fill();c.fillStyle='rgba(255,255,255,.95)';c.beginPath();c.roundRect(0,-W*.45,L,W*.9,W*.45);c.fill();
@@ -784,6 +790,40 @@ function drawGhost2(){const g=P.ghost;if(!g)return;c.save();c.translate(g.bx,g.b
  c.save();c.globalCompositeOperation='lighter';c.fillStyle='rgba(255,190,225,.22)';c.beginPath();c.arc(P.x,P.y-55,95,0,7);c.fill();c.restore();
  c.save();c.fillStyle='#fff';c.strokeStyle='rgba(120,60,120,.8)';c.lineWidth=5;c.font='900 30px "Zen Maru Gothic",sans-serif';c.textAlign='center';const tx=Math.ceil(g.t);c.strokeText(tx,P.x,P.y-170);c.fillText(tx,P.x,P.y-170);c.restore()}
 
+/* ===== ポップコーン（ポップ ぶんしんの じゅつ） ===== */
+CH.popc={name:'ポップコーン',role:'a',skill:'ぶんしんの じゅつ',color:'#e8a400',desc:'すばやい。ぶんしんが ちょうはつして ポーン！',act:'hop',hw:44,hh:46,eyeY:2,eyeX:13,mouthW:8,
+ body(c){const PU=[[0,-34,16],[-20,-28,15],[20,-28,15],[-34,-12,13],[34,-12,13],[-10,-44,12],[12,-44,12]];
+  PTH(c,c=>{c.moveTo(-36,-8);c.lineTo(36,-8);c.lineTo(30,46);c.lineTo(-30,46);c.closePath()});felt(c,'#fffdf6','#e9e1d0');
+  if(!FLASH){c.save();PTH(c,c=>{c.moveTo(-36,-8);c.lineTo(36,-8);c.lineTo(30,46);c.lineTo(-30,46);c.closePath()});c.clip();c.fillStyle='#e8413c';for(const x of [-30,-10,10,30]){c.beginPath();c.moveTo(x-5,-10);c.lineTo(x+5,-10);c.lineTo(x+4,50);c.lineTo(x-4,50);c.closePath();c.fill()}c.restore()}
+  PTH(c,c=>{for(const [x,y,r] of PU){c.moveTo(x+r,y);c.arc(x,y,r,0,6.2832)}});felt(c,'#fff8e0','#f5d77a');
+  if(!FLASH){c.fillStyle='rgba(255,205,60,.75)';for(const [x,y,r] of [[-14,-30,5],[16,-36,4],[-30,-14,4],[30,-16,5],[2,-48,4]]){c.beginPath();c.arc(x,y,r,0,7);c.fill()}}}};
+CHAR.popc={name:'ポップコーン',hp:70,spd:390,jump:960,heal:40,kb:1.2,note:'すばやい。ジャンプの たびに ポンと はねる。コーンの つぶを 3ほうこうに なげる。HPは すくない'};
+SKILL.popc={name:'ぶんしんの じゅつ',cd:12,col:'#e8a400'};
+CROWN_Y.popc=-70;NEWCH.push('popc');
+let PREAL=null;
+function decoyN(){const l=charLv('popc');return l>=5?3:l>=3?2:1}
+function mkDecoy(o){return Object.assign({vx:0,vy:0,vz:0,w:44,h:100,face:P.face,onGround:true,inv:0,slide:0,roll:0,hp:999,maxHp:999,st:{kb:0},ch:'popc',dirx:1,dirz:0,dk:1,t:5,tt:0},o)}
+function decoyStart(){const n=decoyN();P.decoys=[];const off=[[-1,0],[1,0],[0,0]];
+ for(let i=0;i<n;i++){const s=n===1?-P.face:off[i][0]||(i===2?P.face*2:0),x=Math.max(T,Math.min(WW*T-T,P.x+(i===2?P.face*170:s*110)));P.decoys.push(mkDecoy({x,y:P.y,bx:x,by:P.y,face:-Math.sign(s)||P.face}));for(let j=0;j<14;j++)parts.push(part(x,P.y-50,j%2?'#fff8e0':'#ffd34d',300))}
+ SFXX.pon();banner={t:1.4,text:'ポップ ぶんしんの じゅつ！',sub:n+'たいの ぶんしんが てきを よびよせる'}}
+function decoyTgt(e){if(PREAL)P=PREAL;if(!P||!P.decoys||!P.decoys.length)return null;let best=null,bd=900;const ey=e.y-(e.h||40)/2;for(const d of P.decoys){const dd=Math.hypot(d.x-e.x,d.y-50-ey);if(dd<bd){bd=dd;best=d}}if(best){PREAL=P;return best}return null}
+function decoyBoom(d){const pw=P.skP||skPow();d.gone=1;SFX.boom();shake=Math.max(shake,16);waves.push({x:d.x,y:d.y-50,r:10,max:240,life:.45,col:'#ffd34d'});waves.push({x:d.x,y:d.y-50,r:10,max:150,life:.3,col:'#fff'});
+ for(let i=0;i<40;i++)parts.push(part(d.x,d.y-50,['#fff8e0','#ffd34d','#fff'][i%3],620,4+R()*6));
+ for(const e of enemies)if(!e.dead&&Math.hypot(e.x-d.x,(e.y-e.h/2)-(d.y-50))<230)damage(e,{dmg:Math.round(22*pw),kb:600,lift:480,stop:.05,shake:12,big:1},Math.sign(e.x-d.x)||1);
+ nums.push({x:d.x,y:d.y-150,v:'ポーン！',t:0,big:1})}
+function popTick(dt){if(!P.decoys&&P.ch!=='popc')return;
+ if(P.decoys){for(const d of P.decoys){d.t-=dt;d.tt-=dt;d.x=d.bx;d.y=d.by;d.vx=d.vy=0;if(d.tt<=0){d.tt=1.2;SFXX.taunt()}if(d.t<=0||d.hp<999)decoyBoom(d)}P.decoys=P.decoys.filter(d=>!d.gone);if(!P.decoys.length)P.decoys=null}
+ if(P.ch!=='popc')return;
+ P.kernT=(P.kernT||0)+dt;if(P.kernT>=1){let best=null,bd=520;for(const e of enemies){if(e.dead)continue;const d=Math.hypot(e.x-P.x,(e.y-e.h/2)-(P.y-60));if(d<bd){bd=d;best=e}}
+  if(best){P.kernT=0;P.kern=P.kern||[];const a=Math.atan2((best.y-best.h/2)-(P.y-70),best.x-P.x);for(const o of [-.3,0,.3])P.kern.push({x:P.x,y:P.y-70,vx:Math.cos(a+o)*900,vy:Math.sin(a+o)*900,t:0});SFXX.pon()}}
+ if(P.kern){for(const k of P.kern){k.t+=dt;k.x+=k.vx*dt;k.y+=k.vy*dt;if(k.t>.6||solidAt(k.x,k.y)){k.done=1;continue}
+   for(const e of enemies){if(e.dead)continue;if(Math.abs(e.x-k.x)<e.w/2+10&&Math.abs((e.y-e.h/2)-k.y)<e.h/2+10){k.done=1;damage(e,{dmg:4,kb:90,lift:60,stop:0,shake:1},Math.sign(k.vx)||1,1);break}}}
+  P.kern=P.kern.filter(k=>!k.done)}}
+function drawPop2(){if(P.kern)for(const k of P.kern){c.fillStyle='#fff8e0';c.beginPath();c.arc(k.x,k.y,8,0,7);c.fill();c.fillStyle='#ffd34d';c.beginPath();c.arc(k.x+2,k.y+2,4,0,7);c.fill()}
+ if(P.decoys)for(const d of P.decoys){c.save();c.translate(d.x,d.y);if(d.t<1.5&&Math.floor(d.t*10)%2)c.globalAlpha=.6;c.save();c.scale(K,K);c.translate(0,-(CH.popc.hh+34)+Math.abs(Math.sin(clock*10))*-10);drawChar(c,'popc',clock*1.5,-1,d.face,true);c.restore();
+  c.fillStyle='#fffdf6';c.beginPath();c.roundRect(-70,-185,140,34,14);c.fill();c.beginPath();c.moveTo(-8,-152);c.lineTo(8,-152);c.lineTo(0,-140);c.fill();c.fillStyle='#e8541c';c.font='900 17px "Zen Maru Gothic",sans-serif';c.textAlign='center';c.fillText('こっちだよ〜',0,-162);
+  c.fillStyle='#fff';c.strokeStyle='rgba(120,70,0,.8)';c.lineWidth=4;c.font='900 22px "Zen Maru Gothic",sans-serif';c.strokeText(Math.ceil(d.t),0,-196);c.fillText(Math.ceil(d.t),0,-196);c.restore()}}
+
 function nattoRaise(){const lv=charLv('natto'),max=2+Math.floor(lv/2),dur=16+lv*2;let n=0;
  graves.sort((a,b)=>Math.hypot(a.x-P.x,a.y-P.y)-Math.hypot(b.x-P.x,b.y-P.y));
  for(const g of graves){if(minions.length>=max)break;if(Math.hypot(g.x-P.x,g.y-P.y)>700)continue;g.used=1;n++;
@@ -848,7 +888,7 @@ function useSkill(){const k=P.ch,S=SKILL[k];if(!S)return;if(P.skCd>0){SFX.pop();
  else if(k==='berry'){P.float=2.6*dur;P.vy=-120;SFX.heal();for(let i=0;i<16;i++)parts.push(Object.assign(part(P.x,P.y-50,'#ffd1dc',220),{g:-120}))}
  else if(k==='lemon'){P.spray=1.1*dur;P.sprayTick=0;SFX.splat()}
  else if(k==='natto'){nattoRaise()}
- else if(k==='donut'||k==='cake'||k==='choco'||k==='wata'){extSkill(k)}
+ else if(k==='donut'||k==='cake'||k==='choco'||k==='wata'||k==='popc'){extSkill(k)}
  else if(k==='wiener'){const pw=P.skP||1;SFX.splat();shake=Math.max(shake,6);for(let i=0;i<40;i++)parts.push(Object.assign(part(P.x+P.face*60,P.y-60,i%3?'#2a2630':'#4a4458',300,5+R()*7),{vx:P.face*(250+R()*600),vy:(R()-.5)*300,g:120,life:.7}));
   const hb={x:P.face>0?P.x:P.x-360,y:P.y-200,w:360,h:220};for(const e of enemies)if(!e.dead&&ov(hb,erect(e))){damage(e,{dmg:Math.round(6*pw),kb:120,lift:60,stop:.02,shake:3},P.face,1);if(!e.isBoss&&!e.dead){e.stun=Math.max(e.stun,1.6+.2*charLv('wiener'));e.inked=e.stun}}}}
 function updSkill(dt){P.skCd=Math.max(0,(P.skCd||0)-dt);updCharExt(dt);
@@ -1101,7 +1141,7 @@ function update(dt){
   if(e.frozen>0){e.frozen-=dt;e.stun=Math.max(e.stun,.05);if(e.fly){continue}}
   if(e.pin>0){updPin(e,dt);continue}
   if(e.isBoss){updBoss(e,dt);continue}
-  if(window.CO)P=CO.tgt(e,P0);if(e.hang){if(e.stun>0){e.hang=0;e.falling=1}else{const hx=P.x-e.x;if(e.drop>0){e.drop-=dt;if(e.drop<=0){e.hang=0;e.falling=1;e.vy=150;e.onGround=false;SFX.swish(1.8)}}else if(Math.abs(hx)<120&&P.y>e.y&&P.y-e.y<700)e.drop=.35;continue}}
+  if(window.CO)P=CO.tgt(e,P0);{const _q=decoyTgt(e);if(_q)P=_q}if(e.hang){if(e.stun>0){e.hang=0;e.falling=1}else{const hx=P.x-e.x;if(e.drop>0){e.drop-=dt;if(e.drop<=0){e.hang=0;e.falling=1;e.vy=150;e.onGround=false;SFX.swish(1.8)}}else if(Math.abs(hx)<120&&P.y>e.y&&P.y-e.y<700)e.drop=.35;continue}}
   const near=Math.abs(e.x-P.x)<VW*.75&&Math.abs(e.y-P.y)<600;
   if(e.fly){
    if(e.stun>0){e.stun-=dt;e.vx*=Math.pow(.05,dt);e.vy*=Math.pow(.05,dt);e.x+=e.vx*dt;e.y+=e.vy*dt;if(solidAt(e.x,e.y-e.h/2)){e.x-=e.vx*dt;e.y-=e.vy*dt;e.vx*=-.5;e.vy*=-.5}continue}
@@ -1121,7 +1161,7 @@ function update(dt){
   else if(e.lunge>0){e.lunge-=dt;touchPlayer(e)}
   else{if(Math.abs(dx)<120&&Math.abs(P.y-e.y)<60)e.windup=.6;else{e.vx=e.face*((EDEF[e.k]||EDEF.eraser).spd||70)*(STG.spdm||1);if(e.onGround)for(const d of [6,6+T,6+T*2]){const ahead=e.x+e.face*(e.w/2+d);if(!solidAt(ahead,e.y+4)&&tileAt(Math.floor(ahead/T),Math.floor((e.y+4)/T))!==2){e.vx=0;break}}}}
  }}finally{P=P0}
- updMinions(dt);
+ if(PREAL){P=PREAL;PREAL=null}updMinions(dt);
  enemies=enemies.filter(e=>!(e.dead&&e.flash<-.2));
  for(const p of projs){if(p.kind){updKind(p,dt);continue}if(p.boom){p.t+=dt;p.life-=dt;if(p.sp===undefined){p.sp=Math.abs(p.vx);p.dx=Math.sign(p.vx)||1;p.dy=0}p.sp-=2400*dt;if(p.sp>0&&solidAt(p.x+p.dx*20,p.y+p.dy*20)){p.sp=0;puff(p.x,p.y,'#fffdf6',5,140)}if(p.sp>0){p.vx=p.dx*p.sp;p.vy=p.dy*p.sp}else{const hx=P.x-p.x,hy=P.y-70-p.y,hd=Math.hypot(hx,hy)||1,s=Math.min(1600,200-p.sp);p.vx=hx/hd*s;p.vy=hy/hd*s}p.x+=p.vx*dt;p.y+=p.vy*dt;if(R()<.6)parts.push(Object.assign(part(p.x,p.y,'#ffd34d',40,3),{life:.2,g:0}));
    if(p.sp<=0&&!p.back){p.back=1;p.hit=new Set()}
@@ -1544,10 +1584,10 @@ function drawShop(){const sh=SHOPS[modal.id];const {bw,bh}=modalFrame(sh.title,s
  });
  c.restore();
 }
-const ALLCH=['bread','apple','onigiri','carrot','lemon','berry','wiener','natto','donut','cake','choco','wata'];
+const ALLCH=['bread','apple','onigiri','carrot','lemon','berry','wiener','natto','donut','cake','choco','wata','popc'];
 function drawDepart(){ensureNewChars();const {bw,bh}=modalFrame('しゅっぱつ じゅんび','つれていく キャラと 武器を えらぼう','#2f6fd6');
  c.fillStyle='#1c1a17';c.font='900 18px "Zen Maru Gothic",sans-serif';c.textAlign='left';c.fillText('キャラ',36,128);
- const CR=Math.ceil(ALLCH.length/4),CHt=Math.floor(300/CR)-6,CS=CR>2?.29:.42;
+ const CR=Math.ceil(ALLCH.length/4),CHt=Math.floor(300/CR)-6,CS=CR>3?.22:CR>2?.29:.42;
  ALLCH.forEach((k,i)=>{const x=36+(i%4)*98,y=142+Math.floor(i/4)*(CHt+6),has=SAVE.chars.includes(k),sel=SAVE.ch===k;
   c.fillStyle=sel?'#e6f0ff':'#fff';c.beginPath();c.roundRect(x,y,92,CHt,14);c.fill();c.strokeStyle=sel?'#2f6fd6':'#e2d6c4';c.lineWidth=sel?4:2;c.stroke();
   c.save();c.translate(x+46,y+CHt*.68);c.scale(CS,CS);c.translate(0,-(CH[k].hh+34));if(!has){c.globalAlpha=.25;FLASH=false}drawChar(c,k,has&&sel?clock:0,-1,1,true);c.restore();
@@ -2368,7 +2408,7 @@ function drawMapUI(){
 
 /* ---------- 図鑑 ---------- */
 const ZK_TABS=[{k:'c',name:'なかま',col:'#e8541c'},{k:'e',name:'てき',col:'#5b4f8a'},{k:'w',name:'武器',col:'#2f6fd6'},{k:'f',name:'家具',col:'#3fa66a'}];
-const ZK_E=['eraser','pencil','clip','glue','tape','tack','compass','stapler','boss'],ZK_C=['bread','apple','onigiri','berry','carrot','lemon','wiener','natto','donut','cake','choco','wata'];
+const ZK_E=['eraser','pencil','clip','glue','tape','tack','compass','stapler','boss'],ZK_C=['bread','apple','onigiri','berry','carrot','lemon','wiener','natto','donut','cake','choco','wata','popc'];
 const ZK_W=['knife','mayo','pan','board','ladle','pin','pick','bean','egg','ice','popcorn','whisk','tongs','straw','hashi','cutter','mallet','fork','hotsand','ketchup','mixer'];
 const ZK_HINT={wiener:'コンパスの とう',fork:'コンパスの とう',natto:'ひみつの ふでばこ',bean:'やたい',egg:'やたい',ice:'やたい',popcorn:'やたい',hotsand:'こうぼう',ketchup:'こうぼう',mixer:'こうぼう',pick:'やたい',apple:'えんぴつの森',onigiri:'けしゴムの丘',berry:'じょうぎの つり橋',carrot:'ノートの谷',lemon:'ハサミ将軍の城',whisk:'えんぴつの森',tongs:'けしゴムの丘',straw:'じょうぎの つり橋',hashi:'ノートの谷',cutter:'ハサミ将軍の城',mallet:'ひみつの ふでばこ',pan:'やたい',board:'やたい',ladle:'やたい',pin:'やたい',boss:'ハサミ将軍の城',eraser:'文房具の国',pencil:'文房具の国',clip:'文房具の国'};
 function zkData(){if(!SAVE.zk)SAVE.zk={e:{},f:{},claimed:{}};const z=SAVE.zk;if(H3)for(const o of H3.fu)z.f[o.k]=1;return z}
@@ -2474,14 +2514,14 @@ function drawAdmin(){const {bw,bh}=modalFrame('せってい','なかまや 武�
   L.forEach(([t,fn,danger],i)=>{const x=36+(i%cols)*(cw+10),y=166+Math.floor(i/cols)*(chh+12),armed=m.arm===i;
    pill(x,y,cw,chh,armed?'もう一度 おすと じっこう':t,()=>{if(danger&&!armed){m.arm=i;SFX.hurt();return}m.arm=null;fn()},{bg:danger?(armed?'#e8413c':'#a83a2e'):'#3f7fd6',fs:armed?15:18,r:16})});
   c.fillStyle='#6b5a4a';c.font='700 14px "Zen Maru Gothic",sans-serif';c.textAlign='left';c.fillText('赤い ボタンは もとに もどせないので、2かい おすと うごくよ。かけら '+(SAVE.mat||0),40,bh-36);return}
- if(m.tab==='ch'){const L=ZK_C,NC=L.length>8?6:4,cw=NC>4?126:196,chh=186;
+ if(m.tab==='ch'){const L=ZK_C,NC=L.length>12?7:L.length>8?6:4,cw=NC>6?108:NC>4?126:196,chh=186;
   L.forEach((k,i)=>{const x=36+(i%NC)*(cw+12),y=160+Math.floor(i/NC)*(chh+12),has=SAVE.chars.includes(k),lv=charLv(k);
    c.fillStyle=has?'#eaf7e4':'#ece8e2';c.beginPath();c.roundRect(x,y,cw,chh,16);c.fill();c.strokeStyle=has?'#3fa66a':'#c9bfb0';c.lineWidth=has?4:2;c.stroke();
    c.save();c.translate(x+cw/2,y+104);c.scale(.42,.42);c.translate(0,-(CH[k].hh+34));if(!has)c.globalAlpha=.3;drawChar(c,k,has?clock:0,-1,1,true);c.restore();
    c.fillStyle='#1c1a17';{let fs=16;c.font=`900 ${fs}px "Zen Maru Gothic",sans-serif`;while(c.measureText(CH[k].name).width>cw-10&&fs>10){fs--;c.font=`900 ${fs}px "Zen Maru Gothic",sans-serif`}}c.textAlign='center';c.fillText(CH[k].name,x+cw/2,y+26);
    c.fillStyle=has?'#3fa66a':'#8a8f9e';c.font='900 13px "Zen Maru Gothic",sans-serif';c.fillText(k==='bread'?'いつも いる':has?'なかま ✓':'いない',x+cw/2,y+130);
    hitPush(x,y,cw,chh-48,()=>{if(k==='bread'){say('パンは いつも いるよ');return}if(has)SAVE.chars=SAVE.chars.filter(q=>q!==k);else SAVE.chars.push(k);admFixChars();SFX.pop()});
-   if(has){c.fillStyle='#6b5a4a';c.font='900 13px "Zen Maru Gothic",sans-serif';if(NC<=4)c.fillText('レベル',x+30,y+chh-18);for(let l=1;l<=LV_MAX;l++){const bx=NC>4?x+8+(l-1)*23:x+56+(l-1)*26;const on=l<=lv;pill(bx,y+chh-38,NC>4?21:24,30,String(l),()=>{SAVE.xp=SAVE.xp||{};SAVE.xp[k]=LV_XP[l-1];saveGame()},{bg:on?'#f5a623':'#c7b9a8',fs:13,r:8})}}});
+   if(has){c.fillStyle='#6b5a4a';c.font='900 13px "Zen Maru Gothic",sans-serif';if(NC<=4)c.fillText('レベル',x+30,y+chh-18);for(let l=1;l<=LV_MAX;l++){const bx=NC>6?x+5+(l-1)*20:NC>4?x+8+(l-1)*23:x+56+(l-1)*26;const on=l<=lv;pill(bx,y+chh-38,NC>6?18:NC>4?21:24,30,String(l),()=>{SAVE.xp=SAVE.xp||{};SAVE.xp[k]=LV_XP[l-1];saveGame()},{bg:on?'#f5a623':'#c7b9a8',fs:13,r:8})}}});
   c.fillStyle='#6b5a4a';c.font='700 14px "Zen Maru Gothic",sans-serif';c.textAlign='left';c.fillText('タップで なかまに する／はずす。下の すうじで レベルを えらぶ',40,bh-28);return}
  if(m.tab==='w'){const L=ZK_W,cols=7,cw=(bw-72-6*8)/cols,chh=124;
   L.forEach((k,i)=>{const x=36+(i%cols)*(cw+8),y=158+Math.floor(i/cols)*(chh+8),has=SAVE.owned.includes(k),lv=wLv(k);
@@ -3362,7 +3402,7 @@ function useSkill3(){const k=P.ch,S=SKILL[k];if(!S)return;if(P.skCd>0){SFX.pop()
  else if(k==='berry'){P.float=2.6*dur;P.vy=Math.max(P.vy,3);SFX.heal();for(let i=0;i<16;i++)D.fx.push(Object.assign(fp(P.x,P.y+.6,P.z,'#ffd1dc',2.5),{g:-2}))}
  else if(k==='lemon'){P.spray=1.1*dur;P.sprayTick=0;SFX.splat()}
  else if(k==='natto'){raise3()}
- else if(k==='donut'||k==='cake'||k==='choco'||k==='wata'){extSkill3(k)}
+ else if(k==='donut'||k==='cake'||k==='choco'||k==='wata'||k==='popc'){extSkill3(k)}
  else if(k==='wiener'){const pw=P.skP||1;SFX.splat();shake=Math.max(shake,6);
   for(let i=0;i<40;i++)D.fx.push({x:P.x+P.dirx*.6,y:P.y+.8,z:P.z+P.dirz*.6,vx:P.dirx*(3+Rn()*8)+(Rn()-.5)*3,vz:P.dirz*(3+Rn()*8)+(Rn()-.5)*3,vy:(Rn()-.3)*3,life:.7,col:i%3?'#2a2630':'#4a4458',r:5+Rn()*7,g:2});
   for(const e of D.ens){if(e.dead)continue;const ex=e.x-P.x,ez=e.z-P.z,d=Math.hypot(ex,ez);if(d<5&&(d<.5||(ex*P.dirx+ez*P.dirz)/d>.5)){hitE(e,{dmg:Math.round(6*pw),kb:120,lift:60,stop:.02,shake:3},P.dirx,P.dirz,true);if(!e.boss&&!e.dead){e.stun=Math.max(e.stun,1.6+.2*charLv('wiener'));e.inked=e.stun}}}}}
@@ -3430,7 +3470,7 @@ function eTouch(e,d,r){if(state!=='play')return;if(Math.hypot(P.x-e.x,P.z-e.z)<(
  if(P.shield>0&&((e.x-P.x)*P.dirx+(e.z-P.z)*P.dirz)>0&&!e.boss){const l=Math.hypot(e.x-P.x,e.z-P.z)||1;e.vx=(e.x-P.x)/l*7;e.vz=(e.z-P.z)/l*7;e.stun=.6;e.lunge=0;e.roll=0;P.inv=.25;SFX.kon();return}
  hurt3(d||e.dmg,e.x,e.z)}}
 function updEnemies(dt){const sp=STG.spdm||1;const P0=P;try{
- for(const e of D.ens){P=DC.tgt(e,P0);e.t+=dt;e.flash-=dt;e.squash=Math.max(0,e.squash-dt);if(e.dead){e.deadT+=dt;continue}
+ for(const e of D.ens){P=DC.tgt(e,P0);{const _q=decoyTgt3(e);if(_q)P=_q}e.t+=dt;e.flash-=dt;e.squash=Math.max(0,e.squash-dt);if(e.dead){e.deadT+=dt;continue}
   if(e.skew){if(P.skewer!==e)e.skew=0;else{e.x=P.x+P.dirx*1.25;e.z=P.z+P.dirz*1.25+.01;e.y=P.y+.35;e.vx=e.vz=e.vy=0;e.face=-P.face;continue}}
   if(e.pin>0){updPin3(e,dt);continue}
   if(e.boss){updBoss3(e,dt);continue}
@@ -3817,17 +3857,19 @@ DC.mini=function(x0,y0,cs,gap){let i=0;for(const m of DC.here()){const q=m.q;c.f
 function hole3(){return{x:P.x,y:P.y+.58,z:P.z}}
 function extSkill3(k){const pw=P.skP||1,lv=charLv(k),dur=1+.12*(lv-1);
  if(k==='wata'){ghostStart3();return}
+ if(k==='popc'){decoyStart3();return}
  if(k==='choco'){chocoSkill(true);ring(P.x,P.z,P.y,3,'#c99a72');return}
  if(k==='donut'){const a=aimDir();P.laser=1.3*dur;P.lzT=0;P.lzTick=0;P.lzX=a[0];P.lzZ=a[1];SFXX.laser();shake=Math.max(shake,8);ring(P.x,P.z,P.y+.58,1.2,'#ff8fbf');return}
  if(k==='cake'){const tg=cakeTargets(D.ens,P.x,P.z,13,e=>e.boss,e=>({x:e.x,y:e.z}));
   if(!tg.length){num(P.x,P.y+1.9,P.z,'てきが いないよ',{});P.skCd=1;SFX.pop();return}
   P.ms=P.ms||[];for(let i=0;i<5;i++){const ox=(i-2)*.22;P.ms.push({x:P.x+ox,y:P.y+1.3,z:P.z,vx:ox*3,vz:0,vy:7+Rn()*1.5,t:-i*.07,tg:tg[i],dmg:Math.round(16*pw),i});SFXX.launch(i)}
   if(tg[0].boss)banner={t:1.2,text:'いちごミサイル！',sub:'ボスに ぜんぶ ねらいうち！'};shake=Math.max(shake,5)}}
-function cakeLand3(){if(P.ch!=='cake'||!((P.airT||0)>.28))return;const pw=P.skP||skPow();shake=Math.max(shake,12);SFXX.zushin();ring(P.x,P.z,P.y,3.4,'#fff3d6');ring(P.x,P.z,P.y,2,'#f3cf8e');
+function cakeLand3(){if(P.ch==='popc'&&(P.airT||0)>.3){P.vy=3.2;P.onGround=false;SFXX.pon();fxPuff(P.x,P.y+.2,P.z,'#ffd34d',8,2);return}
+ if(P.ch!=='cake'||!((P.airT||0)>.28))return;const pw=P.skP||skPow();shake=Math.max(shake,12);SFXX.zushin();ring(P.x,P.z,P.y,3.4,'#fff3d6');ring(P.x,P.z,P.y,2,'#f3cf8e');
  for(let i=0;i<18;i++){const a=Rn()*6.28,v=2+Rn()*3;D.fx.push({x:P.x,y:P.y,z:P.z,vx:Math.cos(a)*v,vz:Math.sin(a)*v,vy:3+Rn()*4,life:.7,col:i%2?'#fffaf2':'#f3cf8e',r:3+Rn()*4,g:14})}
  for(const e of D.ens){if(e.dead||e.boss)continue;const d=Math.hypot(e.x-P.x,e.z-P.z);if(d<3.4&&e.y<P.y+.8){hitE(e,{dmg:Math.round(3*pw),kb:140,lift:320,stop:.01,shake:2},(e.x-P.x)/(d||1),(e.z-P.z)/(d||1),false);if(!e.dead)e.stun=Math.max(e.stun||0,1)}}}
 function updCharExt3(dt){if(!P)return;
- if(P.halfT>0)P.halfT-=dt;if(P.fondue>0)P.fondue-=dt;chocoTick3(dt);fluffTick3(dt);if(P.ghost){P.ghost.t-=dt;if(P.ghost.t<=0)ghostBack3()}
+ if(P.halfT>0)P.halfT-=dt;if(P.fondue>0)P.fondue-=dt;chocoTick3(dt);fluffTick3(dt);popTick3(dt);if(P.ch==='popc')P.airT=P.onGround?0:(P.airT||0)+dt;if(P.ghost){P.ghost.t-=dt;if(P.ghost.t<=0)ghostBack3()}
  if(P.ch==='donut'){const v=Math.hypot(P.vx,P.vz),fast=P.onGround&&v>P.st.spd*U*.7;P.dnut=fast?Math.min(1.2,(P.dnut||0)+dt/1.3):Math.max(0,(P.dnut||0)-dt*(v<1.5?3:.6));
   if(P.dnut>.6&&P.onGround&&Rn()<.5)D.fx.push(Object.assign(fp(P.x-P.vx*.04,P.y+.3+Rn()*.6,P.z-P.vz*.04,'#fff',.5),{spark:1,life:.2,g:0,vx:-P.vx*.6,vz:-P.vz*.6,vy:0}))}
  if(P.ch==='cake'){P.airT=P.onGround?0:(P.airT||0)+dt;P.creamT=(P.creamT||0)+dt;
@@ -3867,7 +3909,7 @@ function chocoTick3(dt){if(P.ch!=='choco')return;
  if(P.chips){for(const h of P.chips){h.t+=dt;const e=h.tg;if(!e||e.dead){h.done=1;continue}
    const tx=e.x,ty=e.y+(e.h||1)*.5,tz=e.z,dx=tx-h.x,dy=ty-h.y,dz=tz-h.z,d=Math.hypot(dx,dy,dz)||1,sp=14*dt;if(d<.4||h.t>1){h.done=1;hitE(e,{dmg:4,kb:60,lift:40,stop:0,shake:1},dx/d,dz/d,true)}else{h.x+=dx/d*sp;h.y+=dy/d*sp;h.z+=dz/d*sp}}
   P.chips=P.chips.filter(h=>!h.done)}}
-function drawChoco3(pu){drawGhost3(pu);if(P.chips)for(const h of P.chips){const q=proj(h.x,h.y,h.z);(h.w?drawFluff:drawChip)(q.x,q.y,1.4*Math.max(.8,pu/60),h.t*(h.w?4:12))}
+function drawChoco3(pu){drawGhost3(pu);drawPop3(pu);if(P.chips)for(const h of P.chips){const q=proj(h.x,h.y,h.z);(h.w?drawFluff:drawChip)(q.x,q.y,1.4*Math.max(.8,pu/60),h.t*(h.w?4:12))}
  if(P.fondue>0){const a=Math.min(1,P.fondue*2);c.save();c.globalAlpha=a*.85;for(let i=-3;i<=3;i++){const t=proj(P.x+i*.35,P.y+6,P.z),b=proj(P.x+i*.35,P.y,P.z),w=(.3+Math.sin(clock*9+i)*.06)*pu;c.fillStyle='#5a301a';c.beginPath();c.roundRect(t.x-w/2,t.y,w,b.y-t.y,w/2);c.fill()}c.restore()}
  if(P.halfT>0){const q=proj(P.x,P.y+.8,P.z);c.save();c.globalAlpha=.25+Math.sin(clock*6)*.08;c.strokeStyle='#c99a72';c.lineWidth=5;c.beginPath();c.ellipse(q.x,q.y,.9*pu,1.1*pu,0,0,7);c.stroke();c.restore()}}
 
@@ -3888,6 +3930,27 @@ function drawGhost3(pu){const g=P.ghost;if(!g)return;const q=proj(g.bx,g.by,g.bz
  const zz=clock%1.5;c.save();c.fillStyle='#8a7fb0';c.font='900 22px "Zen Maru Gothic",sans-serif';c.textAlign='center';c.globalAlpha=1-zz/1.5;c.fillText('Zz',q.x+30,q.y-100*k/.9-zz*24);c.restore();
  const s=proj(P.x,P.y+.6,P.z);c.save();c.strokeStyle='rgba(255,255,255,.75)';c.lineWidth=3;c.setLineDash([6,8]);c.lineDashOffset=-clock*40;c.beginPath();c.moveTo(q.x,q.y-60*k);c.quadraticCurveTo((q.x+s.x)/2,Math.min(q.y,s.y)-80,s.x,s.y);c.stroke();c.restore();
  c.save();c.fillStyle='#fff';c.strokeStyle='rgba(120,60,120,.8)';c.lineWidth=5;c.font='900 28px "Zen Maru Gothic",sans-serif';c.textAlign='center';const t=Math.ceil(g.t),tp=proj(P.x,P.y+1.9,P.z);c.strokeText(t,tp.x,tp.y);c.fillText(t,tp.x,tp.y);c.restore()}
+
+function decoyStart3(){const n=decoyN();P.decoys=[];const dx=P.dirx||1,dz=P.dirz||0,px=-dz,pz=dx;const offs=[[-dx*1.4,-dz*1.4],[px*1.4,pz*1.4],[-px*1.4,-pz*1.4]];
+ for(let i=0;i<n;i++){let x=P.x+offs[i][0],z=P.z+offs[i][1];if(gH(x,z)<-.5||gH(x,z)>P.y+.6){x=P.x;z=P.z}const y=Math.max(0,gH(x,z));P.decoys.push(mkDecoy({x,y,z,bx:x,by:y,bz:z,r:.35}));fxPuff(x,y+.6,z,'#ffd34d',14,3)}
+ SFXX.pon();banner={t:1.4,text:'ポップ ぶんしんの じゅつ！',sub:n+'たいの ぶんしんが てきを よびよせる'}}
+function decoyTgt3(e){if(!P0D||!P0D.decoys||!P0D.decoys.length)return null;let best=null,bd=9;for(const d of P0D.decoys){const dd=Math.hypot(d.x-e.x,d.z-e.z);if(dd<bd){bd=dd;best=d}}return best}
+let P0D=null;
+function decoyBoom3(d){const pw=P.skP||skPow();d.gone=1;SFX.boom();shake=Math.max(shake,16);ring(d.x,d.z,d.y,3.2,'#ffd34d');ring(d.x,d.z,d.y,2,'#fff');
+ for(let i=0;i<40;i++)D.fx.push(fp(d.x,d.y+.6,d.z,['#fff8e0','#ffd34d','#fff'][i%3],7));
+ for(const e of D.ens){if(e.dead)continue;const dd=Math.hypot(e.x-d.x,e.z-d.z);if(dd<3.2)hitE(e,{dmg:Math.round(22*pw),kb:600,lift:480,stop:.05,shake:12,big:1},(e.x-d.x)/(dd||1),(e.z-d.z)/(dd||1),false)}
+ num(d.x,d.y+1.8,d.z,'ポーン！',{big:1})}
+function popTick3(dt){P0D=P;if(P.decoys){for(const d of P.decoys){d.t-=dt;d.tt-=dt;d.x=d.bx;d.y=d.by;d.z=d.bz;d.vx=d.vy=d.vz=0;if(d.tt<=0){d.tt=1.2;SFXX.taunt()}if(d.t<=0||d.hp<999)decoyBoom3(d)}P.decoys=P.decoys.filter(d=>!d.gone);if(!P.decoys.length)P.decoys=null}
+ if(P.ch!=='popc')return;
+ P.kernT=(P.kernT||0)+dt;if(P.kernT>=1){let best=null,bd=6;for(const e of D.ens){if(e.dead)continue;const d=Math.hypot(e.x-P.x,e.z-P.z);if(d<bd){bd=d;best=e}}
+  if(best){P.kernT=0;P.kern=P.kern||[];const a=Math.atan2(best.z-P.z,best.x-P.x);for(const o of [-.3,0,.3])P.kern.push({x:P.x,y:P.y+.8,z:P.z,vx:Math.cos(a+o)*11,vz:Math.sin(a+o)*11,t:0});SFXX.pon()}}
+ if(P.kern){for(const k of P.kern){k.t+=dt;k.x+=k.vx*dt;k.z+=k.vz*dt;if(k.t>.6){k.done=1;continue}
+   for(const e of D.ens){if(e.dead)continue;if(Math.hypot(e.x-k.x,e.z-k.z)<(e.r||.4)+.2&&k.y<e.y+(e.h||1)+.3){k.done=1;hitE(e,{dmg:4,kb:90,lift:60,stop:0,shake:1},k.vx/11,k.vz/11,true);break}}}
+  P.kern=P.kern.filter(k=>!k.done)}}
+function drawPop3(pu){if(P.kern)for(const k of P.kern){const q=proj(k.x,k.y,k.z),s=Math.max(.7,pu/70);c.fillStyle='#fff8e0';c.beginPath();c.arc(q.x,q.y,7*s,0,7);c.fill();c.fillStyle='#ffd34d';c.beginPath();c.arc(q.x+2,q.y+2,3.5*s,0,7);c.fill()}
+ if(P.decoys)for(const d of P.decoys){const q=proj(d.x,d.y,d.z),k=pu*1.7/256*1.25;c.save();c.translate(q.x,q.y);if(d.t<1.5&&Math.floor(d.t*10)%2)c.globalAlpha=.6;c.save();c.scale(k,k);c.translate(0,-(CH.popc.hh+34)-Math.abs(Math.sin(clock*10))*10);drawChar(c,'popc',clock*1.5,-1,1,true);c.restore();
+  const hy=-(46*2+34)*k-14;c.fillStyle='#fffdf6';c.beginPath();c.roundRect(-64,hy-30,128,30,12);c.fill();c.fillStyle='#e8541c';c.font='900 15px "Zen Maru Gothic",sans-serif';c.textAlign='center';c.fillText('こっちだよ〜',0,hy-10);
+  c.fillStyle='#fff';c.strokeStyle='rgba(120,70,0,.8)';c.lineWidth=4;c.font='900 20px "Zen Maru Gothic",sans-serif';c.strokeText(Math.ceil(d.t),0,hy-38);c.fillText(Math.ceil(d.t),0,hy-38);c.restore()}}
 
 /* ---------- ゲームに つなぐ ---------- */
 const oStartStage=startStage;
