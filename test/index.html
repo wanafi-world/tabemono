@@ -1,7 +1,7 @@
 <!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="tabemono-build" content="t20261208-1329">
+<meta name="tabemono-build" content="t20261208-1338">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
@@ -12,9 +12,9 @@
 <link rel="icon" type="image/png" href="../icon-192.png">
 <script src="../lib/firebase-app-compat.js"></script>
 <script src="../lib/firebase-database-compat.js"></script>
-<script src="../firebase-config.js?v=t20261208-1329"></script>
+<script src="../firebase-config.js?v=t20261208-1338"></script>
 <script>window.TB_CFG={prefix:"tabemonot",cloud:"t",room:"room_t",seedFrom:"tabemono"}</script>
-<script src="../fb-shim.js?v=t20261208-1329"></script>
+<script src="../fb-shim.js?v=t20261208-1338"></script>
 <title>たべもの探検隊 テスト版</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -5161,14 +5161,18 @@ function coopPeers(){try{if(typeof CHX!=='undefined'&&CHX.net&&window.CO&&CO.inR
 const oNewRun=newRun;
 newRun=function(id){const st=id&&STAGES[id]?STAGES[id]:STG;setZoom(st&&st.cave?VCAVE:VBASE);if(!(st&&st.cave))CV=null;
  const r=oNewRun.apply(this,arguments);
- if(STG&&STG.cave){P.jet=JET_MAX;banner={t:4.5,text:STG.name,sub:'ジャンプ ながおしで ジェット（ずっと とべる）！ 土を こわすと いしょうの そざい'}}
+ if(STG&&STG.cave){P.jet=JET_MAX;banner={t:4.5,text:STG.name,sub:'ジャンプ ながおしか スティック うえで ジェット！ 土を こわすと いしょうの そざい'}}
  return r};
 const oUpd=update;
 update=function(dt){
  if(scene!=='stage'||!STG||!STG.cave||!CV){if(scene!=='stage'&&VHT!==VBASE)setZoom(VBASE);return oUpd(dt)}
  const playing=state==='play'&&P&&P.hp>0&&!(P.downT>0);
  if(playing){
-  const hold=isHeld('jump')||keys.Space||keys.ArrowUp;if(P.jet===undefined)P.jet=JET_MAX;
+  // ひだりの スティックを うえに たおしても ジェット（ななめ うえも OK）
+  let sUp=false;if(joy){const dx=joy.x-joy.ox,dy=joy.y-joy.oy;sUp=dy<-30&&-dy>Math.abs(dx)*.5}if(keys.KeyW)sUp=true;
+  P.sUpT=sUp?(P.sUpT||0)+dt:0;
+  if(sUp&&P.onGround&&!P.climb&&!P.cling&&P.sUpT>.15){P.vy=-520;P.onGround=false}
+  const hold=isHeld('jump')||keys.Space||keys.ArrowUp||(sUp&&!P.climb);if(P.jet===undefined)P.jet=JET_MAX;
   if(P.onGround)P.jet=Math.min(JET_MAX,P.jet+dt*3);
   P.jetOn=false;
   if(hold&&!P.onGround&&!P.cling&&!P.climb&&P.vy>-420){P.jet=JET_MAX;// ジェットは きれない（12-08 オーナー）
