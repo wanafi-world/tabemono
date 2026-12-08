@@ -1,7 +1,7 @@
 <!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="tabemono-build" content="t20261208-0923">
+<meta name="tabemono-build" content="t20261208-0925">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
@@ -12,9 +12,9 @@
 <link rel="icon" type="image/png" href="../icon-192.png">
 <script src="../lib/firebase-app-compat.js"></script>
 <script src="../lib/firebase-database-compat.js"></script>
-<script src="../firebase-config.js?v=t20261208-0923"></script>
+<script src="../firebase-config.js?v=t20261208-0925"></script>
 <script>window.TB_CFG={prefix:"tabemonot",cloud:"t",room:"room_t",seedFrom:"tabemono"}</script>
-<script src="../fb-shim.js?v=t20261208-0923"></script>
+<script src="../fb-shim.js?v=t20261208-0925"></script>
 <title>たべもの探検隊 テスト版</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1997,7 +1997,7 @@ function update3D(dt){clock+=dt;if(banner){banner.t-=dt;if(banner.t<=0)banner=nu
  if(mode3==='map'){updateMap(dt);return}
  const smv=stickMove(dt),mv=smv||stepChar(P3,dt,Math.min(12,3.4+P3.path.length*.35));P3.t+=dt;if(!mv&&pendingAct){const a=pendingAct;pendingAct=null;a()}
  placeChar(P3,P3.x,P3.z,P3.t,P3.face,mv);updTown(dt);
- for(const r of residents){r.t+=dt;let m2=false;if(r.home){m2=stepChar(r,dt,1.4);if(!m2){r.wait-=dt;if(r.wait<=0){r.wait=2+Math.random()*4;const cells=r.room.cells.filter(([a,b])=>!blocked(a,b));const c2=cells[Math.floor(Math.random()*cells.length)];if(c2){const p=findPath(Math.floor(r.x),Math.floor(r.z),c2[0],c2[1]);if(p)r.path=p.map(([a,b])=>[a+.5,b+.5])}}}}
+ for(const r of residents){r.t+=dt;let m2=false;if(tlRes(r,dt))continue;if(r.home){m2=stepChar(r,dt,1.4);if(!m2){r.wait-=dt;if(r.wait<=0){r.wait=2+Math.random()*4;const cells=r.room.cells.filter(([a,b])=>!blocked(a,b));const c2=cells[Math.floor(Math.random()*cells.length)];if(c2){const p=findPath(Math.floor(r.x),Math.floor(r.z),c2[0],c2[1]);if(p)r.path=p.map(([a,b])=>[a+.5,b+.5])}}}}
   else{r.face=screenFace(P3.x-r.x,P3.z-r.z)||r.face}
   placeChar(r,r.x,r.z,r.t,r.face,m2)}
  animFurn(dt);
@@ -2041,6 +2041,7 @@ function b3Up(id){if(bjoy&&bjoy.id===id){const j=bjoy;bjoy=null;if(j.moved){if(!
 function b3Tap(x,y){if(!R3)return;
  if(mode3==='map'){mapTap(x,y);return}
  if(mode3==='live'&&homePick){homeTap(x,y);return}
+ if(mode3==='live'&&tlTap(x,y))return;
  if(mode3==='live'&&ffTap(x,y))return;
  if(mode3==='live'){const hits=pickAt(x,y,[R3.fr,R3.ct,...[P3,...residents].filter(o=>o.obj).map(o=>o.obj.sp)]);
   for(const h of hits){let o=h.object;while(o&&!o.userData.act&&!o.userData.charObj)o=o.parent;if(!o)continue;
@@ -2098,7 +2099,7 @@ function sellPick(x,y){const cand=[];for(const q of pickAt(x,y,R3.furnG.children
 function selSell(o){b3.sellSel=o;const G=R3.ghostG;clearG(G);if(!o)return;const f=fpOf(o);
  const pl=new THREE.Mesh(new THREE.PlaneGeometry(f.w+.2,f.d+.2),new THREE.MeshBasicMaterial({color:0xff4a3a,transparent:true,opacity:.45,depthWrite:false}));pl.rotation.x=-Math.PI/2;pl.position.set(o.x+f.w/2,.05,o.z+f.d/2);G.add(pl);
  const bx=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(f.w+.1,F3[o.k].flat?.2:1.6,f.d+.1)),new THREE.LineBasicMaterial({color:0xff4a3a}));bx.position.set(o.x+f.w/2,F3[o.k].flat?.1:.8,o.z+f.d/2);G.add(bx)}
-function sellFurn(o){selSell(null);const i=H3.fu.indexOf(o);if(i<0)return;H3.fu.splice(i,1);ffOnSell(o);money+=F3[o.k].p;SFX.coin();say(F3[o.k].name+' を うった（+'+F3[o.k].p+'）');rebuildFurn();detectRooms3();saveH3()}
+function sellFurn(o){selSell(null);tlOnSell(o);const i=H3.fu.indexOf(o);if(i<0)return;H3.fu.splice(i,1);ffOnSell(o);money+=F3[o.k].p;SFX.coin();say(F3[o.k].name+' を うった（+'+F3[o.k].p+'）');rebuildFurn();detectRooms3();saveH3()}
 function nearFurn(px,pz){let best=null,bd=1.2;for(const o of H3.fu){const f=fpOf(o);const dx=Math.max(o.x-px,0,px-(o.x+f.w)),dz=Math.max(o.z-pz,0,pz-(o.z+f.d)),d=Math.hypot(dx,dz);if(d<bd){bd=d;best=o}}return best}
 function placeErr(o){const d=F3[o.k],f=fpOf(o),x=o.x,z=o.z;
  for(let a=x;a<x+f.w;a++)for(let b=z;b<z+f.d;b++){if(!inLot(a,b))return '土地の そとには おけないよ';if(BLOCKC.has(a+','+b))return 'そこには おけないよ';const ex=furnAtCell(a,b,false);if(ex&&ex!==o&&!(d.flat^!!F3[ex.k].flat))return 'ほかの 家具と かさなるよ';if(!d.flat&&(Math.floor(P3.x)===a&&Math.floor(P3.z)===b))return 'キャラの いる ところには おけないよ'}
@@ -2183,7 +2184,7 @@ function drawBase3UI(){UIT={ox:0,oy:0,u:1};zoomTrack=null;
   if(!modal)camButtons()}
  if(mode3==='build')drawBuild3UI();if(mode3==='buy')drawBuy3UI();
  if(banner&&mode3==='live'){const a=Math.min(1,banner.t*2,(3.5-banner.t)*4);c.globalAlpha=Math.max(0,Math.min(1,a));c.textAlign='center';c.font='900 40px "Zen Maru Gothic",sans-serif';c.lineWidth=9;c.strokeStyle='#1c1a17';c.strokeText(banner.text,W/2,H*.22);c.fillStyle='#ffe27a';c.fillText(banner.text,W/2,H*.22);c.font='900 18px "Zen Maru Gothic",sans-serif';c.lineWidth=6;c.strokeText(banner.sub,W/2,H*.22+36);c.fillStyle='#fff';c.fillText(banner.sub,W/2,H*.22+36);c.globalAlpha=1}
- ffUI();if(modal&&modal.type==='shop')drawShop();if(modal&&modal.type==='depart')drawDepart();if(modal&&modal.type==='zukan')drawZukan();if(modal&&modal.type==='forge')drawForge();if(modal&&modal.type==='admin')drawAdmin();if(modal&&modal.type==='news')drawNews();if(modal&&modal.type==='gacha')drawGacha();
+ ffUI();tlUI();if(modal&&modal.type==='shop')drawShop();if(modal&&modal.type==='depart')drawDepart();if(modal&&modal.type==='zukan')drawZukan();if(modal&&modal.type==='forge')drawForge();if(modal&&modal.type==='admin')drawAdmin();if(modal&&modal.type==='news')drawNews();if(modal&&modal.type==='gacha')drawGacha();
  if(toast){c.globalAlpha=Math.min(1,toast.t*3);c.font='900 18px "Zen Maru Gothic",sans-serif';const w=c.measureText(toast.text).width+40;const ty=mode3==='live'?20:TOPH3+10;c.fillStyle='rgba(28,26,23,.85)';c.beginPath();c.roundRect(W/2-w/2,ty,w,40,20);c.fill();c.fillStyle='#fff';c.textAlign='center';c.fillText(toast.text,W/2,ty+27);c.globalAlpha=1}}
 function topBar(title,hint){c.fillStyle='rgba(28,26,40,.84)';c.fillRect(0,0,W,TOPH3);c.fillStyle='#fff';c.font='900 18px "Zen Maru Gothic",sans-serif';c.textAlign='left';c.fillText(title,18,39);
  if(hint&&W>900){c.fillStyle='#ffe27a';c.font='700 13px "Zen Maru Gothic",sans-serif';c.fillText(hint,150,39)}pill(W-126,11,110,42,'おわる',exitMode3,{bg:'#3fa66a',fs:17})}
@@ -2745,6 +2746,119 @@ function ffStageBtn(){if(state!=='play'||modal||!P||!(P.hp>0))return;const n=ffH
  UIT={ox:0,oy:0,u:1};pill(x,y,w,h,'',ffStageEat,{bg:full||ffCd>0?'rgba(60,58,70,.75)':'#3fa66a',r:18});ffIcon(k,x+30,y+h/2,FF_FISH[k]?.55:.62,0);c.fillStyle='#fff';c.font='900 16px "Zen Maru Gothic",sans-serif';c.textAlign='left';c.fillText('たべる',x+58,y+22);c.font='900 13px "Zen Maru Gothic",sans-serif';c.fillText('のこり '+n+'こ',x+58,y+42);
  if(ffPop){ffPop.t-=dt;c.globalAlpha=Math.max(0,Math.min(1,ffPop.t*3));c.font='900 16px "Zen Maru Gothic",sans-serif';const tw=c.measureText(ffPop.text).width+28;c.fillStyle=ffPop.heal?'rgba(40,120,70,.9)':'rgba(28,26,23,.85)';c.beginPath();c.roundRect(x+w+8,y+8,tw,36,18);c.fill();c.fillStyle='#fff';c.fillText(ffPop.text,x+w+22,y+32);c.globalAlpha=1;if(ffPop.t<=0)ffPop=null}}
 /*FARM_FISH_END*/
+/*TOWN_LIFE_1208*/
+/* ---------- まちの おみせ（town_life.js, 12-08） ----------
+   やおや・さかなや・カフェ（まちの 家具）。🧺 の やさい・さかなを たなに ならべると、
+   なかま（residents）が まちを あるいて かいに くる → お金が はいる。
+   はたけ・つり（farm_fish.js）が さきに はいっている ことが ひつよう。
+   ともだちの いえに あそびに いっている あいだ（VS.on）は なにも しない。        */
+const TL_SHOP={
+ tlyaoya:{n:'やおや',col:'#3fa66a',aw:['#3fa66a','#fffdf6'],stay:1.6,mult:1,sub:'はたけで とれた やさいを うるよ',none:'はたけで やさいを そだてて しゅうかく しよう'},
+ tlsakana:{n:'さかなや',col:'#2f6fd6',aw:['#2f6fd6','#fffdf6'],stay:1.6,mult:1,sub:'つった さかなを うるよ',none:'いけで さかなを つってこよう'},
+ tlcafe:{n:'カフェ',col:'#c0702a',aw:['#e86a9a','#fffdf6'],stay:4.5,mult:1.5,sub:'やさいや さかなで りょうりを つくって だすよ（たかく うれる）',none:'やさいか さかなを とってこよう'}};
+const TL_PRICE={potato:3,tomato:5,corn:9,pumpkin:16,suika:45,medaka:3,kingyo:4,funa:8,zari:6,nijimasu:14,koi:22,namazu:28,kinkoi:80};
+const TL_DISH={potato:'ポテトフライ',tomato:'トマトジュース',corn:'コーンスープ',pumpkin:'かぼちゃプリン',suika:'すいかジュース'};
+const TL_MAX=30;
+function tlOk(sk,k){const crop=!!FF_CROP[k],fish=!!(FF_FISH[k]&&!FF_FISH[k].junk);return sk==='tlyaoya'?crop:sk==='tlsakana'?fish:(crop||fish)}
+function tlName(sk,k){const d=ffItem(k);if(sk!=='tlcafe')return d?d.n:k;return TL_DISH[k]||(FF_FISH[k]?(d.n+'サンド'):k)}
+function tlPrice(sk,k){const d=ffItem(k);const b=TL_PRICE[k]||(d?Math.max(2,(d.xp||1)*3):3);return Math.round(b*TL_SHOP[sk].mult)}
+function tlStockN(o){let n=0;for(const k in (o.stock||{}))n+=o.stock[k];return n}
+function tlShops(){return H3?H3.fu.filter(o=>TL_SHOP[o.k]):[]}
+function tlVisiting(){return !!(window.VS&&VS.on)}
+
+Object.assign(F3,{
+ tlyaoya:{name:'やおや',p:120,w:3,d:2,col:'#3fa66a',town:1,note:'やさいを ならべると なかまが かいに くる'},
+ tlsakana:{name:'さかなや',p:120,w:3,d:2,col:'#2f6fd6',town:1,note:'さかなを ならべると なかまが かいに くる'},
+ tlcafe:{name:'カフェ',p:180,w:3,d:2,col:'#e86a9a',town:1,note:'やさい・さかなを りょうりして たかく うる'}});
+
+/* ----- 3D ----- */
+function tlSignMat(sk){return kmat('tlsign'+sk,()=>new THREE.MeshStandardMaterial({roughness:1,map:canvasTex(256,80,(g,w,h)=>{const s=TL_SHOP[sk];g.fillStyle='#fffdf6';g.fillRect(0,0,w,h);g.strokeStyle=s.col;g.lineWidth=8;g.strokeRect(4,4,w-8,h-8);g.fillStyle=s.col;g.font='900 46px "Zen Maru Gothic",sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(s.n,w/2,h/2+3)})}))}
+function tlStall(g,sk){const s=TL_SHOP[sk],[c1,c2]=s.aw,B=(w,h,d,col,x,y,z)=>g.add(at(box(w,h,d,col),x,y,z));
+ B(2.9,.08,1.9,'#c9b89a',0,.04,0);B(2.7,1.6,.14,sk==='tlcafe'?'#f6e3d0':'#e9dcc4',0,.84,-.85);
+ for(const x of [-1.38,1.38])for(const z of [-.86,.88])B(.1,2.25,.1,'#6e4426',x,1.12,z);
+ B(2.6,.84,.6,sk==='tlcafe'?'#8a5a32':'#a0662d',0,.42,.55);B(2.72,.07,.72,'#c98a4b',0,.88,.55);
+ B(2.5,.06,.34,'#8a5a32',0,1.25,-.66);B(2.5,.06,.34,'#8a5a32',0,1.75,-.66);
+ for(let i=0;i<6;i++){const x=-1.25+i*.5,col=i%2?c2:c1;B(.5,.07,2.12,col,x,2.28,.02);B(.5,.3,.04,col,x,2.12,1.08)}
+ const sg=new THREE.Mesh(gk('tlsignG',()=>new THREE.PlaneGeometry(1.5,.47)),tlSignMat(sk));sg.position.set(0,2.62,1.06);g.add(sg);B(1.6,.55,.05,'#6e4426',0,2.62,1.03);
+ if(sk==='tlyaoya'){for(const [x,col] of [[-.9,'#e8413c'],[-.3,'#f5c21b'],[.3,'#3f9a4a'],[.9,'#c99a5b']]){B(.5,.18,.3,'#c98a4b',x,1.37,-.66);for(let j=0;j<3;j++)g.add(at(sph(.08,col),x-.13+j*.13,1.5,-.66))}}
+ else if(sk==='tlsakana'){B(2.5,.12,.6,'#dfeef5',0,.96,.55);for(let i=0;i<5;i++)g.add(at(sph(.07,'#bfe3ff'),-1+i*.5,1.32,-.64))}
+ else{g.add(at(cyl(.16,.18,.42,'#3d3e46',14),-1,1.13,.5));g.add(at(cyl(.06,.06,.12,'#e8413c',10),-1,1.4,.5));g.add(at(cyl(.3,.3,.04,'#fffdf6',20),.8,.94,.5));g.add(at(cyl(.22,.22,.18,'#f5c9a0',20),.8,1.05,.5));g.add(at(sph(.06,'#e8413c'),.8,1.18,.5));
+  for(const x of [-.8,.8]){g.add(at(cyl(.07,.06,.12,'#fffdf6',12),x,1.36,-.66))}}
+ const goods=new THREE.Group();goods.name='tlgoods';g.add(goods)}
+function tlGoods(g,o){const G=g.getObjectByName('tlgoods');if(!G)return;const sig=JSON.stringify(o.stock||{});if(G.userData.sig===sig)return;G.userData.sig=sig;clearG(G);
+ const ks=Object.keys(o.stock||{}).filter(k=>o.stock[k]>0).slice(0,6);ks.forEach((k,i)=>{const d=ffItem(k),x=-1.05+i*.42,n=Math.min(4,o.stock[k]);
+  if(o.k==='tlcafe'){G.add(at(cyl(.16,.16,.03,'#fffdf6',16),x,.93,.62));G.add(at(sph(.1,d?d.col:'#ccc'),x,1.01,.62))}
+  else for(let j=0;j<n;j++)G.add(at(sph(o.k==='tlsakana'?.08:.1,d?d.col:'#ccc'),x+(j%2-.5)*.16,o.k==='tlsakana'?1.06:.98+Math.floor(j/2)*.13,.52+(j%2)*.1))})}
+Object.assign(ANIM,{
+ tlyaoya:{mk(g){tlStall(g,'tlyaoya')},tick(g,t,dt,a){tlGoods(g,a.o)}},
+ tlsakana:{mk(g){tlStall(g,'tlsakana')},tick(g,t,dt,a){tlGoods(g,a.o)}},
+ tlcafe:{mk(g){tlStall(g,'tlcafe')},tick(g,t,dt,a){tlGoods(g,a.o)}}});
+
+/* ----- なかまが かいに くる ----- */
+const TL={fx:[]};
+const TL_DIR=[[0,1],[-1,0],[0,-1],[1,0]];
+function tlSpot(o,slot){const f=fpOf(o),cx=o.x+f.w/2,cz=o.z+f.d/2,[dx,dz]=TL_DIR[o.r%4];return[Math.floor(cx+dx*(f.w/2+.5)-dz*slot),Math.floor(cz+dz*(f.d/2+.5)+dx*slot)]}
+function tlCust(o){return residents.filter(r=>r.tl&&r.tl.o===o&&r.tl.st!=='back')}
+function tlHomeCell(r){if(r.home&&r.room){const cs=r.room.cells.filter(([a,b])=>!blocked(a,b));if(cs.length)return cs[Math.floor(Math.random()*cs.length)]}return null}
+function tlBack(r){const q=r.tl;q.st='back';let tgt=tlHomeCell(r);if(!tgt)tgt=[Math.floor(q.home[0]),Math.floor(q.home[1])];const p=findPath(Math.floor(r.x),Math.floor(r.z),tgt[0],tgt[1]);
+ if(p){r.path=p.map(([a,b])=>[a+.5,b+.5]);if(!(r.home&&r.room))q.end=q.home}else{r.path=[];r.x=tgt[0]+.5;r.z=tgt[1]+.5}}
+function tlGo(r){const cand=tlShops().filter(o=>tlStockN(o)>0&&tlCust(o).length<3);if(!cand.length)return false;const o=cand[Math.floor(Math.random()*cand.length)];
+ const used=tlCust(o).map(q=>q.tl.slot);const sx=Math.floor(r.x),sz=Math.floor(r.z);
+ for(const slot of [0,-1,1]){if(used.includes(slot))continue;const [tx,tz]=tlSpot(o,slot);if(blocked(tx,tz))continue;const p=findPath(sx,sz,tx,tz);if(!p)continue;
+  r.tl={st:'go',o,slot,home:[r.x,r.z]};r.path=p.map(([a,b])=>[a+.5,b+.5]);return true}
+ return false}
+function tlBuy(r,q){const o=q.o,st=o.stock||{},ks=Object.keys(st).filter(k=>st[k]>0);if(!ks.length){r.bub={t:2.2,text:'うりきれ…'};return}
+ const k=ks[Math.floor(Math.random()*ks.length)],p=tlPrice(o.k,k);st[k]--;if(st[k]<=0)delete st[k];money+=p;o.earn=(o.earn||0)+p;SAVE.tlEarn=(SAVE.tlEarn||0)+p;
+ const f=fpOf(o);TL.fx.push({x:o.x+f.w/2,z:o.z+f.d/2,t:0,text:'+'+p});r.carry={k,t:3.2};SFX.coin();
+ if(!tlStockN(o))say(TL_SHOP[o.k].n+' が うりきれ！ 🧺 から ならべてね');saveH3()}
+function tlRes(r,dt){if(tlVisiting()||!H3||!R3)return false;
+ if(r.carry){r.carry.t-=dt;if(r.carry.t<=0)r.carry=null}if(r.bub){r.bub.t-=dt;if(r.bub.t<=0)r.bub=null}
+ if(!r.tl){if(r.path&&r.path.length)return false;if(r.tlT===undefined)r.tlT=3+Math.random()*8;r.tlT-=dt;if(r.tlT>0)return false;r.tlT=8+Math.random()*16;if(mode3!=='live'||!tlGo(r))return false}
+ const q=r.tl;let mv=false;
+ if(q.st!=='back'&&!H3.fu.includes(q.o))tlBack(r);
+ if(q.st==='go'){mv=stepChar(r,dt,1.9);if(!mv){const sp=tlSpot(q.o,q.slot);if(Math.hypot(r.x-sp[0]-.5,r.z-sp[1]-.5)>1.2){r.tl=null;return false}q.st='buy';q.t=TL_SHOP[q.o.k].stay;const f=fpOf(q.o);r.face=screenFace(q.o.x+f.w/2-r.x,q.o.z+f.d/2-r.z)||r.face;if(q.o.k==='tlcafe')r.bub={t:q.t,text:'もぐもぐ…'}}}
+ else if(q.st==='buy'){q.t-=dt;if(q.t<=0){tlBuy(r,q);tlBack(r)}}
+ else{mv=stepChar(r,dt,1.6);if(!mv){if(q.end){r.x=q.end[0];r.z=q.end[1]}r.tl=null;r.wait=1+Math.random()*2}}
+ placeChar(r,r.x,r.z,r.t,r.face,mv);return true}
+function tlOnSell(o){if(!o||!TL_SHOP[o.k]||!H3.fu.includes(o))return;const st=o.stock||{};let n=0;for(const k in st){ffAdd(k,st[k]);n+=st[k]}o.stock={};if(n)say('おみせの しなものは 🧺 に もどしたよ')}
+
+/* ----- おみせを タップ ----- */
+function tlTap(x,y){if(!R3||!H3||tlVisiting())return false;let o=null;for(const h of pickAt(x,y,[R3.fr,R3.ct,...R3.furnG.children].filter(Boolean))){const f=h.object.userData.furn;if(f&&TL_SHOP[f.k])o=f;break}if(!o)return false;tlVisit(o);return true}
+function tlVisit(o){const f=fpOf(o),go=()=>{if(!o.stock)o.stock={};modal={type:'tlshop',o,msg:null};if(typeof held!=='undefined')held.clear();joy=null;SFX.pop()};
+ if(P3&&Math.hypot(P3.x-(o.x+f.w/2),P3.z-(o.z+f.d/2))<f.w/2+f.d/2+1.2){go();return}const [tx,tz]=tlSpot(o,0);walkTo(tx,tz,go)}
+function tlPut(o,k,all){const bag=ffBag(),room=TL_MAX-tlStockN(o);if(room<=0){modal.msg={t:2,text:'たなが いっぱい（'+TL_MAX+'こ まで）'};SFX.hurt();return 0}
+ const have=bag[k]||0;const n=Math.min(all?have:1,have,room);if(!(n>0))return 0;bag[k]-=n;if(bag[k]<=0)delete bag[k];o.stock[k]=(o.stock[k]||0)+n;return n}
+function tlPutAll(o){let n=0;for(const k of Object.keys(ffBag()))if(tlOk(o.k,k))n+=tlPut(o,k,true);if(n){SFX.coin();modal.msg={t:2,text:n+'こ ならべたよ！'};saveH3()}}
+function tlTake(o,k){if(!(o.stock[k]>0))return;o.stock[k]--;if(o.stock[k]<=0)delete o.stock[k];ffAdd(k,1);SFX.pop();saveH3()}
+function drawTLShop(){const m=modal,o=m.o,sk=o.k,s=TL_SHOP[sk],{bw,bh}=modalFrame(s.n,s.sub,s.col);const dt=Math.min(.05,Math.max(0,clock-(m.lc===undefined?clock:m.lc)));m.lc=clock;
+ const T=(t,x,y,f,col,al)=>{c.fillStyle=col||'#1c1a17';c.font=f;c.textAlign=al||'left';c.fillText(t,x,y)};
+ const tile=(k,x,y,n,sel,price,fn)=>{c.fillStyle=sel?'rgba(245,194,27,.25)':'rgba(107,90,74,.1)';c.beginPath();c.roundRect(x,y,96,96,16);c.fill();ffIcon(k,x+48,y+38,FF_FISH[k]?.8:.9,0);
+  if(sk==='tlcafe'&&sel){c.strokeStyle='#c0702a';c.lineWidth=3;c.beginPath();c.ellipse(x+48,y+56,30,7,0,0,Math.PI*2);c.stroke()}
+  T(sel?tlName(sk,k):ffItem(k).n,x+48,y+76,'900 12px "Zen Maru Gothic",sans-serif','#1c1a17','center');T('×'+n,x+90,y+20,'900 15px "Zen Maru Gothic",sans-serif','#1c1a17','right');if(price)T(price+'まい',x+48,y+92,'900 12px "Zen Maru Gothic",sans-serif','#e8541c','center');hitPush(x,y,96,96,fn)};
+ const st=o.stock||(o.stock={}),sks=Object.keys(st).filter(k=>st[k]>0);
+ T('おみせの たな（'+tlStockN(o)+' / '+TL_MAX+'）　タップで 🧺 に もどす',36,124,'900 18px "Zen Maru Gothic",sans-serif');T('うりあげ ごうけい '+(o.earn||0),bw-36,124,'900 18px "Zen Maru Gothic",sans-serif','#e8541c','right');
+ if(!sks.length)T('まだ なにも ならんで いないよ。したの 🧺 から ならべよう',36,180,'700 17px "Zen Maru Gothic",sans-serif','#6b5a4a');
+ sks.slice(0,16).forEach((k,i)=>tile(k,36+(i%8)*104,138+Math.floor(i/8)*104,st[k],true,tlPrice(sk,k),()=>tlTake(o,k)));
+ const by=138+Math.max(1,Math.ceil(Math.min(16,sks.length)/8))*104+22,bag=ffBag(),bks=Object.keys(bag).filter(k=>bag[k]>0&&tlOk(sk,k));
+ T('🧺 から ならべる（タップで 1こ）',36,by,'900 18px "Zen Maru Gothic",sans-serif');if(bks.length)pill(bw-236,by-30,200,42,'ぜんぶ ならべる',()=>tlPutAll(o),{bg:s.col,fs:17});
+ if(!bks.length)T('ならべられる ものが ないよ。'+s.none,36,by+44,'700 17px "Zen Maru Gothic",sans-serif','#6b5a4a');
+ bks.slice(0,16).forEach((k,i)=>tile(k,36+(i%8)*104,by+14+Math.floor(i/8)*104,bag[k],false,0,()=>{if(tlPut(o,k,false)){SFX.pop();saveH3()}}));
+ if(m.msg){m.msg.t-=dt;c.globalAlpha=Math.max(0,Math.min(1,m.msg.t*3));c.font='900 22px "Zen Maru Gothic",sans-serif';const w=c.measureText(m.msg.text).width+50;c.fillStyle='rgba(28,26,23,.86)';c.beginPath();c.roundRect(bw/2-w/2,bh-64,w,46,23);c.fill();c.fillStyle='#fff';c.textAlign='center';c.fillText(m.msg.text,bw/2,bh-33);c.globalAlpha=1;if(m.msg.t<=0)m.msg=null}
+ c.restore()}
+
+/* ----- 拠点の 画面に つなぐ ----- */
+function tlUI(){if(!R3||!H3)return;
+ if(mode3==='live'&&!modal&&!homePick){const dt=Math.min(.05,Math.max(0,clock-(TL.lc===undefined?clock:TL.lc)));TL.lc=clock;
+  c.textAlign='center';
+  for(const o of tlShops()){const f=fpOf(o),s=toScreen(o.x+f.w/2,3.2,o.z+f.d/2);if(s.x<-80||s.x>W+80||s.y<-40||s.y>H+40)continue;const n=tlStockN(o),t=n?TL_SHOP[o.k].n+' ×'+n:TL_SHOP[o.k].n+'（からっぽ）';
+   c.font='900 14px "Zen Maru Gothic",sans-serif';const w=c.measureText(t).width+26;pill(s.x-w/2,s.y-30,w,30,t,tlVisiting()?null:()=>tlVisit(o),{bg:n?TL_SHOP[o.k].col:'#8a8f9e',fs:14,r:12})}
+  for(const r of residents){if(!r.obj||!(r.carry||r.bub))continue;const s=toScreen(r.x,1.75,r.z);
+   if(r.bub){c.font='900 13px "Zen Maru Gothic",sans-serif';const w=c.measureText(r.bub.text).width+20;c.fillStyle='#fffdf6';c.beginPath();c.roundRect(s.x-w/2,s.y-28,w,24,10);c.fill();c.fillStyle='#1c1a17';c.fillText(r.bub.text,s.x,s.y-11)}
+   else{c.fillStyle='rgba(255,253,246,.92)';c.beginPath();c.arc(s.x,s.y-18,17,0,Math.PI*2);c.fill();ffIcon(r.carry.k,s.x,s.y-18,.3,0)}}
+  for(const p of TL.fx){p.t+=dt;const s=toScreen(p.x,2.4+p.t*.9,p.z);c.globalAlpha=Math.max(0,1-p.t/1.6);c.font='900 24px "Zen Maru Gothic",sans-serif';c.lineWidth=5;c.strokeStyle='#1c1a17';c.strokeText(p.text,s.x,s.y);c.fillStyle='#ffd34d';c.fillText(p.text,s.x,s.y);c.globalAlpha=1}
+  TL.fx=TL.fx.filter(p=>p.t<1.6)}
+ if(modal&&modal.type==='tlshop')drawTLShop()}
+/*TOWN_LIFE_END*/
 function animFurn(dt){if(!R3.animF)return;tvT+=dt;let tv=false;for(const a of R3.animF){a.t+=dt;ANIM[a.k].tick(a.g,a.t,dt,a);if(a.k==='animtv')tv=true}if(tv&&TVC&&(Math.floor(tvT*15)!==Math.floor((tvT-dt)*15)))drawTV(tvT)}
 /* gacha modal */
 function openGacha(){modal={type:'gacha',st:'idle',t:0,res:null};held.clear();joy=null;SFX.pop()}
