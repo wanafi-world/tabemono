@@ -118,6 +118,7 @@
       case 'nojoin': toast(CO.pname + ' は まだ ほかの ことを しているよ（ひとりで スタート）'); return;
       case 'hits': if(CO.host && d.run === CO.run) applyHits(d.h || []); return;
       case 'obj': if(d.run === CO.run) remoteObj(d.k, d.i); return;
+      case 'chx': if(d.run === CO.run && CO.run && typeof chxMsg === 'function') chxMsg(d); return; // チョコケーキの かいふく・ふっかつ
       case 'left': if(d.run === CO.run && CO.run) toast('🏳 ' + CO.pname + ' が ステージを やめて 拠点に もどったよ', 4000); return;
     }
   }
@@ -315,6 +316,11 @@
   CO.quitNotice = () => { if(CO.on && CO.run && CO.partner) send(CO.partner, 'left', { run: CO.run }); CO.run = null; };
 
   // ---------- やられても ふっかつ ----------
+  // チョコケーキ：そばの なかまを かいふく・ふっかつ（chars_ext.js の CHX）
+  if(typeof CHX !== 'undefined') CHX.net = {
+    near: r => { const q = CO.proxy; return (q && CO.partner && CO.inRun() && Math.hypot(q.x - P.x, q.y - P.y) < r) ? [{ id: CO.partner, x: q.x, y: q.y, down: !!q.down }] : []; },
+    send: (id, d) => send(id, 'chx', Object.assign({ run: CO.run }, d))
+  };
   CO.down = function(){
     if(P.downT > 0) return true;
     if(!CO.inRun()) return false;
