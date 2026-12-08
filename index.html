@@ -1,7 +1,7 @@
 <!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="tabemono-build" content="20261208-1010">
+<meta name="tabemono-build" content="20261208-1041">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
@@ -12,8 +12,8 @@
 <link rel="icon" type="image/png" href="icon-192.png">
 <script src="lib/firebase-app-compat.js"></script>
 <script src="lib/firebase-database-compat.js"></script>
-<script src="firebase-config.js?v=20261208-1010"></script>
-<script src="fb-shim.js?v=20261208-1010"></script>
+<script src="firebase-config.js?v=20261208-1041"></script>
+<script src="fb-shim.js?v=20261208-1041"></script>
 <title>たべもの探検隊</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1163,7 +1163,7 @@ const ECOL={boss:['#e8413c','#dfe5ee'],eraser:['#f4f1ec','#2f6fd6'],pencil:['#f5
 function playHitSfx(a,fromShot){const w=P.atk&&P.atk.w;if(w==='pan')SFX.gong();else if(w==='pin'||w==='mallet')SFX.thud();else if(w==='ladle')SFX.kon();else if(fromShot)SFX.splat();else if(w==='board')SFX.kon();else SFX.hit(a.big?.8:1.1)}
 function damage(e,a,dir,fromShot){
  if(e.dead)return;
- if(petIs('dog')&&!a.petd)a=Object.assign({},a,{dmg:Math.round(a.dmg*1.2),petd:1});
+ if(!a.petd&&(petIs('dog')||ffAtk()>1))a=Object.assign({},a,{dmg:Math.round(a.dmg*(petIs('dog')?1.2:1)*ffAtk()),petd:1});
  e.hp-=a.dmg;e.flash=.12;if(e.isBoss){e.squash=.15;e.hitKx=dir*Math.min(300,Math.abs(a.kb))*.5}else{e.vx=dir*a.kb;e.vy=-a.lift;e.onGround=false;e.stun=.45;e.windup=0;e.squash=.25}
  stop=Math.max(stop,a.stop);shake=Math.max(shake,a.shake);combo++;comboT=1.6;
  const cx=e.x,cy=e.y-e.h*.55;
@@ -1207,7 +1207,7 @@ function update(dt){
  const ax=axis(),atk=P.atk,busy=atk&&(atk.a.wind||atk.a.big);
  P.slideCd-=dt;
  if(P.slide>0){P.slide-=dt;const k=Math.max(0,P.slide/.42);P.vx=P.face*(260+520*k);if(R()<.6)parts.push(Object.assign(part(P.x-P.face*30,P.y-(P.airSlide?50:4),P.airSlide?'#fff8d0':'#cfc6b8',120,3+R()*3),{vy:-60-R()*80,g:P.airSlide?0:900}))}
- else{const sp=P.st.spd*spdX(),target=ax*(busy?120:atk&&atk.a.spin?240:sp);P.vx+=(target-P.vx)*Math.min(1,dt*(P.onGround?14:7));
+ else{const sp=P.st.spd*spdX()*ffSpdX(),target=ax*(busy?120:atk&&atk.a.spin?240:sp);P.vx+=(target-P.vx)*Math.min(1,dt*(P.onGround?14:7));
   if(ax){const nf=ax>0?1:-1;if(nf!==P.face){P.face=nf;if(atk&&!atk.a.shot&&!atk.a.spin&&atk.t<atk.a.dur*.9){atk.t=Math.min(atk.t,atk.a.hit*.4);atk.done=false;trail=[];SFX.swish(.8)}}}}
  const lad=scene==='base'&&onLadder();if(!lad)P.climb=false;else if(!P.climb&&(upIn()||(down()&&!P.onGround)||(down()&&ladderBelow())))P.climb=true;
  if(P.climb){P.vy=upIn()?-280:down()?280:0;P.drop=.12;P.airSlideOk=true}
@@ -2649,7 +2649,8 @@ function drawAdmin(){const {bw,bh}=modalFrame('せってい','なかまや 武�
   c.fillStyle='#6b5a4a';c.font='700 14px "Zen Maru Gothic",sans-serif';c.textAlign='left';c.fillText('ほしの かず：'+totalStars()+'（'+STAR_NEED+'こで ひみつの ステージ）',40,bh-24)}}
 
 /* ---------- what's new after an update ---------- */
-const GAME_VER=38,NEWS=[
+const GAME_VER=39,NEWS=[
+ [39,['🍳 りょうり！ ざいりょうを あつめて 10しゅるいの りょうりを つくれるよ（🧺 たべもの →「りょうり」、キッチンを タップでも）','りょうりを ステージで たべると HP が たくさん もどって パワーアップ（⚔こうげき・🛡ダメージはんぶん・👟はやい・💗じわじわかいふく）','カフェは レストランに なって、つくった りょうりを うるよ']],
  [38,['あたらしい なかまが 5人！ ☁️わたあめ（ゆうたいりだつ）・🍿ポップコーン（ぶんしんの じゅつ）・🍄ベニテング（どくの きり）・🍄テングタケ（まどわしの ほうし）・🎃かぼちゃ（つるの かべ）。しゅっぱつ じゅんびで えらべるよ']],
  [37,['はたけ・つり・すいそう！ まちに はたけを おいて やさいを そだてよう。いけで つり、すいそうで さかなを かえるよ','🧺 たべもの：やさい・さかなを たべると なかまの けいけんちに。ステージの「たべる」ボタンで HP かいふく','まちに やおや・さかなや・カフェ！ しなものを ならべると なかまが かいに きて お金が はいるよ']],
  [36,['3D めいろ「けしゴムの めいきゅう」も 🤝 いっしょに あそべるように！ さそった人が 冷蔵庫で えらぶと、みんなで 同じ めいろへ']],
@@ -2730,23 +2731,37 @@ function petTick(g,t,dt,a){const P=a.p||(a.p={x:0,z:0,tx:0,tz:0,w:1+Math.random(
    とれた もの は 🧺 たべもの へ。たべると なかまの けいけんち に なる
    さかなは すいそう で かえる（すいそう 1つに 6ぴき まで）           */
 const FF_CROP={
- potato:{n:'じゃがいも',seed:5,min:2,xp:1,y:3,col:'#c99a5b'},
- tomato:{n:'トマト',seed:8,min:4,xp:2,y:3,col:'#e8413c'},
- corn:{n:'とうもろこし',seed:12,min:6,xp:3,y:2,col:'#f5c21b'},
- pumpkin:{n:'かぼちゃ',seed:20,min:10,xp:5,y:2,col:'#f08a2a'},
- suika:{n:'すいか',seed:30,min:15,xp:10,y:1,col:'#3f9a4a'}};
+ potato:{n:'じゃがいも',seed:5,min:2,xp:1,y:3,hp:10,col:'#c99a5b'},
+ tomato:{n:'トマト',seed:8,min:3,xp:1,y:3,hp:12,col:'#e8413c'},
+ corn:{n:'とうもろこし',seed:12,min:5,xp:2,y:2,hp:15,col:'#f5c21b'},
+ pumpkin:{n:'かぼちゃ',seed:20,min:8,xp:3,y:2,hp:20,col:'#f08a2a'},
+ suika:{n:'すいか',seed:30,min:12,xp:6,y:1,hp:30,col:'#3f9a4a'}};
 const FF_FISH={
- medaka:{n:'メダカ',xp:1,w:26,col:'#c9b88a',cm:[2,4],s:.6},
- kingyo:{n:'きんぎょ',xp:1,w:22,col:'#ff6a3a',cm:[4,9],s:.7},
- funa:{n:'フナ',xp:2,w:18,col:'#9a9a6a',cm:[10,25],s:.9},
- zari:{n:'ザリガニ',xp:2,w:14,col:'#d8402a',cm:[8,12],s:.8,crab:1},
- nijimasu:{n:'ニジマス',xp:3,w:10,col:'#a9bccf',st:'#ff8aa8',cm:[20,40],s:1},
- koi:{n:'コイ',xp:4,w:8,col:'#fffdf6',sp:'#e8413c',cm:[30,60],s:1.1},
- namazu:{n:'ナマズ',xp:5,w:6,col:'#5b5a4a',cm:[30,70],s:1.2,hige:1},
- kinkoi:{n:'きんいろ コイ',xp:12,w:2,col:'#f5c21b',sp:'#fff4b0',cm:[50,80],s:1.2,gold:1},
+ medaka:{n:'メダカ',xp:1,hp:8,w:26,col:'#c9b88a',cm:[2,4],s:.6},
+ kingyo:{n:'きんぎょ',xp:1,hp:8,w:22,col:'#ff6a3a',cm:[4,9],s:.7},
+ funa:{n:'フナ',xp:2,hp:12,w:18,col:'#9a9a6a',cm:[10,25],s:.9},
+ zari:{n:'ザリガニ',xp:2,hp:12,w:14,col:'#d8402a',cm:[8,12],s:.8,crab:1},
+ nijimasu:{n:'ニジマス',xp:3,hp:18,w:10,col:'#a9bccf',st:'#ff8aa8',cm:[20,40],s:1},
+ koi:{n:'コイ',xp:3,hp:20,w:8,col:'#fffdf6',sp:'#e8413c',cm:[30,60],s:1.1},
+ namazu:{n:'ナマズ',xp:4,hp:25,w:6,col:'#5b5a4a',cm:[30,70],s:1.2,hige:1},
+ kinkoi:{n:'きんいろ コイ',xp:10,hp:999,w:2,col:'#f5c21b',sp:'#fff4b0',cm:[50,80],s:1.2,gold:1},
  boot:{n:'ながぐつ',xp:0,w:6,col:'#3d6a3d',junk:1}};
+/* りょうり：need の fish は「さかな（どれでも）」。bf = バフ（atk こうげき↑ / def ダメージ はんぶん / spd はやい / reg じわじわ かいふく） */
+const FF_DISH={
+ fries:{n:'ポテトフライ',need:{potato:3},hp:40,xp:4,bf:['spd'],price:20,ic:'fries',col:'#f5c21b'},
+ tsoup:{n:'トマトスープ',need:{tomato:2,potato:1},hp:50,xp:5,bf:['reg'],price:30,ic:'bowl',col:'#e8413c'},
+ yaki:{n:'やきざかな',need:{fish:2},hp:45,xp:5,bf:['atk'],price:25,ic:'yaki',col:'#c9a06a'},
+ csoup:{n:'コーンスープ',need:{corn:2,potato:1},hp:55,xp:6,bf:['def'],price:40,ic:'bowl',col:'#f5d76e'},
+ burger:{n:'フィッシュバーガー',need:{fish:1,tomato:1,potato:1},hp:65,xp:7,bf:['atk','spd'],price:50,ic:'burger',col:'#d9a066'},
+ pudding:{n:'かぼちゃプリン',need:{pumpkin:1,corn:1},hp:60,xp:8,bf:['reg','def'],price:55,ic:'pudding',col:'#f08a2a'},
+ sushi:{n:'おすし',need:{nijimasu:1,koi:1},hp:80,xp:10,bf:['atk','def'],price:80,ic:'sushi',col:'#ff8aa8'},
+ curry:{n:'ナマズカレー',need:{namazu:1,potato:1,tomato:1},hp:90,xp:12,bf:['atk','spd'],price:95,ic:'curry',col:'#c98a2a'},
+ parfait:{n:'すいかパフェ',need:{suika:1,pumpkin:1},hp:100,xp:15,bf:['def','reg','spd'],price:110,ic:'parfait',col:'#ff6a7a'},
+ gold:{n:'きんいろ ていしょく',need:{kinkoi:1,corn:1,suika:1},hp:999,xp:30,bf:['atk','def','spd','reg'],price:300,ic:'gold',col:'#f5c21b'}};
+const FF_BF={atk:{n:'こうげき↑',i:'⚔',col:'#e8541c'},def:{n:'ダメージ はんぶん',i:'🛡',col:'#4a8ad6'},spd:{n:'はやい',i:'👟',col:'#3fa66a'},reg:{n:'じわじわ かいふく',i:'💗',col:'#e86a9a'}};
+const FF_BFT=25;
 const FF_TANK=6;
-function ffItem(k){return FF_CROP[k]||FF_FISH[k]}
+function ffItem(k){return FF_CROP[k]||FF_FISH[k]||FF_DISH[k]}
 function ffBag(){if(!SAVE.ffBag)SAVE.ffBag={};return SAVE.ffBag}
 function ffAdd(k,n){const b=ffBag();b[k]=(b[k]||0)+n}
 function ffNow(){return Date.now()}
@@ -2757,6 +2772,7 @@ function ffTime(ms){const s=Math.ceil(ms/1000),m=Math.floor(s/60);return m?m+'�
 Object.assign(F3,{farm:{name:'はたけ',p:20,w:2,d:2,col:'#7a4e2d',town:1,note:'たねを まいて やさいを そだてる'}});
 F3.pond.note='タップで つりが できるよ';
 F3.aquarium.note='つった さかなを かえる（6ぴき）';
+F3.kitchen.note='タップで りょうりが できるよ';
 
 /* ----- 3D ----- */
 function ffCropMesh(G,k,st){const d=FF_CROP[k],pos=k==='suika'?[[0,0]]:k==='pumpkin'?[[-.45,0],[.45,0]]:[[-.5,-.55],[.5,-.55],[-.5,0],[.5,0],[-.5,.55],[.5,.55]];
@@ -2802,18 +2818,29 @@ function ffDrawFish(k,x,y,s,t){const d=FF_FISH[k];c.save();c.translate(x,y);c.sc
  if(d.hige){c.strokeStyle='#3d3e46';c.lineWidth=2;c.beginPath();c.moveTo(20,2);c.quadraticCurveTo(30,6,34,16);c.moveTo(20,2);c.quadraticCurveTo(32,-2,36,-8);c.stroke()}
  if(d.gold){c.fillStyle='rgba(255,255,255,.7)';c.beginPath();c.ellipse(-2,-5,8,3,0,0,7);c.fill()}
  c.fillStyle='#1c1a17';c.beginPath();c.arc(13,-3,2.6,0,7);c.fill();c.restore()}
-function ffIcon(k,x,y,s,t){if(FF_CROP[k])ffDrawCrop(k,x,y,s);else ffDrawFish(k,x,y,s,t)}
+function ffIcon(k,x,y,s,t){if(FF_CROP[k])ffDrawCrop(k,x,y,s);else if(FF_DISH[k])ffDrawDish(k,x,y,s,t);else ffDrawFish(k,x,y,s,t)}
+function ffDrawDish(k,x,y,s,t){const d=FF_DISH[k];c.save();c.translate(x,y);c.scale(s,s);c.lineWidth=3;c.strokeStyle='rgba(28,26,23,.5)';const E=(a,b,rx,ry,col)=>{c.fillStyle=col;c.beginPath();c.ellipse(a,b,rx,ry,0,0,7);c.fill();c.stroke()};
+ if(d.ic==='bowl'||d.ic==='curry'){E(0,10,30,10,'#fffdf6');c.fillStyle='#fffdf6';c.beginPath();c.moveTo(-28,0);c.quadraticCurveTo(0,40,28,0);c.closePath();c.fill();c.stroke();E(0,0,28,9,d.col);if(d.ic==='curry'){E(-12,-1,9,5,'#fffdf6');E(9,1,4,3,'#f08a2a');E(16,-2,4,3,'#c99a5b')}else{c.fillStyle='rgba(255,255,255,.7)';c.beginPath();c.arc(-8,-2,3,0,7);c.arc(8,1,2,0,7);c.fill()}
+  c.strokeStyle='rgba(255,255,255,.7)';c.lineWidth=2.5;for(const a of [-8,6]){c.beginPath();c.moveTo(a,-12);c.quadraticCurveTo(a+6,-20,a,-28);c.stroke()}}
+ else if(d.ic==='fries'){c.fillStyle='#f5c21b';for(let i=0;i<6;i++){c.save();c.translate(-12+i*5,-6);c.rotate((i-2.5)*.12);c.fillRect(-2.5,-16,5,22);c.restore()}c.fillStyle='#e8413c';c.beginPath();c.moveTo(-18,-4);c.lineTo(18,-4);c.lineTo(13,24);c.lineTo(-13,24);c.closePath();c.fill();c.stroke();c.fillStyle='#fffdf6';c.beginPath();c.arc(0,10,5,0,7);c.fill()}
+ else if(d.ic==='yaki'){E(0,12,32,9,'#fffdf6');c.save();c.translate(0,2);c.scale(.95,.8);ffDrawFish('funa',0,0,1,0);c.restore();c.strokeStyle='#5b3d22';c.lineWidth=2.5;for(const a of [-8,2,12]){c.beginPath();c.moveTo(a,-7);c.lineTo(a-4,9);c.stroke()}E(22,10,5,3,'#fffdf6')}
+ else if(d.ic==='burger'){E(0,-8,24,14,'#d9a066');c.fillStyle='#3fa66a';c.fillRect(-24,0,48,5);c.fillStyle='#e8413c';c.fillRect(-22,4,44,5);c.fillStyle='#e6b877';c.fillRect(-23,8,46,7);c.fillStyle='#d9a066';c.beginPath();c.roundRect(-23,14,46,9,4);c.fill();c.stroke();c.fillStyle='#fffdf6';for(const [a,b] of [[-8,-14],[4,-16],[12,-10]]){c.beginPath();c.ellipse(a,b,2,1.2,0,0,7);c.fill()}}
+ else if(d.ic==='pudding'){E(0,18,28,7,'#fffdf6');c.fillStyle=d.col;c.beginPath();c.moveTo(-18,16);c.lineTo(-13,-10);c.lineTo(13,-10);c.lineTo(18,16);c.closePath();c.fill();c.stroke();E(0,-10,13,4,'#7a4e2d');c.fillStyle='#fffdf6';c.beginPath();c.arc(0,-16,5,0,7);c.fill();c.fillStyle='#e8413c';c.beginPath();c.arc(0,-22,3,0,7);c.fill()}
+ else if(d.ic==='sushi'){c.fillStyle='#3d6a3d';c.beginPath();c.roundRect(-32,8,64,12,4);c.fill();for(const [a,col] of [[-14,'#ff8aa8'],[14,'#fffdf6']]){c.fillStyle='#fffdf6';c.beginPath();c.roundRect(a-12,-2,24,12,5);c.fill();c.stroke();c.fillStyle=col;c.beginPath();c.roundRect(a-14,-10,28,10,5);c.fill();c.stroke();if(col==='#fffdf6'){c.fillStyle='#e8413c';c.fillRect(a-6,-8,4,6)}}}
+ else if(d.ic==='parfait'){c.fillStyle='rgba(220,240,255,.7)';c.beginPath();c.moveTo(-16,-16);c.lineTo(16,-16);c.lineTo(8,14);c.lineTo(-8,14);c.closePath();c.fill();c.stroke();c.fillStyle='#ff6a7a';c.fillRect(-13,-6,26,8);c.fillStyle='#f08a2a';c.fillRect(-10,2,20,6);c.fillStyle='#fffdf6';c.beginPath();c.arc(0,-18,11,Math.PI,0);c.fill();c.fillStyle='#3f9a4a';c.beginPath();c.moveTo(-6,-24);c.lineTo(10,-24);c.lineTo(2,-36);c.closePath();c.fill();c.fillStyle='#ff4f6a';c.beginPath();c.moveTo(-4,-25);c.lineTo(8,-25);c.lineTo(2,-34);c.closePath();c.fill();c.fillStyle='#c9c3b8';c.fillRect(-3,14,6,8);E(0,24,12,3,'#c9c3b8')}
+ else if(d.ic==='gold'){c.fillStyle='#c0392b';c.beginPath();c.roundRect(-34,-6,68,30,6);c.fill();c.stroke();E(-16,4,11,7,'#fffdf6');c.save();c.translate(10,2);c.scale(.6,.6);ffDrawFish('kinkoi',0,0,1,0);c.restore();E(-16,14,8,3,'#f5c21b');if(t){c.fillStyle='rgba(255,240,150,.9)';for(let i=0;i<4;i++){const a=t*2+i*1.57;c.beginPath();c.arc(Math.cos(a)*34,Math.sin(a)*16-8,2.5,0,7);c.fill()}}}
+ c.restore()}
 
 /* ----- タップで ひらく ----- */
-const FF_TAPK={farm:1,pond:1,aquarium:1,fishswim:1};
+const FF_TAPK={farm:1,pond:1,aquarium:1,fishswim:1,kitchen:1};
 function ffTap(x,y){if(!R3||!H3)return false;let o=null;for(const h of pickAt(x,y,[R3.fr,R3.ct,...R3.furnG.children].filter(Boolean))){const f=h.object.userData.furn;if(f&&FF_TAPK[f.k])o=f;break}if(!o)return false;
- const f=fpOf(o),tx=Math.round(o.x+f.w/2),tz=o.z+f.d;const go=()=>{if(o.k==='farm')ffOpenFarm(o);else if(o.k==='pond')ffOpenFish(o);else ffOpenTank(o)};
+ const f=fpOf(o),tx=Math.round(o.x+f.w/2),tz=o.z+f.d;const go=()=>{if(o.k==='farm')ffOpenFarm(o);else if(o.k==='pond')ffOpenFish(o);else if(o.k==='kitchen')ffOpenBag(1);else ffOpenTank(o)};
  if(P3&&Math.hypot(P3.x-(o.x+f.w/2),P3.z-(o.z+f.d/2))<f.w/2+f.d/2+1.2){go();return true}walkTo(tx,tz,go);return true}
 function ffOpen(m){modal=m;if(typeof held!=='undefined')held.clear();joy=null;SFX.pop()}
 function ffOpenFarm(o){ffOpen({type:'fffarm',o})}
 function ffOpenFish(o){ffOpen({type:'fffish',o,st:'idle',t:0})}
 function ffOpenTank(o){if(!o.fish)o.fish=[];ffOpen({type:'fftank',o})}
-function ffOpenBag(){ffOpen({type:'ffbag',sel:null,msg:null})}
+function ffOpenBag(tab){ffOpen({type:'ffbag',sel:null,msg:null,tab:tab||0})}
 function ffOnSell(o){if(o.fish&&o.fish.length){for(const k of o.fish)ffAdd(k,1);say('すいそうの さかなは 🧺 に うつしたよ')}if(o.crop&&ffStage(o)===3){const d=FF_CROP[o.crop.k];ffAdd(o.crop.k,d.y)}}
 const FF_TANKK={aquarium:1,fishswim:1};
 function ffTanks(){return H3?H3.fu.filter(o=>FF_TANKK[o.k]):[]}
@@ -2890,20 +2917,42 @@ function drawFFTank(){const m=modal,o=m.o,L=o.fish||(o.fish=[]),{bw,bh}=modalFra
   hitPush(x,y,84,56,()=>{if(L.length>=FF_TANK){say('この すいそうは いっぱい（6ぴき まで）');SFX.hurt();return}bag[k]--;L.push(k);saveH3();SFX.coin();say(FF_FISH[k].n+'を いれた！')})});
  c.restore()}
 
+/* ----- 🍳 りょうり ----- */
+function ffFishKs(){const b=ffBag();return Object.keys(FF_FISH).filter(k=>!FF_FISH[k].junk&&b[k]>0).sort((a,c2)=>FF_FISH[a].xp-FF_FISH[c2].xp)}
+function ffHave(k){const b=ffBag();if(k==='fish')return ffFishKs().reduce((a,q)=>a+b[q],0);return b[k]||0}
+function ffCanCook(dk){const nd=FF_DISH[dk].need,b=Object.assign({},ffBag());for(const k in nd){if(k==='fish')continue;if((b[k]||0)<nd[k])return false;b[k]-=nd[k]}if(nd.fish){let n=0;for(const q of Object.keys(FF_FISH))if(!FF_FISH[q].junk)n+=Math.max(0,b[q]||0);if(n<nd.fish)return false}return true}
+function ffCook(dk){if(!ffCanCook(dk)){modal.msg={t:2,text:'ざいりょうが たりないよ'};SFX.hurt();return}const d=FF_DISH[dk],b=ffBag();for(const k in d.need){if(k==='fish')continue;b[k]-=d.need[k]}
+ let n=d.need.fish||0;for(const q of ffFishKs()){const u=Math.min(n,Math.max(0,b[q]));b[q]-=u;n-=u;if(!n)break}
+ ffAdd(dk,1);ffZk('d',dk);saveGame();SFX.fanfare&&SFX.fanfare();modal.msg={t:2.4,text:d.n+' が できた！',up:1};modal.cook={k:dk,t:0}}
+function ffNeedTxt(k){return k==='fish'?'さかな':ffItem(k).n}
+function drawFFCook(m,bw,bh,dt){const ks=Object.keys(FF_DISH);if(m.cook){m.cook.t+=dt;if(m.cook.t>1.4)m.cook=null}
+ ks.forEach((dk,i)=>{const d=FF_DISH[dk],col=i%5,row=Math.floor(i/5),x=36+col*168,y=106+row*214,w=160,h=206,ok=ffCanCook(dk),done=m.cook&&m.cook.k===dk;
+  c.fillStyle=ok?'rgba(232,84,28,.1)':'rgba(107,90,74,.08)';c.beginPath();c.roundRect(x,y,w,h,16);c.fill();if(ok){c.strokeStyle='#e8541c';c.lineWidth=2.5;c.stroke()}
+  const bob=done?Math.abs(Math.sin(m.cook.t*9))*10:0;c.globalAlpha=ok?1:.55;ffIcon(dk,x+w/2,y+38-bob,1.05,clock);c.globalAlpha=1;
+  c.fillStyle='#1c1a17';c.font='900 '+(d.n.length>7?13:15)+'px "Zen Maru Gothic",sans-serif';c.textAlign='center';c.fillText(d.n,x+w/2,y+84);
+  // ざいりょう
+  const nk=Object.keys(d.need);nk.forEach((k,j)=>{const yy=y+92+j*18,hv=ffHave(k),en=hv>=d.need[k];c.textAlign='left';c.font='700 12px "Zen Maru Gothic",sans-serif';c.fillStyle=en?'#2e7d4a':'#c0392b';c.fillText(ffNeedTxt(k)+' ×'+d.need[k]+'（'+hv+'）',x+10,yy+14)});
+  c.fillStyle='#6b5a4a';c.font='900 12px "Zen Maru Gothic",sans-serif';c.textAlign='left';c.fillText('HP +'+(d.hp>=999?'ぜんぶ':d.hp)+'　'+d.bf.map(b=>FF_BF[b].i).join(''),x+10,y+164);
+  pill(x+10,y+170,w-20,30,ok?'つくる':'ざいりょう たりない',()=>ffCook(dk),{bg:ok?'#e8541c':'#b9b3a8',fs:ok?15:12,r:12});
+  const bn=ffBag()[dk]||0;if(bn){c.fillStyle='#1c1a17';c.font='900 13px "Zen Maru Gothic",sans-serif';c.textAlign='right';c.fillText('もち ×'+bn,x+w-8,y+18)}});
+ c.fillStyle='#6b5a4a';c.font='700 13px "Zen Maru Gothic",sans-serif';c.textAlign='left';c.fillText('⚔こうげき↑　🛡ダメージ はんぶん　👟はやい　💗じわじわ かいふく（ステージで たべると '+FF_BFT+'びょう）',40,bh-26)}
+
 /* ----- 🧺 たべもの（たべて けいけんち） ----- */
 function ffEat(k,ch){const bag=ffBag(),d=ffItem(k);if(!(bag[k]>0))return;if(!SAVE.xp)SAVE.xp={};if(charLv(ch)>=LV_MAX){modal.msg={t:2.5,text:CH[ch].name+'は もう Lv.'+LV_MAX+'（いちばん つよい）'};SFX.hurt();return}
  const l0=charLv(ch);bag[k]--;SAVE.xp[ch]=charXp(ch)+d.xp;const l1=charLv(ch);saveGame();
  if(l1>l0){SFX.fanfare();modal.msg={t:3.2,text:'レベルアップ！ '+CH[ch].name+' Lv.'+l1,up:1};banner={t:3,text:'レベルアップ！ Lv.'+l1,sub:CH[ch].name+'の '+(SKILL[ch]?SKILL[ch].name:'わざ')+'が つよくなった！'}}
  else{SFX.heal?SFX.heal():SFX.coin();modal.msg={t:2,text:'もぐもぐ… おいしい！ けいけんち +'+d.xp}}
  modal.eat={ch,t:0};if(!(bag[k]>0))modal.sel=null}
-function drawFFBag(){const m=modal,bag=ffBag(),{bw,bh}=modalFrame('🧺 たべもの','たべると けいけんち。ぼうけんでは ひだりうえの「たべる」で HP かいふく','#3fa66a');const dt=Math.min(.05,Math.max(0,clock-(m.lc===undefined?clock:m.lc)));m.lc=clock;
- const ks=[...Object.keys(FF_CROP),...Object.keys(FF_FISH).filter(k=>!FF_FISH[k].junk)].filter(k=>bag[k]>0);
+function drawFFBag(){const m=modal,bag=ffBag(),{bw,bh}=modalFrame('🧺 たべもの','たべると けいけんち。ぼうけんでは ひだりうえの ボタンで HP かいふく（りょうりは パワーアップも）','#3fa66a');const dt=Math.min(.05,Math.max(0,clock-(m.lc===undefined?clock:m.lc)));m.lc=clock;
+ pill(330,22,130,46,'🧺 たべる',()=>{m.tab=0;SFX.pop()},{bg:m.tab?'#b9b3a8':'#3fa66a',fs:17,r:16});pill(470,22,130,46,'🍳 りょうり',()=>{m.tab=1;SFX.pop()},{bg:m.tab?'#e8541c':'#b9b3a8',fs:17,r:16});
+ if(m.tab){c.fillStyle='#fffdf6';c.fillRect(30,70,bw-60,26);c.fillStyle='#6b5a4a';c.font='700 16px "Zen Maru Gothic",sans-serif';c.textAlign='left';c.fillText('ざいりょうを あつめて りょうりを つくろう。ステージで たべると HP が たくさん もどって、パワーアップ！',38,86);drawFFCook(m,bw,bh,dt);ffMsg(m,bw,bh,dt);c.restore();return}
+ const ks=[...Object.keys(FF_DISH),...Object.keys(FF_CROP),...Object.keys(FF_FISH).filter(k=>!FF_FISH[k].junk)].filter(k=>bag[k]>0);
  if(!ks.length){c.fillStyle='#1c1a17';c.font='900 20px "Zen Maru Gothic",sans-serif';c.textAlign='center';c.fillText('まだ なにも ないよ',bw/2,200);c.font='700 17px "Zen Maru Gothic",sans-serif';c.fillStyle='#6b5a4a';
   c.fillText('「家具を かう」→「🌳 まち」で はたけ や いけ を おいてみよう',bw/2,240);c.fillText('はたけ を タップ → たねを まく ／ いけ を タップ → つり',bw/2,272);c.fillText('とれた もの は ぼうけんに もっていけて、ステージで「たべる」と HP が かいふく するよ',bw/2,304)}
  if(m.sel&&!(bag[m.sel]>0))m.sel=null;if(!m.sel&&ks.length)m.sel=ks[0];
- ks.forEach((k,i)=>{const col=i%8,row=Math.floor(i/8),x=36+col*104,y=112+row*104,sel=m.sel===k,d=ffItem(k);c.fillStyle=sel?'#ffe27a':'rgba(63,166,106,.12)';c.beginPath();c.roundRect(x,y,96,96,16);c.fill();if(sel){c.strokeStyle='#e8541c';c.lineWidth=4;c.stroke()}
-  ffIcon(k,x+48,y+40,FF_FISH[k]?.85:.95,sel?clock:0);c.fillStyle='#1c1a17';c.font='900 13px "Zen Maru Gothic",sans-serif';c.textAlign='center';c.fillText(d.n,x+48,y+80);c.textAlign='right';c.font='900 15px "Zen Maru Gothic",sans-serif';c.fillText('×'+bag[k],x+90,y+20);hitPush(x,y,96,96,()=>{m.sel=k;SFX.pop()})});
- if(m.sel){const d=ffItem(m.sel),cy=330;c.textAlign='left';c.fillStyle='#1c1a17';c.font='900 18px "Zen Maru Gothic",sans-serif';c.fillText(d.n+'（けいけんち +'+d.xp+'）を だれが たべる？',40,cy);
+ ks.slice(0,16).forEach((k,i)=>{const col=i%8,row=Math.floor(i/8),x=36+col*104,y=112+row*100,sel=m.sel===k,d=ffItem(k);c.fillStyle=sel?'#ffe27a':'rgba(63,166,106,.12)';c.beginPath();c.roundRect(x,y,96,92,16);c.fill();if(sel){c.strokeStyle='#e8541c';c.lineWidth=4;c.stroke()}
+  ffIcon(k,x+48,y+40,FF_FISH[k]?.85:.95,sel?clock:0);c.fillStyle='#1c1a17';c.font='900 '+(d.n.length>6?11:13)+'px "Zen Maru Gothic",sans-serif';c.textAlign='center';c.fillText(d.n,x+48,y+80);c.textAlign='right';c.font='900 15px "Zen Maru Gothic",sans-serif';c.fillText('×'+bag[k],x+90,y+20);hitPush(x,y,96,92,()=>{m.sel=k;SFX.pop()})});
+ if(m.sel){const d=ffItem(m.sel),cy=ks.length>8?330:240;c.textAlign='left';c.fillStyle='#1c1a17';c.font='900 18px "Zen Maru Gothic",sans-serif';c.fillText(d.n+'（けいけんち +'+d.xp+'）を だれが たべる？',40,cy);
   const chs=ALLCH.filter(k=>SAVE.chars.includes(k)),n=chs.length,cw=Math.min(96,(bw-72)/Math.max(1,n));
   chs.forEach((k,i)=>{const x=36+i*cw,y=cy+14,w=cw-8,h=176,lv=charLv(k),nx=lvNext(k),eat=m.eat&&m.eat.ch===k?m.eat:null;c.fillStyle='rgba(63,166,106,.1)';c.beginPath();c.roundRect(x,y,w,h,14);c.fill();
    const jump=eat?Math.abs(Math.sin(eat.t*10))*14*Math.max(0,1-eat.t):0;c.save();c.translate(x+w/2,y+96-jump);const s=Math.min(.36,w/220);c.scale(s,s);c.translate(0,-(CH[k].hh+34));drawChar(c,k,eat?clock:0,-1,1,true);c.restore();
@@ -2911,8 +2960,9 @@ function drawFFBag(){const m=modal,bag=ffBag(),{bw,bh}=modalFrame('🧺 たべ�
    const p=nx?Math.min(1,(charXp(k)-(lv>1?LV_XP[lv-1]:0))/(nx-(lv>1?LV_XP[lv-1]:0))):1;c.fillStyle='#e6ddcc';c.beginPath();c.roundRect(x+8,y+146,w-16,12,6);c.fill();c.fillStyle=nx?'#3fa66a':'#f5c21b';c.beginPath();c.roundRect(x+8,y+146,Math.max(12,(w-16)*p),12,6);c.fill();
    c.fillStyle='#6b5a4a';c.font='700 11px "Zen Maru Gothic",sans-serif';c.fillText(nx?'あと '+(nx-charXp(k)):'MAX',x+w/2,y+172);hitPush(x,y,w,h,()=>ffEat(m.sel,k))})}
  if(m.eat){m.eat.t+=dt;if(m.eat.t>1.2)m.eat=null}
- if(m.msg){m.msg.t-=dt;c.globalAlpha=Math.max(0,Math.min(1,m.msg.t*3));c.font='900 22px "Zen Maru Gothic",sans-serif';const w=c.measureText(m.msg.text).width+50;c.fillStyle=m.msg.up?'#e8541c':'rgba(28,26,23,.86)';c.beginPath();c.roundRect(bw/2-w/2,bh-62,w,42,21);c.fill();c.fillStyle='#fff';c.textAlign='center';c.fillText(m.msg.text,bw/2,bh-34);c.globalAlpha=1;if(m.msg.t<=0)m.msg=null}
+ ffMsg(m,bw,bh,dt);
  c.restore()}
+function ffMsg(m,bw,bh,dt){if(m.msg){m.msg.t-=dt;c.globalAlpha=Math.max(0,Math.min(1,m.msg.t*3));c.font='900 22px "Zen Maru Gothic",sans-serif';const w=c.measureText(m.msg.text).width+50;c.fillStyle=m.msg.up?'#e8541c':'rgba(28,26,23,.86)';c.beginPath();c.roundRect(bw/2-w/2,bh-62,w,42,21);c.fill();c.fillStyle='#fff';c.textAlign='center';c.fillText(m.msg.text,bw/2,bh-34);c.globalAlpha=1;if(m.msg.t<=0)m.msg=null}}
 
 /* ----- 拠点の 画面に つなぐ ----- */
 function ffUI(){if(!R3||!H3)return;
@@ -2922,36 +2972,47 @@ function ffUI(){if(!R3||!H3)return;
   const bag=ffBag(),n=Object.keys(bag).reduce((a,k)=>a+(bag[k]>0&&!(FF_FISH[k]&&FF_FISH[k].junk)?bag[k]:0),0);
   pill(W-196,396,176,44,'🧺 たべもの'+(n?' '+n:''),ffOpenBag,{bg:'#7a9a3a',fs:17})}
  if(!modal)return;const t=modal.type;if(t==='fffarm')drawFFFarm();else if(t==='fffish')drawFFFish();else if(t==='fftank')drawFFTank();else if(t==='ffbag')drawFFBag()}
-/* ----- ステージで たべて かいふく ----- */
-const FF_HEAL={potato:15,tomato:20,corn:25,pumpkin:35,suika:60,medaka:10,kingyo:10,funa:20,zari:20,nijimasu:30,koi:35,namazu:45,kinkoi:999};
-let ffCd=0,ffPop=null;
-function ffHealKs(){const b=ffBag();return Object.keys(FF_HEAL).filter(k=>b[k]>0)}
+/* ----- ステージで たべて かいふく ＋ バフ ----- */
+let ffCd=0,ffPop=null,ffSel=null,ffLc;
+function ffHp(k){const d=ffItem(k);return d&&d.hp||0}
+function ffHealKs(){const b=ffBag();return [...Object.keys(FF_DISH),...Object.keys(FF_CROP),...Object.keys(FF_FISH)].filter(k=>b[k]>0&&ffHp(k)>0)}
 function ffHealN(){const b=ffBag();return ffHealKs().reduce((a,k)=>a+b[k],0)}
-function ffHealPick(){const ks=ffHealKs();if(!ks.length)return null;const miss=P.maxHp-P.hp;ks.sort((a,b)=>FF_HEAL[a]-FF_HEAL[b]);return ks.find(k=>FF_HEAL[k]>=miss)||ks[ks.length-1]}
-function ffStageEat(){if(state!=='play'||!P||!(P.hp>0)||P.downT>0||P.dn>0)return;if(ffCd>0)return;if(P.hp>=P.maxHp){ffPop={t:1.4,text:'HP は まんたん！'};return}const k=ffHealPick();if(!k)return;
- const n=Math.min(P.maxHp-P.hp,FF_HEAL[k]);ffBag()[k]--;P.hp+=n;ffCd=1.2;saveGame();SFX.heal?SFX.heal():SFX.coin();ffPop={t:1.6,text:ffItem(k).n+' もぐもぐ HP +'+n,heal:1};
- if(!(P.z!==undefined&&window.__dg&&__dg.D.on)&&typeof nums!=='undefined')nums.push({x:P.x,y:P.y-150,v:'+'+n,t:0,heal:1})}
-function ffStageBtn(){if(state!=='play'||modal||!P||!(P.hp>0))return;const n=ffHealN();if(!n)return;const dt=Math.min(.05,Math.max(0,clock-(ffStageBtn.lc===undefined?clock:ffStageBtn.lc)));ffStageBtn.lc=clock;ffCd=Math.max(0,ffCd-dt);
- const k=ffHealPick(),x=20,y=Math.min(H-150,186),w=150,h=52,full=P.hp>=P.maxHp;
- UIT={ox:0,oy:0,u:1};pill(x,y,w,h,'',ffStageEat,{bg:full||ffCd>0?'rgba(60,58,70,.75)':'#3fa66a',r:18});ffIcon(k,x+30,y+h/2,FF_FISH[k]?.55:.62,0);c.fillStyle='#fff';c.font='900 16px "Zen Maru Gothic",sans-serif';c.textAlign='left';c.fillText('たべる',x+58,y+22);c.font='900 13px "Zen Maru Gothic",sans-serif';c.fillText('のこり '+n+'こ',x+58,y+42);
- if(ffPop){ffPop.t-=dt;c.globalAlpha=Math.max(0,Math.min(1,ffPop.t*3));c.font='900 16px "Zen Maru Gothic",sans-serif';const tw=c.measureText(ffPop.text).width+28;c.fillStyle=ffPop.heal?'rgba(40,120,70,.9)':'rgba(28,26,23,.85)';c.beginPath();c.roundRect(x+w+8,y+8,tw,36,18);c.fill();c.fillStyle='#fff';c.fillText(ffPop.text,x+w+22,y+32);c.globalAlpha=1;if(ffPop.t<=0)ffPop=null}}
+function ffHealPick(){const ks=ffHealKs();if(!ks.length)return null;if(ffSel&&ks.includes(ffSel))return ffSel;ffSel=null;const miss=P.maxHp-P.hp;const raw=ks.filter(k=>!FF_DISH[k]).sort((a,b)=>ffHp(a)-ffHp(b));const pool=raw.length?raw:ks.slice().sort((a,b)=>ffHp(a)-ffHp(b));return pool.find(k=>ffHp(k)>=miss)||pool[pool.length-1]}
+function ffNextSel(){const ks=ffHealKs();if(!ks.length)return;const i=ffSel?ks.indexOf(ffSel):-1;ffSel=i+1<ks.length?ks[i+1]:null;SFX.pop();ffPop={t:1.2,text:ffSel?ffItem(ffSel).n+' を えらんだ':'おまかせ（ちょうどいい ものを たべる）'}}
+function ffAtk(){return P&&P.ffAtk>0?1.3:1}
+function ffSpdX(){return P&&P.ffSpd>0?1.25:1}
+function ffBuffTick(dt){if(!P)return;if(P.ffAtk>0)P.ffAtk-=dt;if(P.ffSpd>0)P.ffSpd-=dt;if(P.ffReg>0){P.ffReg-=dt;if(P.hp>0&&P.hp<P.maxHp)P.hp=Math.min(P.maxHp,P.hp+3*dt)}}
+function ffStageEat(){if(state!=='play'||!P||!(P.hp>0)||P.downT>0||P.dn>0)return;if(ffCd>0)return;const k=ffHealPick();if(!k)return;const d=ffItem(k),bf=d.bf||[];
+ if(P.hp>=P.maxHp&&!bf.length){ffPop={t:1.4,text:'HP は まんたん！'};return}
+ const n=Math.min(P.maxHp-P.hp,d.hp);ffBag()[k]--;P.hp+=n;ffCd=1.2;
+ for(const b of bf){if(b==='atk')P.ffAtk=FF_BFT;else if(b==='spd')P.ffSpd=FF_BFT;else if(b==='reg')P.ffReg=FF_BFT;else if(b==='def')P.halfT=Math.max(P.halfT||0,FF_BFT)}
+ saveGame();SFX.heal?SFX.heal():SFX.coin();if(bf.length&&SFX.fanfare)SFX.fanfare();ffPop={t:2,text:d.n+' もぐもぐ'+(n>0?' HP +'+Math.round(n):'')+(bf.length?'　'+bf.map(b=>FF_BF[b].i+FF_BF[b].n).join(' '):''),heal:1};
+ if(!(P.z!==undefined&&window.__dg&&__dg.D.on)&&typeof nums!=='undefined'&&n>0)nums.push({x:P.x,y:P.y-150,v:'+'+Math.round(n),t:0,heal:1})}
+function ffStageBtn(){if(!P)return;const dt=Math.min(.05,Math.max(0,clock-(ffLc===undefined?clock:ffLc)));ffLc=clock;if(state==='play'&&!modal)ffBuffTick(dt);ffCd=Math.max(0,ffCd-dt);
+ if(state!=='play'||modal||!(P.hp>0))return;UIT={ox:0,oy:0,u:1};const x=20,y=Math.min(H-150,186),n=ffHealN();
+ if(n){const k=ffHealPick(),w=170,h=52,d=ffItem(k),full=P.hp>=P.maxHp&&!(d.bf&&d.bf.length);
+  pill(x,y,w,h,'',ffStageEat,{bg:full||ffCd>0?'rgba(60,58,70,.75)':FF_DISH[k]?'#e8541c':'#3fa66a',r:18});ffIcon(k,x+30,y+h/2,FF_FISH[k]?.55:FF_DISH[k]?.55:.62,0);c.fillStyle='#fff';c.textAlign='left';c.font='900 '+(d.n.length>6?12:15)+'px "Zen Maru Gothic",sans-serif';c.fillText(d.n,x+58,y+22);c.font='900 12px "Zen Maru Gothic",sans-serif';c.fillText('たべる（'+(ffBag()[k])+'）／ぜんぶ '+n,x+58,y+42);
+  pill(x+w+6,y+6,40,40,'⇄',ffNextSel,{bg:'rgba(60,58,70,.8)',fs:18,r:14})}
+ // バフの しるし
+ let bx=x;const by=y+(n?60:0);for(const [b,v] of [['atk',P.ffAtk],['def',P.halfT],['spd',P.ffSpd],['reg',P.ffReg]]){if(!(v>0))continue;c.fillStyle='rgba(20,18,40,.7)';c.beginPath();c.roundRect(bx,by,58,28,14);c.fill();c.fillStyle=FF_BF[b].col;c.beginPath();c.roundRect(bx+2,by+2,Math.max(10,54*Math.min(1,v/FF_BFT)),24,12);c.fill();c.fillStyle='#fff';c.font='900 13px "Zen Maru Gothic",sans-serif';c.textAlign='center';c.fillText(FF_BF[b].i+Math.ceil(v),bx+29,by+19);bx+=62}
+ if(ffPop){ffPop.t-=dt;c.globalAlpha=Math.max(0,Math.min(1,ffPop.t*3));c.font='900 15px "Zen Maru Gothic",sans-serif';const tw=c.measureText(ffPop.text).width+28,px=x+(n?222:0);c.fillStyle=ffPop.heal?'rgba(40,120,70,.9)':'rgba(28,26,23,.85)';c.beginPath();c.roundRect(px,y+8,tw,36,18);c.fill();c.fillStyle='#fff';c.textAlign='left';c.fillText(ffPop.text,px+14,y+32);c.globalAlpha=1;if(ffPop.t<=0)ffPop=null}}
 /*FARM_FISH_END*/
 /*TOWN_LIFE_1208*/
 /* ---------- まちの おみせ（town_life.js, 12-08） ----------
-   やおや・さかなや・カフェ（まちの 家具）。🧺 の やさい・さかなを たなに ならべると、
+   やおや・さかなや・レストラン（まちの 家具。レストランの キーは むかしの まま tlcafe）。🧺 の やさい・さかなを たなに ならべると、
    なかま（residents）が まちを あるいて かいに くる → お金が はいる。
    はたけ・つり（farm_fish.js）が さきに はいっている ことが ひつよう。
    ともだちの いえに あそびに いっている あいだ（VS.on）は なにも しない。        */
 const TL_SHOP={
  tlyaoya:{n:'やおや',col:'#3fa66a',aw:['#3fa66a','#fffdf6'],stay:1.6,mult:1,sub:'はたけで とれた やさいを うるよ',none:'はたけで やさいを そだてて しゅうかく しよう'},
  tlsakana:{n:'さかなや',col:'#2f6fd6',aw:['#2f6fd6','#fffdf6'],stay:1.6,mult:1,sub:'つった さかなを うるよ',none:'いけで さかなを つってこよう'},
- tlcafe:{n:'カフェ',col:'#c0702a',aw:['#e86a9a','#fffdf6'],stay:4.5,mult:1.5,sub:'やさいや さかなで りょうりを つくって だすよ（たかく うれる）',none:'やさいか さかなを とってこよう'}};
+ tlcafe:{n:'レストラン',col:'#c0702a',aw:['#e86a9a','#fffdf6'],stay:4.5,mult:1,sub:'🍳 りょうりで つくった りょうりを だすよ（たかく うれる）',none:'🧺 たべもの →「🍳 りょうり」で りょうりを つくろう'}};
 const TL_PRICE={potato:3,tomato:5,corn:9,pumpkin:16,suika:45,medaka:3,kingyo:4,funa:8,zari:6,nijimasu:14,koi:22,namazu:28,kinkoi:80};
 const TL_DISH={potato:'ポテトフライ',tomato:'トマトジュース',corn:'コーンスープ',pumpkin:'かぼちゃプリン',suika:'すいかジュース'};
 const TL_MAX=30;
-function tlOk(sk,k){const crop=!!FF_CROP[k],fish=!!(FF_FISH[k]&&!FF_FISH[k].junk);return sk==='tlyaoya'?crop:sk==='tlsakana'?fish:(crop||fish)}
-function tlName(sk,k){const d=ffItem(k);if(sk!=='tlcafe')return d?d.n:k;return TL_DISH[k]||(FF_FISH[k]?(d.n+'サンド'):k)}
-function tlPrice(sk,k){const d=ffItem(k);const b=TL_PRICE[k]||(d?Math.max(2,(d.xp||1)*3):3);return Math.round(b*TL_SHOP[sk].mult)}
+function tlOk(sk,k){const crop=!!FF_CROP[k],fish=!!(FF_FISH[k]&&!FF_FISH[k].junk);return sk==='tlyaoya'?crop:sk==='tlsakana'?fish:!!FF_DISH[k]}
+function tlName(sk,k){const d=ffItem(k);return d?d.n:k}
+function tlPrice(sk,k){const d=ffItem(k);if(FF_DISH[k])return FF_DISH[k].price;const b=TL_PRICE[k]||(d?Math.max(2,(d.xp||1)*3):3);return Math.round(b*TL_SHOP[sk].mult)}
 function tlStockN(o){let n=0;for(const k in (o.stock||{}))n+=o.stock[k];return n}
 function tlShops(){return H3?H3.fu.filter(o=>TL_SHOP[o.k]):[]}
 function tlVisiting(){return !!(window.VS&&VS.on)}
@@ -2959,7 +3020,7 @@ function tlVisiting(){return !!(window.VS&&VS.on)}
 Object.assign(F3,{
  tlyaoya:{name:'やおや',p:120,w:3,d:2,col:'#3fa66a',town:1,note:'やさいを ならべると なかまが かいに くる'},
  tlsakana:{name:'さかなや',p:120,w:3,d:2,col:'#2f6fd6',town:1,note:'さかなを ならべると なかまが かいに くる'},
- tlcafe:{name:'カフェ',p:180,w:3,d:2,col:'#e86a9a',town:1,note:'やさい・さかなを りょうりして たかく うる'}});
+ tlcafe:{name:'レストラン',p:180,w:3,d:2,col:'#e86a9a',town:1,note:'つくった りょうりを たかく うる'}});
 
 /* ----- 3D ----- */
 function tlSignMat(sk){return kmat('tlsign'+sk,()=>new THREE.MeshStandardMaterial({roughness:1,map:canvasTex(256,80,(g,w,h)=>{const s=TL_SHOP[sk];g.fillStyle='#fffdf6';g.fillRect(0,0,w,h);g.strokeStyle=s.col;g.lineWidth=8;g.strokeRect(4,4,w-8,h-8);g.fillStyle=s.col;g.font='900 46px "Zen Maru Gothic",sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(s.n,w/2,h/2+3)})}))}
@@ -3476,7 +3537,7 @@ function hitChests(){/* たからばこは ちかづくと あく（ステージ
 
 /* ---------- ダメージ ---------- */
 function hitE(e,a,dx,dz,fromShot){if(e.dead)return;
- if(petIs('dog')&&!a.petd)a=Object.assign({},a,{dmg:Math.round(a.dmg*1.2),petd:1});
+ if(!a.petd&&(petIs('dog')||ffAtk()>1))a=Object.assign({},a,{dmg:Math.round(a.dmg*(petIs('dog')?1.2:1)*ffAtk()),petd:1});
  e.hp-=a.dmg;e.flash=.12;
  if(e.boss){e.squash=.15}else{const kb=Math.abs(a.kb)*U*1.3;e.vx=dx*kb;e.vz=dz*kb;if(!e.fly){e.vy=Math.min(9,(a.lift||0)*U*1.05);e.air=1}e.stun=.45;e.windup=0;e.lunge=0;e.roll=0;e.spin=0;e.squash=.25}
  stop=Math.max(stop,a.stop||0);shake=Math.max(shake,a.shake||0);combo++;comboT=1.6;
@@ -3672,7 +3733,7 @@ function updDun(dt){
  P.slideCd-=dt;P.stepT-=dt;P.inv-=dt;P.recoil=Math.max(0,P.recoil-dt*6);P.landSq=Math.max(0,(P.landSq||0)-dt);
  if(s.m&&!P.pcan&&!(P.roll>0)&&!P.diving){P.dirx=s.x;P.dirz=s.z;if(!(atk&&!atk.a.spin))setFace(s.x,s.z)}
  if(P.slide>0){P.slide-=dt;const k=Math.max(0,P.slide/.42);const v=4+7*k;P.vx=P.sdx*v;P.vz=P.sdz*v;if(Rn()<.6)D.fx.push(Object.assign(fp(P.x-P.sdx*.4,P.y+.05,P.z-P.sdz*.4,'#cfc6b8',1),{vy:1.2}))}
- else if(!P.pcan&&!(P.roll>0)&&!P.diving){const spd=(P.st.spd||340)*spdX()*U*(busy?.35:atk&&atk.a.spin?.7:1)*(P.slam?.2:1);const tx=s.x*s.m*spd,tz=s.z*s.m*spd,k=Math.min(1,dt*(P.onGround?14:6));P.vx+=(tx-P.vx)*k;P.vz+=(tz-P.vz)*k}
+ else if(!P.pcan&&!(P.roll>0)&&!P.diving){const spd=(P.st.spd||340)*spdX()*ffSpdX()*U*(busy?.35:atk&&atk.a.spin?.7:1)*(P.slam?.2:1);const tx=s.x*s.m*spd,tz=s.z*s.m*spd,k=Math.min(1,dt*(P.onGround?14:6));P.vx+=(tx-P.vx)*k;P.vz+=(tz-P.vz)*k}
  updSkill3(dt);updPcan3(dt);if(P.roll>0||P.diving||P.pound===2)P.atk=null;
  // たて
  const gh0=gH(P.x,P.z);
