@@ -1,7 +1,7 @@
 <!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="tabemono-build" content="20261208-0940">
+<meta name="tabemono-build" content="20261208-1008">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
@@ -12,8 +12,8 @@
 <link rel="icon" type="image/png" href="icon-192.png">
 <script src="lib/firebase-app-compat.js"></script>
 <script src="lib/firebase-database-compat.js"></script>
-<script src="firebase-config.js?v=20261208-0940"></script>
-<script src="fb-shim.js?v=20261208-0940"></script>
+<script src="firebase-config.js?v=20261208-1008"></script>
+<script src="fb-shim.js?v=20261208-1008"></script>
 <title>たべもの探検隊</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -2618,7 +2618,7 @@ function ffDrawFish(k,x,y,s,t){const d=FF_FISH[k];c.save();c.translate(x,y);c.sc
 function ffIcon(k,x,y,s,t){if(FF_CROP[k])ffDrawCrop(k,x,y,s);else ffDrawFish(k,x,y,s,t)}
 
 /* ----- タップで ひらく ----- */
-const FF_TAPK={farm:1,pond:1,aquarium:1};
+const FF_TAPK={farm:1,pond:1,aquarium:1,fishswim:1};
 function ffTap(x,y){if(!R3||!H3)return false;let o=null;for(const h of pickAt(x,y,[R3.fr,R3.ct,...R3.furnG.children].filter(Boolean))){const f=h.object.userData.furn;if(f&&FF_TAPK[f.k])o=f;break}if(!o)return false;
  const f=fpOf(o),tx=Math.round(o.x+f.w/2),tz=o.z+f.d;const go=()=>{if(o.k==='farm')ffOpenFarm(o);else if(o.k==='pond')ffOpenFish(o);else ffOpenTank(o)};
  if(P3&&Math.hypot(P3.x-(o.x+f.w/2),P3.z-(o.z+f.d/2))<f.w/2+f.d/2+1.2){go();return true}walkTo(tx,tz,go);return true}
@@ -2628,7 +2628,9 @@ function ffOpenFish(o){ffOpen({type:'fffish',o,st:'idle',t:0})}
 function ffOpenTank(o){if(!o.fish)o.fish=[];ffOpen({type:'fftank',o})}
 function ffOpenBag(){ffOpen({type:'ffbag',sel:null,msg:null})}
 function ffOnSell(o){if(o.fish&&o.fish.length){for(const k of o.fish)ffAdd(k,1);say('すいそうの さかなは 🧺 に うつしたよ')}if(o.crop&&ffStage(o)===3){const d=FF_CROP[o.crop.k];ffAdd(o.crop.k,d.y)}}
-function ffTanks(){return H3?H3.fu.filter(o=>o.k==='aquarium'):[]}
+const FF_TANKK={aquarium:1,fishswim:1};
+function ffTanks(){return H3?H3.fu.filter(o=>FF_TANKK[o.k]):[]}
+{const A=ANIM.fishswim;if(A&&!A.ff){const mk0=A.mk,tk0=A.tick;A.ff=1;A.mk=function(g){mk0.call(this,g);const fg=new THREE.Group();g.add(fg);g.userData.fg=fg};A.tick=function(g,t,dt,a){tk0.call(this,g,t,dt,a);ANIM.aquarium.tick(g,t,dt,a)}}}
 function ffTankRoom(){return ffTanks().find(o=>(o.fish||[]).length<FF_TANK)}
 
 /* ----- はたけ ----- */
