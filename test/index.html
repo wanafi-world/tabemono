@@ -1,7 +1,7 @@
 <!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="tabemono-build" content="t20261208-0934">
+<meta name="tabemono-build" content="t20261208-0945">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
@@ -12,9 +12,9 @@
 <link rel="icon" type="image/png" href="../icon-192.png">
 <script src="../lib/firebase-app-compat.js"></script>
 <script src="../lib/firebase-database-compat.js"></script>
-<script src="../firebase-config.js?v=t20261208-0934"></script>
+<script src="../firebase-config.js?v=t20261208-0945"></script>
 <script>window.TB_CFG={prefix:"tabemonot",cloud:"t",room:"room_t",seedFrom:"tabemono"}</script>
-<script src="../fb-shim.js?v=t20261208-0934"></script>
+<script src="../fb-shim.js?v=t20261208-0945"></script>
 <title>たべもの探検隊 テスト版</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -507,7 +507,7 @@ function genBoss(){
  const b={k:'boss',isBoss:1,x:(WW-9)*T,y:fy,vx:0,vy:0,face:-1,hp:Math.round(720*(SAVE.cleared[stageId]?1.2:1)),max:0,flash:0,stun:0,windup:0,lunge:0,t:0,onGround:true,w:150,h:230,squash:0,st:'intro',tm:2.2,open:.3,ph:1};b.max=b.hp;enemies.push(b);
  visited=new Set(['0,0']);
  return{sx:6*T,sy:fy}}
-function hurtPlayer(d,dir){if(P.inv>0||P.slide>0||P.roll>0||state!=='play')return false;
+function hurtPlayer(d,dir){if(P.ghost||P.inv>0||P.slide>0||P.roll>0||state!=='play')return false;
  if(P.shield>0&&dir===-P.face){P.inv=.25;SFX.kon();shake=Math.max(shake,6);for(let i=0;i<10;i++)parts.push(Object.assign(part(P.x+P.face*50,P.y-60,'#fff',500,2),{spark:1,life:.25}));return false}
  if(petIs('turtle'))d=Math.max(1,Math.round(d*.75));d=chocoHalf(d);dropSkewer();P.cling=null;P.hp=Math.max(0,P.hp-d);P.inv=.9;P.vx=dir*420*P.st.kb;P.vy=-300*P.st.kb;shake=Math.max(shake,10);SFX.hurt();puff(P.x,P.y-60,'#fbf8f2',10,300);nums.push({x:P.x,y:P.y-120,v:'-'+d,t:0,hurt:1});return true}
 function bossTouch(e,d){if(ov({x:e.x-e.w*.4,y:e.y-e.h*.9,w:e.w*.8,h:e.h*.9},{x:P.x-22,y:P.y-100,w:44,h:100}))hurtPlayer(d,Math.sign(P.x-e.x)||1)}
@@ -650,7 +650,8 @@ SKILL.donut={name:'あなあきレーザー',cd:7,col:'#e0569a'};
 SKILL.cake={name:'いちごミサイル',cd:9,col:'#e8413c'};
 CROWN_Y.donut=-60;CROWN_Y.cake=-72;
 const NEWCH=['donut','cake'];
-function ensureNewChars(){if(!SAVE.chars)return;if(SAVE.gotDC)return;for(const k of NEWCH)if(!SAVE.chars.includes(k))SAVE.chars.push(k);SAVE.gotDC=1;try{saveGame()}catch(e){}}
+function ensureNewChars(){if(!SAVE.chars)return;let ch=0;if(!SAVE.gotDC){for(const k of ['donut','cake','choco'])if(!SAVE.chars.includes(k))SAVE.chars.push(k);SAVE.gotDC=1;ch=1}
+ if(!SAVE.gotW){if(!SAVE.chars.includes('wata'))SAVE.chars.push('wata');SAVE.gotW=1;ch=1}if(ch)try{saveGame()}catch(e){}}
 function cakeN(){if(!P||P.ch!=='cake'||!(P.skCd>0))return 5;const cd=SKILL.cake.cd*(1-.07*(charLv('cake')-1));return Math.floor(5*(1-P.skCd/cd))}
 function spdX(){return P&&P.ch==='donut'?1+.35*Math.min(1,P.dnut||0):1}
 const SFXX={
@@ -658,6 +659,8 @@ const SFXX={
  lzTick(){if(!AC)return;const t=AC.currentTime;tone(t,.06,'square',1100+Math.random()*300,700,.04)},
  launch(i){if(!AC)return;const t=AC.currentTime+i*.07;tone(t,.12,'triangle',500+i*90,1300+i*120,.14);noise(t,.1,'highpass',2000,5000,.08)},
  pop(){if(!AC)return;const t=AC.currentTime;tone(t,.18,'sine',700,160,.22);noise(t,.15,'lowpass',3000,300,.2)},
+ ghost(){if(!AC)return;const t=AC.currentTime;tone(t,.7,'sine',260,880,.16);tone(t+.1,.8,'triangle',520,1320,.07);noise(t,.6,'bandpass',800,3000,.08,3)},
+ back(){if(!AC)return;const t=AC.currentTime;tone(t,.4,'sine',1100,240,.18);noise(t,.2,'lowpass',2000,200,.2)},
  zushin(){if(!AC)return;const t=AC.currentTime;tone(t,.35,'sine',110,40,.4);noise(t,.25,'lowpass',600,80,.3)}};
 
 /* ---------- 2D（ステージ） ---------- */
@@ -666,6 +669,7 @@ function angTo(a,b,m){let d=b-a;while(d>Math.PI)d-=6.2832;while(d<-Math.PI)d+=6.
 function cakeTargets(arr,cx,cy,far,isBoss,pos){const al=arr.filter(e=>!e.dead);const b=al.find(e=>isBoss(e)&&Math.hypot(pos(e).x-cx,pos(e).y-cy)<far*1.4);if(b)return[b,b,b,b,b];
  const L=al.map(e=>[e,Math.hypot(pos(e).x-cx,pos(e).y-cy)]).filter(q=>q[1]<far).sort((a,b)=>a[1]-b[1]).map(q=>q[0]);if(!L.length)return[];const r=[];for(let i=0;i<5;i++)r.push(L[i%L.length]);return r}
 function extSkill(k){const pw=P.skP||1,lv=charLv(k),dur=1+.12*(lv-1);
+ if(k==='wata'){ghostStart();return}
  if(k==='choco'){chocoSkill(false);for(let i=0;i<30;i++)parts.push(Object.assign(part(P.x+(R()-.5)*300,P.y-500,i%2?'#6b3a1f':'#4a2a18',200),{vy:600+R()*300}));return}
  if(k==='donut'){P.laser=1.3*dur;P.lzT=0;P.lzTick=0;P.lzAng=aimAng();SFXX.laser();shake=Math.max(shake,8);const o=holePos();waves.push({x:o.x,y:o.y,r:10,max:120,life:.3,col:'#ff8fbf'});return}
  if(k==='cake'){const top=P.y-(CH.cake.hh+34+50)*K;const tg=cakeTargets(enemies,P.x,P.y-60,1300,e=>e.isBoss,e=>({x:e.x,y:e.y-e.h/2}));
@@ -676,7 +680,8 @@ function cakeLand(){if(P.ch!=='cake'||!((P.airT||0)>.28))return;const pw=P.skP||
  waves.push({x:P.x,y:P.y-4,r:10,max:260,life:.4,col:'#fff3d6',flat:1});for(let i=0;i<18;i++)parts.push(Object.assign(part(P.x+(R()-.5)*160,P.y-4,i%2?'#fffaf2':'#f3cf8e',300),{vy:-200-R()*300}));
  for(const e of enemies)if(!e.dead&&!e.isBoss&&Math.abs(e.x-P.x)<260&&Math.abs(e.y-P.y)<140){damage(e,{dmg:Math.round(3*pw),kb:140,lift:320,stop:.01,shake:2},Math.sign(e.x-P.x)||P.face);if(!e.dead)e.stun=Math.max(e.stun||0,1)}}
 function updCharExt(dt){if(!P)return;
- if(P.halfT>0)P.halfT-=dt;if(P.fondue>0)P.fondue-=dt;chocoTick(dt);
+ if(P.halfT>0)P.halfT-=dt;if(P.fondue>0)P.fondue-=dt;chocoTick(dt);fluffTick(dt);
+ if(P.ghost){P.ghost.t-=dt;if(P.ghost.t<=0)ghostBack()}
  if(P.ch==='donut'){const fast=P.onGround&&Math.abs(P.vx)>P.st.spd*.7;P.dnut=fast?Math.min(1.2,(P.dnut||0)+dt/1.3):Math.max(0,(P.dnut||0)-dt*(Math.abs(P.vx)<120?3:.6));
   if(P.dnut>.6&&P.onGround&&R()<.5)parts.push(Object.assign(part(P.x-P.face*40,P.y-20-R()*60,'#fff',60,2),{vx:-P.face*500,vy:0,g:0,life:.2,spark:1}))}
  if(P.ch==='cake'){P.airT=P.onGround?0:(P.airT||0)+dt;P.creamT=(P.creamT||0)+dt;
@@ -699,7 +704,7 @@ function updCharExt(dt){if(!P)return;
     for(let i=0;i<16;i++)parts.push(part(tx,ty,i%3?'#e8413c':'#fff3d6',420));waves.push({x:tx,y:ty,r:10,max:90,life:.3,col:'#ff8fa0'})}}
   P.ms=P.ms.filter(m=>!m.done)}}
 function drawCharFx(){CAKE_N=5;if(!P)return;
- drawChoco2();
+ drawChoco2();drawGhost2();
  if(P.laser>0){const o=holePos(),L=1150,W=30*Math.min(1,P.lzT*6)*(1+Math.sin(clock*60)*.08),fade=Math.min(1,P.laser*4);c.save();c.translate(o.x,o.y);c.rotate(P.lzAng);c.globalAlpha=fade;c.globalCompositeOperation='lighter';
   const g=c.createLinearGradient(0,-W*1.8,0,W*1.8);g.addColorStop(0,'rgba(255,80,170,0)');g.addColorStop(.5,'rgba(255,120,200,.55)');g.addColorStop(1,'rgba(255,80,170,0)');c.fillStyle=g;c.fillRect(0,-W*1.8,L,W*3.6);
   c.fillStyle='rgba(255,140,210,.85)';c.beginPath();c.roundRect(0,-W,L,W*2,W);c.fill();c.fillStyle='rgba(255,255,255,.95)';c.beginPath();c.roundRect(0,-W*.45,L,W*.9,W*.45);c.fill();
@@ -743,10 +748,41 @@ function chocoTick(dt){if(P.ch!=='choco')return;
  if(P.chips){for(const h of P.chips){h.t+=dt;const e=h.tg;if(!e||e.dead){h.done=1;continue}
    const tx=e.x,ty=e.y-e.h/2,dx=tx-h.x,dy=ty-h.y,d=Math.hypot(dx,dy)||1,sp=900*dt;if(d<30||h.t>1){h.done=1;damage(e,{dmg:4,kb:60,lift:40,stop:0,shake:1},Math.sign(dx)||1,1)}else{h.x+=dx/d*sp;h.y+=dy/d*sp-Math.sin(h.t*10)*4}}
   P.chips=P.chips.filter(h=>!h.done)}}
+function drawFluff(x,y,s,r){c.save();c.translate(x,y);c.rotate(r);c.scale(s,s);c.fillStyle='#ffc4dd';for(const [a,b,q] of [[0,0,6],[-5,2,4.5],[5,2,4.5],[0,-4,4.5]]){c.beginPath();c.arc(a,b,q,0,7);c.fill()}c.fillStyle='#d8ecff';c.beginPath();c.arc(3,-2,3,0,7);c.fill();c.restore()}
 function drawChip(x,y,s,r){c.save();c.translate(x,y);c.rotate(r);c.scale(s,s);c.fillStyle='#3a1f10';c.beginPath();c.moveTo(0,-7);c.quadraticCurveTo(6,4,0,5);c.quadraticCurveTo(-6,4,0,-7);c.fill();c.restore()}
-function drawChoco2(){if(P.chips)for(const h of P.chips)drawChip(h.x,h.y,1.6,h.t*12);
+function drawChoco2(){if(P.chips)for(const h of P.chips)(h.w?drawFluff:drawChip)(h.x,h.y,1.6,h.t*(h.w?4:12));
  if(P.fondue>0){const a=Math.min(1,P.fondue*2);c.save();c.globalAlpha=a*.85;for(let i=-3;i<=3;i++){const x=P.x+i*46,w=26+Math.sin(clock*9+i)*6;const g=c.createLinearGradient(0,P.y-700,0,P.y);g.addColorStop(0,'rgba(90,50,25,0)');g.addColorStop(.3,'#6b3a1f');g.addColorStop(1,'#4a2a18');c.fillStyle=g;c.beginPath();c.roundRect(x-w/2,P.y-700,w,700,w/2);c.fill()}c.restore()}
  if(P.halfT>0){c.save();c.globalAlpha=.25+Math.sin(clock*6)*.08;c.strokeStyle='#c99a72';c.lineWidth=6;c.beginPath();c.ellipse(P.x,P.y-60,70,84,0,0,7);c.stroke();c.restore()}}
+
+/* ===== わたあめ（ゆうたいりだつ） ===== */
+CH.wata={name:'わたあめ',role:'a',skill:'ゆうたいりだつ',color:'#ff8fc8',desc:'ふわふわ。たましいが ぬけだして かべも すりぬける。',act:'float',hw:46,hh:44,eyeY:-2,eyeX:13,mouthW:8,
+ body(c){const P0=[[0,-30,22],[-24,-18,20],[24,-18,20],[-32,6,19],[32,6,19],[-16,24,20],[16,24,20],[0,4,28]];
+  PTH(c,c=>{for(const [x,y,r] of P0){c.moveTo(x+r,y);c.arc(x,y,r,0,6.2832)}});felt(c,'#ffc4dd','#fff0f6');
+  if(FLASH)return;c.save();PTH(c,c=>{for(const [x,y,r] of P0){c.moveTo(x+r,y);c.arc(x,y,r,0,6.2832)}});c.clip();
+  for(const [x,y,r] of [[-22,-26,11],[26,10,12],[-10,30,9],[30,-24,8]]){c.fillStyle='rgba(200,230,255,.8)';c.beginPath();c.arc(x,y,r,0,7);c.fill()}
+  c.fillStyle='rgba(255,255,255,.5)';for(const [x,y,r] of [[-6,-38,6],[-34,-4,5],[14,-30,4]]){c.beginPath();c.arc(x,y,r,0,7);c.fill()}c.restore()}};
+CHAR.wata={name:'わたあめ',hp:70,spd:345,jump:1040,fall:.5,heal:40,kb:1.3,note:'ふわふわ。ジャンプが たかくて ゆっくり おちる。わたを ちぎって なげる。HPは すくない'};
+SKILL.wata={name:'ゆうたいりだつ',cd:14,col:'#ff8fc8'};
+CROWN_Y.wata=-74;NEWCH.push('wata');
+function ghostSpd(){return 430*(1+.15*(charLv('wata')-1))}
+function fluffTick(dt){if(P.ch!=='wata')return;P.fluffT=(P.fluffT||0)+dt;if(P.fluffT>=1){let best=null,bd=520;for(const e of enemies){if(e.dead)continue;const d=Math.hypot(e.x-P.x,(e.y-e.h/2)-(P.y-60));if(d<bd){bd=d;best=e}}
+  if(best){P.fluffT=0;P.chips=P.chips||[];P.chips.push({x:P.x,y:P.y-80,tg:best,t:0,w:1})}}
+ if(P.ch==='wata'&&P.chips){for(const h of P.chips){h.t+=dt;const e=h.tg;if(!e||e.dead){h.done=1;continue}
+   const tx=e.x,ty=e.y-e.h/2,dx=tx-h.x,dy=ty-h.y,d=Math.hypot(dx,dy)||1,sp=800*dt;if(d<30||h.t>1){h.done=1;damage(e,{dmg:4,kb:70,lift:60,stop:0,shake:1},Math.sign(dx)||1,1);puff(tx,ty,'#ffc4dd',6,160)}else{h.x+=dx/d*sp;h.y+=dy/d*sp-Math.sin(h.t*8)*3}}
+  P.chips=P.chips.filter(h=>!h.done)}}
+function ghostStart(){if(P.ghost)return;P.ghost={bx:P.x,by:P.y,face:P.face,t:8};P.vx=0;P.vy=0;P.cling=null;P.slide=0;P.atk=null;P.float=0;SFXX.ghost();shake=Math.max(shake,5);
+ banner={t:1.6,text:'ゆうたいりだつ！',sub:'8びょう むてき。かべも すりぬけられる'};for(let i=0;i<24;i++)parts.push(Object.assign(part(P.x,P.y-60,i%2?'#ffffff':'#ffc4dd',260),{g:-160}))}
+function ghostMove(dt){const ax=axis(),ay=clingY(),sp=ghostSpd();P.vx=ax*sp;P.vy=ay*sp;P.x+=P.vx*dt;P.y+=P.vy*dt;P.onGround=false;P.coyote=0;if(ax)P.face=ax>0?1:-1;
+ P.x=Math.max(T,Math.min(WW*T-T,P.x));P.y=Math.max(P.h+T,Math.min(WH*T-4,P.y));if(R()<.5)parts.push(Object.assign(part(P.x-P.face*20,P.y-50,R()<.5?'#fff':'#ffd6ea',40,3+R()*3),{g:-40,life:.5}))}
+function ghostBack(){const g=P.ghost;if(!g)return;const pw=P.skP||skPow();P.ghost=null;P.x=g.bx;P.y=g.by;P.vx=0;P.vy=0;P.face=g.face;P.inv=Math.max(P.inv,1);P.onGround=false;SFXX.back();shake=Math.max(shake,10);
+ waves.push({x:P.x,y:P.y-60,r:10,max:200,life:.4,col:'#ffc4dd'});for(let i=0;i<24;i++)parts.push(part(P.x,P.y-60,i%2?'#ffffff':'#ffc4dd',380));
+ for(const e of enemies)if(!e.dead&&Math.abs(e.x-P.x)<190&&Math.abs((e.y-e.h/2)-(P.y-50))<160)damage(e,{dmg:Math.round(8*pw),kb:560,lift:380,stop:.04,shake:8,big:1},Math.sign(e.x-P.x)||1);
+ banner={t:1.2,text:'もどった！',sub:''}}
+function drawGhost2(){const g=P.ghost;if(!g)return;c.save();c.translate(g.bx,g.by);c.scale(K,K);c.translate(0,-(CH.wata.hh+34));c.globalAlpha=.9;drawChar(c,'wata',0,-1,g.face,true);c.restore();
+ c.save();c.fillStyle='#8a7fb0';c.font='900 26px "Zen Maru Gothic",sans-serif';c.textAlign='center';const zz=clock%1.5;c.globalAlpha=1-zz/1.5;c.fillText('Zz',g.bx+40,g.by-150-zz*30);c.restore();
+ c.save();c.strokeStyle='rgba(255,255,255,.7)';c.lineWidth=3;c.setLineDash([6,8]);c.lineDashOffset=-clock*40;c.beginPath();c.moveTo(g.bx,g.by-110);c.quadraticCurveTo((g.bx+P.x)/2,Math.min(g.by,P.y)-180,P.x,P.y-60);c.stroke();c.restore();
+ c.save();c.globalCompositeOperation='lighter';c.fillStyle='rgba(255,190,225,.22)';c.beginPath();c.arc(P.x,P.y-55,95,0,7);c.fill();c.restore();
+ c.save();c.fillStyle='#fff';c.strokeStyle='rgba(120,60,120,.8)';c.lineWidth=5;c.font='900 30px "Zen Maru Gothic",sans-serif';c.textAlign='center';const tx=Math.ceil(g.t);c.strokeText(tx,P.x,P.y-170);c.fillText(tx,P.x,P.y-170);c.restore()}
 
 function nattoRaise(){const lv=charLv('natto'),max=2+Math.floor(lv/2),dur=16+lv*2;let n=0;
  graves.sort((a,b)=>Math.hypot(a.x-P.x,a.y-P.y)-Math.hypot(b.x-P.x,b.y-P.y));
@@ -812,7 +848,7 @@ function useSkill(){const k=P.ch,S=SKILL[k];if(!S)return;if(P.skCd>0){SFX.pop();
  else if(k==='berry'){P.float=2.6*dur;P.vy=-120;SFX.heal();for(let i=0;i<16;i++)parts.push(Object.assign(part(P.x,P.y-50,'#ffd1dc',220),{g:-120}))}
  else if(k==='lemon'){P.spray=1.1*dur;P.sprayTick=0;SFX.splat()}
  else if(k==='natto'){nattoRaise()}
- else if(k==='donut'||k==='cake'||k==='choco'){extSkill(k)}
+ else if(k==='donut'||k==='cake'||k==='choco'||k==='wata'){extSkill(k)}
  else if(k==='wiener'){const pw=P.skP||1;SFX.splat();shake=Math.max(shake,6);for(let i=0;i<40;i++)parts.push(Object.assign(part(P.x+P.face*60,P.y-60,i%3?'#2a2630':'#4a4458',300,5+R()*7),{vx:P.face*(250+R()*600),vy:(R()-.5)*300,g:120,life:.7}));
   const hb={x:P.face>0?P.x:P.x-360,y:P.y-200,w:360,h:220};for(const e of enemies)if(!e.dead&&ov(hb,erect(e))){damage(e,{dmg:Math.round(6*pw),kb:120,lift:60,stop:.02,shake:3},P.face,1);if(!e.isBoss&&!e.dead){e.stun=Math.max(e.stun,1.6+.2*charLv('wiener'));e.inked=e.stun}}}}
 function updSkill(dt){P.skCd=Math.max(0,(P.skCd||0)-dt);updCharExt(dt);
@@ -1030,7 +1066,7 @@ function update(dt){
  if(P.drop>0)P.drop-=dt;
  if(P.onGround&&down()&&!(P.drop>0)){const ty=Math.floor((P.y+2)/T),hw=P.w/2;let one=false,solid=false;for(let tx=Math.floor((P.x-hw+2)/T);tx<=Math.floor((P.x+hw-2)/T);tx++){const v=tileAt(tx,ty);if(v===2||v===3)one=true;if(v===1)solid=true}if(one&&!solid){P.drop=.22;P.onGround=false;P.vy=120;P.y+=2;puff(P.x,P.y,'#f5c21b',6,120)}}
  updSkill(dt);updPetCannon(dt);if(P.roll>0||(P.dive&&P.diving)||P.pound===2)P.atk=null;
- const wasGround=P.onGround;if(P.cling)updCling(dt);else{moveBody(P,dt);if(P.st.cling&&scene==='stage')tryCling(dt)}
+ const wasGround=P.onGround;if(P.ghost)ghostMove(dt);else if(P.cling)updCling(dt);else{moveBody(P,dt);if(P.st.cling&&scene==='stage')tryCling(dt)}
  P.coyote=P.onGround?.1:Math.max(0,(P.coyote||0)-dt);
  if(P.onGround){P.airSlideOk=true;if(P.airSlide&&P.slide>0)P.airSlide=false;if(!wasGround){puff(P.x,P.y,'#cfc6b8',4,80);cakeLand()}}
  if(P.onGround&&Math.abs(P.vx)>30)P.walk+=dt*Math.abs(P.vx)/260;
@@ -1192,7 +1228,7 @@ function drawFighter(){CAKE_N=cakeN();
  if(P.shield>0){c.save();c.translate(P.x+P.face*62,P.y-70);const a=Math.min(1,P.shield*2);c.globalAlpha=a;c.fillStyle='#e0a35a';c.beginPath();c.roundRect(-16,-52,32,104,[18,18,10,10]);c.fill();c.fillStyle='#f6d9a6';c.beginPath();c.roundRect(-10,-44,20,88,[14,14,8,8]);c.fill();c.globalCompositeOperation='lighter';c.strokeStyle='rgba(255,220,140,.6)';c.lineWidth=8;c.beginPath();c.roundRect(-22,-58,44,116,22);c.stroke();c.restore()}
  if(scene==='stage'&&state==='play'&&!P.cling){const ar=aimRaw();if(ar!==null&&Math.abs(Math.sin(ar))>.3){const cx=P.x+Math.cos(ar)*130,cy=P.y-70+Math.sin(ar)*130;c.save();c.translate(cx,cy);c.rotate(ar);c.globalAlpha=.75;c.fillStyle='#fff6c8';c.strokeStyle='rgba(40,30,20,.5)';c.lineWidth=2;c.beginPath();c.moveTo(14,0);c.lineTo(-8,-11);c.lineTo(-3,0);c.lineTo(-8,11);c.closePath();c.fill();c.stroke();c.restore()}}
  if(P.float>0){c.save();c.globalCompositeOperation='lighter';c.fillStyle='rgba(255,180,200,.25)';c.beginPath();c.arc(P.x,P.y-60,90,0,7);c.fill();c.restore()}
- c.save();c.translate(P.x,P.y);
+ c.save();c.translate(P.x,P.y);if(P.ghost)c.globalAlpha=.6;
  c.fillStyle='rgba(0,0,0,.35)';if(P.onGround){c.beginPath();c.ellipse(0,0,60,10,0,0,7);c.fill()}
  if(P.inv>0&&Math.floor(P.inv*14)%2){c.globalAlpha=.45}
  const air=!P.onGround,bob=P.onGround?Math.abs(Math.sin(P.walk*7))*-4:0;
@@ -1508,7 +1544,7 @@ function drawShop(){const sh=SHOPS[modal.id];const {bw,bh}=modalFrame(sh.title,s
  });
  c.restore();
 }
-const ALLCH=['bread','apple','onigiri','carrot','lemon','berry','wiener','natto','donut','cake','choco'];
+const ALLCH=['bread','apple','onigiri','carrot','lemon','berry','wiener','natto','donut','cake','choco','wata'];
 function drawDepart(){ensureNewChars();const {bw,bh}=modalFrame('しゅっぱつ じゅんび','つれていく キャラと 武器を えらぼう','#2f6fd6');
  c.fillStyle='#1c1a17';c.font='900 18px "Zen Maru Gothic",sans-serif';c.textAlign='left';c.fillText('キャラ',36,128);
  const CR=Math.ceil(ALLCH.length/4),CHt=Math.floor(300/CR)-6,CS=CR>2?.29:.42;
@@ -2332,7 +2368,7 @@ function drawMapUI(){
 
 /* ---------- 図鑑 ---------- */
 const ZK_TABS=[{k:'c',name:'なかま',col:'#e8541c'},{k:'e',name:'てき',col:'#5b4f8a'},{k:'w',name:'武器',col:'#2f6fd6'},{k:'f',name:'家具',col:'#3fa66a'}];
-const ZK_E=['eraser','pencil','clip','glue','tape','tack','compass','stapler','boss'],ZK_C=['bread','apple','onigiri','berry','carrot','lemon','wiener','natto','donut','cake','choco'];
+const ZK_E=['eraser','pencil','clip','glue','tape','tack','compass','stapler','boss'],ZK_C=['bread','apple','onigiri','berry','carrot','lemon','wiener','natto','donut','cake','choco','wata'];
 const ZK_W=['knife','mayo','pan','board','ladle','pin','pick','bean','egg','ice','popcorn','whisk','tongs','straw','hashi','cutter','mallet','fork','hotsand','ketchup','mixer'];
 const ZK_HINT={wiener:'コンパスの とう',fork:'コンパスの とう',natto:'ひみつの ふでばこ',bean:'やたい',egg:'やたい',ice:'やたい',popcorn:'やたい',hotsand:'こうぼう',ketchup:'こうぼう',mixer:'こうぼう',pick:'やたい',apple:'えんぴつの森',onigiri:'けしゴムの丘',berry:'じょうぎの つり橋',carrot:'ノートの谷',lemon:'ハサミ将軍の城',whisk:'えんぴつの森',tongs:'けしゴムの丘',straw:'じょうぎの つり橋',hashi:'ノートの谷',cutter:'ハサミ将軍の城',mallet:'ひみつの ふでばこ',pan:'やたい',board:'やたい',ladle:'やたい',pin:'やたい',boss:'ハサミ将軍の城',eraser:'文房具の国',pencil:'文房具の国',clip:'文房具の国'};
 function zkData(){if(!SAVE.zk)SAVE.zk={e:{},f:{},claimed:{}};const z=SAVE.zk;if(H3)for(const o of H3.fu)z.f[o.k]=1;return z}
@@ -3310,7 +3346,7 @@ function kill3(e,dx,dz){if(e.dead)return;
  D.waves.push({x:e.x,y:e.y+e.h*.5,z:e.z,r:.1,max:2,life:.4,col:'#ffe27a',air:1});
  dropCoins3(e.x,e.y+.5,e.z,5+Math.floor(Rn()*5))}
 function dropCoins3(x,y,z,n){if(petIs('chick'))n=Math.round(n*1.3);for(let i=0;i<n;i++){const a=Rn()*6.28,v=1+Rn()*2.5;D.coins.push({x,y,z,vx:Math.cos(a)*v,vz:Math.sin(a)*v,vy:4+Rn()*4,t:0})}}
-function hurt3(d,fx,fz){if(P.inv>0||P.slide>0||P.roll>0||state!=='play'||P.pcan)return false;
+function hurt3(d,fx,fz){if(P.ghost||P.inv>0||P.slide>0||P.roll>0||state!=='play'||P.pcan)return false;
  const dx=P.x-fx,dz=P.z-fz,l=Math.hypot(dx,dz)||1;
  if(P.shield>0&&(-dx*P.dirx-dz*P.dirz)/l>.2){P.inv=.25;SFX.kon();shake=Math.max(shake,6);for(let i=0;i<10;i++)D.fx.push(Object.assign(fp(P.x+P.dirx*.6,P.y+.8,P.z+P.dirz*.6,'#fff',6),{spark:1,life:.25,g:0}));return false}
  if(petIs('turtle'))d=Math.max(1,Math.round(d*.75));d=chocoHalf(d);dropSkew();
@@ -3326,7 +3362,7 @@ function useSkill3(){const k=P.ch,S=SKILL[k];if(!S)return;if(P.skCd>0){SFX.pop()
  else if(k==='berry'){P.float=2.6*dur;P.vy=Math.max(P.vy,3);SFX.heal();for(let i=0;i<16;i++)D.fx.push(Object.assign(fp(P.x,P.y+.6,P.z,'#ffd1dc',2.5),{g:-2}))}
  else if(k==='lemon'){P.spray=1.1*dur;P.sprayTick=0;SFX.splat()}
  else if(k==='natto'){raise3()}
- else if(k==='donut'||k==='cake'||k==='choco'){extSkill3(k)}
+ else if(k==='donut'||k==='cake'||k==='choco'||k==='wata'){extSkill3(k)}
  else if(k==='wiener'){const pw=P.skP||1;SFX.splat();shake=Math.max(shake,6);
   for(let i=0;i<40;i++)D.fx.push({x:P.x+P.dirx*.6,y:P.y+.8,z:P.z+P.dirz*.6,vx:P.dirx*(3+Rn()*8)+(Rn()-.5)*3,vz:P.dirz*(3+Rn()*8)+(Rn()-.5)*3,vy:(Rn()-.3)*3,life:.7,col:i%3?'#2a2630':'#4a4458',r:5+Rn()*7,g:2});
   for(const e of D.ens){if(e.dead)continue;const ex=e.x-P.x,ez=e.z-P.z,d=Math.hypot(ex,ez);if(d<5&&(d<.5||(ex*P.dirx+ez*P.dirz)/d>.5)){hitE(e,{dmg:Math.round(6*pw),kb:120,lift:60,stop:.02,shake:3},P.dirx,P.dirz,true);if(!e.boss&&!e.dead){e.stun=Math.max(e.stun,1.6+.2*charLv('wiener'));e.inked=e.stun}}}}}
@@ -3491,7 +3527,7 @@ function updDun(dt){
  else if(P.pcan&&P.pcan.ph===1){P.vy=Math.max(P.vy-GRAV*.3*dt,-2)}
  else{let g=GRAV;if(P.st.fall&&P.vy<0)g*=P.st.fall;P.vy-=g*dt;if(P.st.fall&&P.vy<-6)P.vy=-6;if(P.vy<-22)P.vy=-22}
  // よこ
- moveEnt(P,P.vx*dt,P.vz*dt,false);
+ if(P.ghost)ghostMove3(dt);else moveEnt(P,P.vx*dt,P.vz*dt,false);
  P.y+=P.vy*dt;const gh=gH(P.x,P.z);const was=P.onGround;
  if(P.y<=gh&&P.y>gh-.7&&P.vy<=0){P.y=gh;P.vy=0;P.onGround=true}else if(P.y>gh+.02||P.vy>0)P.onGround=false;
  if(P.onGround){P.dj=0;if(!was){fxPuff(P.x,P.y,P.z,'#cfc6b8',4,1.2);if(P.slam)slamLand();else P.landSq=.12;cakeLand3()}
@@ -3550,7 +3586,7 @@ function ppu(){return H/(2*D.camT.V)}// 1ユニットの ピクセル
 function syncSprites(){
  // プレイヤー
  const o=D.pSpr;paintPlayer(o);o.sp.position.set(P.x,P.y,P.z);o.sp.visible=state!=='dead';D.pX.position.copy(o.sp.position);D.pX.visible=o.sp.visible;
- const gp=Math.max(-3,gH(P.x,P.z));o.sh.position.set(P.x,gp+.02,P.z);const hs=Math.max(.35,1-(P.y-gp)*.25);o.sh.scale.set(hs,hs,hs);o.sh.visible=gp>-1&&state!=='dead';o.sp.material.opacity=P.dn>0?.35:1;DC.drawPeers();
+ const gp=Math.max(-3,gH(P.x,P.z));o.sh.position.set(P.x,gp+.02,P.z);const hs=Math.max(.35,1-(P.y-gp)*.25);o.sh.scale.set(hs,hs,hs);o.sh.visible=gp>-1&&state!=='dead';o.sp.material.opacity=P.ghost?.55:P.dn>0?.35:1;DC.drawPeers();
  // 敵
  for(const e of D.ens){const near=Math.abs(e.x-D.camT.x)<16&&Math.abs(e.z-D.camT.z)<14;if(!e.spr){if(!near)continue;e.spr=mkSprite(e.boss?384:224,e.boss?.14:.15)}
   e.spr.sp.visible=near&&!(e.dead&&e.deadT>.12);e.spr.sh.visible=e.spr.sp.visible;if(!near)continue;
@@ -3780,6 +3816,7 @@ DC.mini=function(x0,y0,cs,gap){let i=0;for(const m of DC.here()){const q=m.q;c.f
 /* ---------- 3D めいろ ---------- */
 function hole3(){return{x:P.x,y:P.y+.58,z:P.z}}
 function extSkill3(k){const pw=P.skP||1,lv=charLv(k),dur=1+.12*(lv-1);
+ if(k==='wata'){ghostStart3();return}
  if(k==='choco'){chocoSkill(true);ring(P.x,P.z,P.y,3,'#c99a72');return}
  if(k==='donut'){const a=aimDir();P.laser=1.3*dur;P.lzT=0;P.lzTick=0;P.lzX=a[0];P.lzZ=a[1];SFXX.laser();shake=Math.max(shake,8);ring(P.x,P.z,P.y+.58,1.2,'#ff8fbf');return}
  if(k==='cake'){const tg=cakeTargets(D.ens,P.x,P.z,13,e=>e.boss,e=>({x:e.x,y:e.z}));
@@ -3790,7 +3827,7 @@ function cakeLand3(){if(P.ch!=='cake'||!((P.airT||0)>.28))return;const pw=P.skP|
  for(let i=0;i<18;i++){const a=Rn()*6.28,v=2+Rn()*3;D.fx.push({x:P.x,y:P.y,z:P.z,vx:Math.cos(a)*v,vz:Math.sin(a)*v,vy:3+Rn()*4,life:.7,col:i%2?'#fffaf2':'#f3cf8e',r:3+Rn()*4,g:14})}
  for(const e of D.ens){if(e.dead||e.boss)continue;const d=Math.hypot(e.x-P.x,e.z-P.z);if(d<3.4&&e.y<P.y+.8){hitE(e,{dmg:Math.round(3*pw),kb:140,lift:320,stop:.01,shake:2},(e.x-P.x)/(d||1),(e.z-P.z)/(d||1),false);if(!e.dead)e.stun=Math.max(e.stun||0,1)}}}
 function updCharExt3(dt){if(!P)return;
- if(P.halfT>0)P.halfT-=dt;if(P.fondue>0)P.fondue-=dt;chocoTick3(dt);
+ if(P.halfT>0)P.halfT-=dt;if(P.fondue>0)P.fondue-=dt;chocoTick3(dt);fluffTick3(dt);if(P.ghost){P.ghost.t-=dt;if(P.ghost.t<=0)ghostBack3()}
  if(P.ch==='donut'){const v=Math.hypot(P.vx,P.vz),fast=P.onGround&&v>P.st.spd*U*.7;P.dnut=fast?Math.min(1.2,(P.dnut||0)+dt/1.3):Math.max(0,(P.dnut||0)-dt*(v<1.5?3:.6));
   if(P.dnut>.6&&P.onGround&&Rn()<.5)D.fx.push(Object.assign(fp(P.x-P.vx*.04,P.y+.3+Rn()*.6,P.z-P.vz*.04,'#fff',.5),{spark:1,life:.2,g:0,vx:-P.vx*.6,vz:-P.vz*.6,vy:0}))}
  if(P.ch==='cake'){P.airT=P.onGround?0:(P.airT||0)+dt;P.creamT=(P.creamT||0)+dt;
@@ -3830,9 +3867,27 @@ function chocoTick3(dt){if(P.ch!=='choco')return;
  if(P.chips){for(const h of P.chips){h.t+=dt;const e=h.tg;if(!e||e.dead){h.done=1;continue}
    const tx=e.x,ty=e.y+(e.h||1)*.5,tz=e.z,dx=tx-h.x,dy=ty-h.y,dz=tz-h.z,d=Math.hypot(dx,dy,dz)||1,sp=14*dt;if(d<.4||h.t>1){h.done=1;hitE(e,{dmg:4,kb:60,lift:40,stop:0,shake:1},dx/d,dz/d,true)}else{h.x+=dx/d*sp;h.y+=dy/d*sp;h.z+=dz/d*sp}}
   P.chips=P.chips.filter(h=>!h.done)}}
-function drawChoco3(pu){if(P.chips)for(const h of P.chips){const q=proj(h.x,h.y,h.z);drawChip(q.x,q.y,1.4*Math.max(.8,pu/60),h.t*12)}
+function drawChoco3(pu){drawGhost3(pu);if(P.chips)for(const h of P.chips){const q=proj(h.x,h.y,h.z);(h.w?drawFluff:drawChip)(q.x,q.y,1.4*Math.max(.8,pu/60),h.t*(h.w?4:12))}
  if(P.fondue>0){const a=Math.min(1,P.fondue*2);c.save();c.globalAlpha=a*.85;for(let i=-3;i<=3;i++){const t=proj(P.x+i*.35,P.y+6,P.z),b=proj(P.x+i*.35,P.y,P.z),w=(.3+Math.sin(clock*9+i)*.06)*pu;c.fillStyle='#5a301a';c.beginPath();c.roundRect(t.x-w/2,t.y,w,b.y-t.y,w/2);c.fill()}c.restore()}
  if(P.halfT>0){const q=proj(P.x,P.y+.8,P.z);c.save();c.globalAlpha=.25+Math.sin(clock*6)*.08;c.strokeStyle='#c99a72';c.lineWidth=5;c.beginPath();c.ellipse(q.x,q.y,.9*pu,1.1*pu,0,0,7);c.stroke();c.restore()}}
+
+function fluffTick3(dt){if(P.ch!=='wata')return;P.fluffT=(P.fluffT||0)+dt;if(P.fluffT>=1){let best=null,bd=6;for(const e of D.ens){if(e.dead)continue;const d=Math.hypot(e.x-P.x,e.z-P.z);if(d<bd){bd=d;best=e}}
+  if(best){P.fluffT=0;P.chips=P.chips||[];P.chips.push({x:P.x,y:P.y+.9,z:P.z,tg:best,t:0,w:1})}}
+ if(P.chips){for(const h of P.chips){h.t+=dt;const e=h.tg;if(!e||e.dead){h.done=1;continue}
+   const tx=e.x,ty=e.y+(e.h||1)*.5,tz=e.z,dx=tx-h.x,dy=ty-h.y,dz=tz-h.z,d=Math.hypot(dx,dy,dz)||1,sp=12*dt;if(d<.4||h.t>1){h.done=1;hitE(e,{dmg:4,kb:70,lift:60,stop:0,shake:1},dx/d,dz/d,true);fxPuff(tx,ty,tz,'#ffc4dd',6,2)}else{h.x+=dx/d*sp;h.y+=dy/d*sp;h.z+=dz/d*sp}}
+  P.chips=P.chips.filter(h=>!h.done)}}
+function ghostStart3(){if(P.ghost)return;P.ghost={bx:P.x,by:P.y,bz:P.z,face:P.face,t:8};P.vx=P.vz=P.vy=0;P.slide=0;P.atk=null;P.slam=null;P.float=0;SFXX.ghost();shake=Math.max(shake,5);
+ banner={t:1.6,text:'ゆうたいりだつ！',sub:'8びょう むてき。かべも すりぬけられる'};for(let i=0;i<24;i++)D.fx.push(Object.assign(fp(P.x,P.y+.8,P.z,i%2?'#ffffff':'#ffc4dd',3),{g:-2}))}
+function ghostMove3(dt){const g=P.ghost,s=stick(),sp=ghostSpd()*U;P.x+=s.x*s.m*sp*dt;P.z+=s.z*s.m*sp*dt;P.x=Math.max(.5,Math.min(D.GW-.5,P.x));P.z=Math.max(.5,Math.min(D.GD-.5,P.z));
+ const ty=Math.max(2.1,g.by+.8);P.y+=(ty-P.y)*Math.min(1,dt*4);P.vy=0;P.onGround=false;P.coyote=0;if(Rn()<.5)D.fx.push(Object.assign(fp(P.x,P.y+.6,P.z,Rn()<.5?'#fff':'#ffd6ea',.4),{g:-1,life:.5}))}
+function ghostBack3(){const g=P.ghost;if(!g)return;const pw=P.skP||skPow();P.ghost=null;P.x=g.bx;P.y=g.by;P.z=g.bz;P.vx=P.vz=P.vy=0;P.inv=Math.max(P.inv,1);SFXX.back();shake=Math.max(shake,10);ring(P.x,P.z,P.y,2.6,'#ffc4dd');
+ for(let i=0;i<24;i++)D.fx.push(fp(P.x,P.y+.8,P.z,i%2?'#ffffff':'#ffc4dd',5));
+ for(const e of D.ens){if(e.dead)continue;const d=Math.hypot(e.x-P.x,e.z-P.z);if(d<2.6)hitE(e,{dmg:Math.round(8*pw),kb:560,lift:380,stop:.04,shake:8,big:1},(e.x-P.x)/(d||1),(e.z-P.z)/(d||1),false)}
+ banner={t:1.2,text:'もどった！',sub:''}}
+function drawGhost3(pu){const g=P.ghost;if(!g)return;const q=proj(g.bx,g.by,g.bz),k=pu*1.7/256*1.25;c.save();c.translate(q.x,q.y);c.scale(k,k);c.translate(0,-(CH.wata.hh+34));drawChar(c,'wata',0,-1,g.face,true);c.restore();
+ const zz=clock%1.5;c.save();c.fillStyle='#8a7fb0';c.font='900 22px "Zen Maru Gothic",sans-serif';c.textAlign='center';c.globalAlpha=1-zz/1.5;c.fillText('Zz',q.x+30,q.y-100*k/.9-zz*24);c.restore();
+ const s=proj(P.x,P.y+.6,P.z);c.save();c.strokeStyle='rgba(255,255,255,.75)';c.lineWidth=3;c.setLineDash([6,8]);c.lineDashOffset=-clock*40;c.beginPath();c.moveTo(q.x,q.y-60*k);c.quadraticCurveTo((q.x+s.x)/2,Math.min(q.y,s.y)-80,s.x,s.y);c.stroke();c.restore();
+ c.save();c.fillStyle='#fff';c.strokeStyle='rgba(120,60,120,.8)';c.lineWidth=5;c.font='900 28px "Zen Maru Gothic",sans-serif';c.textAlign='center';const t=Math.ceil(g.t),tp=proj(P.x,P.y+1.9,P.z);c.strokeText(t,tp.x,tp.y);c.fillText(t,tp.x,tp.y);c.restore()}
 
 /* ---------- ゲームに つなぐ ---------- */
 const oStartStage=startStage;
