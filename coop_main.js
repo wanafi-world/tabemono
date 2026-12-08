@@ -242,7 +242,7 @@
     }
     q.tx = p.x; q.ty = p.y; q.vx = p.vx; q.vy = p.vy; q.at = now();
     q.face = p.f; q.onGround = !!p.og; q.hp = p.hp; q.maxHp = p.mh; q.walk = p.wk; q.slide = p.sl || 0; q.cling = p.cl || null; q.cface = p.cf || 1;
-    q.ld = p.ld || ['knife', 'mayo']; q.down = !!p.dn; q.dinv = p.iv || 0;
+    q.ld = p.ld || ['knife', 'mayo']; q.isQ = 1; q.cos = p.co || ''; q.down = !!p.dn; q.dinv = p.iv || 0;
     q.shield = p.sh || 0; q.float = p.fl || 0; q.roll = p.ro || 0; q.diving = !!p.dv; q.skewer = p.sk ? { dead: false } : null;
     q.shots = p.pj || []; q.vw = p.vw || 0;
     if(p.a && typeof ATK !== 'undefined' && ATK[p.a[0]]){
@@ -265,7 +265,7 @@
     const a = P.atk && P.atk.a && P.atk.a.dur ? [P.atk.w, P.atk.step || 0, r1(P.atk.t), P.atk.ang === undefined ? null : r1(P.atk.ang)] : null;
     const pj = [];
     for(const p of projs){ if(pj.length >= 10) break; pj.push([r0(p.x), r0(p.y), p.boom ? 1 : p.kind ? 2 : 0]); }
-    return { x: r0(P.x), y: r0(P.y), vx: r0(P.vx), vy: r0(P.vy), f: P.face, og: P.onGround ? 1 : 0, hp: Math.max(0, Math.ceil(P.hp)), mh: P.maxHp, ch: P.ch, wk: r1(P.walk || 0),
+    return { x: r0(P.x), y: r0(P.y), vx: r0(P.vx), vy: r0(P.vy), f: P.face, og: P.onGround ? 1 : 0, hp: Math.max(0, Math.ceil(P.hp)), mh: P.maxHp, ch: P.ch, co: (typeof SAVE !== 'undefined' && SAVE.cosw && SAVE.cosw[P.ch]) || '', wk: r1(P.walk || 0),
       sl: P.slide > 0 ? r1(P.slide) : 0, cl: P.cling || 0, cf: P.cface || 1, ld: LOADOUTS[lo], dn: P.downT > 0 ? 1 : 0, iv: P.inv > 0 ? r1(P.inv) : 0,
       sh: P.shield > 0 ? r1(P.shield) : 0, fl: P.float > 0 ? 1 : 0, ro: P.roll > 0 ? 1 : 0, dv: P.diving ? 1 : 0, sk: P.skewer ? 1 : 0, a, pj, vw: typeof wallNet === 'function' ? wallNet() : 0 };
   }
