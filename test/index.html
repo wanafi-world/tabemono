@@ -1,7 +1,7 @@
 <!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="tabemono-build" content="t20261208-1053">
+<meta name="tabemono-build" content="t20261208-1056">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
@@ -12,9 +12,9 @@
 <link rel="icon" type="image/png" href="../icon-192.png">
 <script src="../lib/firebase-app-compat.js"></script>
 <script src="../lib/firebase-database-compat.js"></script>
-<script src="../firebase-config.js?v=t20261208-1053"></script>
+<script src="../firebase-config.js?v=t20261208-1056"></script>
 <script>window.TB_CFG={prefix:"tabemonot",cloud:"t",room:"room_t",seedFrom:"tabemono"}</script>
-<script src="../fb-shim.js?v=t20261208-1053"></script>
+<script src="../fb-shim.js?v=t20261208-1056"></script>
 <title>たべもの探検隊 テスト版</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1825,26 +1825,39 @@ function drawShop(){const sh=SHOPS[modal.id];const {bw,bh}=modalFrame(sh.title,s
 }
 const ALLCH=['bread','apple','onigiri','carrot','lemon','berry','wiener','natto','donut','cake','choco','wata','popc','beni','tengu','pump','bento','honey','mikan','itac'];
 function drawDepart(){ensureNewChars();const {bw,bh}=modalFrame('しゅっぱつ じゅんび','つれていく キャラと 武器を えらぼう','#2f6fd6');
+ // キャラ：ページで めくる グリッド（ふえても はいる）
  c.fillStyle='#1c1a17';c.font='900 18px "Zen Maru Gothic",sans-serif';c.textAlign='left';c.fillText('キャラ',36,128);
- const CR=Math.ceil(ALLCH.length/4),CHt=Math.floor(300/CR)-6,CS=CR>3?.22:CR>2?.29:.42;
- ALLCH.forEach((k,i)=>{const x=36+(i%4)*98,y=142+Math.floor(i/4)*(CHt+6),has=SAVE.chars.includes(k),sel=SAVE.ch===k;
-  c.fillStyle=sel?'#e6f0ff':'#fff';c.beginPath();c.roundRect(x,y,92,CHt,14);c.fill();c.strokeStyle=sel?'#2f6fd6':'#e2d6c4';c.lineWidth=sel?4:2;c.stroke();
-  c.save();c.translate(x+46,y+CHt*.68);c.scale(CS,CS);c.translate(0,-(CH[k].hh+34));if(!has){c.globalAlpha=.25;FLASH=false}drawChar(c,k,has&&sel?clock:0,-1,1,true);c.restore();
-  if(!has){c.fillStyle='rgba(40,40,60,.55)';c.beginPath();c.roundRect(x,y,92,CHt,14);c.fill();c.fillStyle='#fff';c.font='900 30px "Zen Maru Gothic",sans-serif';c.textAlign='center';c.fillText('？',x+46,y+CHt*.56)}
-  {const nm=has?CH[k].name:'つかまってる';let fs=has?(CR>2?13:15):12;c.font=`900 ${fs}px "Zen Maru Gothic",sans-serif`;while(c.measureText(nm).width>86&&fs>9){fs--;c.font=`900 ${fs}px "Zen Maru Gothic",sans-serif`}c.fillStyle=has?'#1c1a17':'#fff';c.textAlign='center';c.fillText(nm,x+46,y+CHt-8)}
-  if(has){const lv=charLv(k),nx=lvNext(k),px=charXp(k),p0=LV_XP[lv-1];c.fillStyle=lv>=5?'#e0a400':'#2f6fd6';c.beginPath();c.roundRect(x+5,y+6,38,20,10);c.fill();c.fillStyle='#fff';c.font='900 11px "Zen Maru Gothic",sans-serif';c.fillText('Lv.'+lv,x+24,y+20);c.fillStyle='#e6dccb';c.beginPath();c.roundRect(x+48,y+12,38,8,4);c.fill();c.fillStyle='#ffcf2e';c.beginPath();c.roundRect(x+48,y+12,38*(nx?(px-p0)/(nx-p0):1),8,4);c.fill()}
-  if(has)hitPush(x,y,92,CHt,()=>{SAVE.ch=k;saveGame()})});
- {const st=CHAR[SAVE.ch],lv=charLv(SAVE.ch),nx=lvNext(SAVE.ch);c.textAlign='left';c.fillStyle='#1c1a17';c.font='900 14px "Zen Maru Gothic",sans-serif';c.fillText(st.name+'  Lv.'+lv+'　HP '+(st.hp+5*(lv-1)),36,452);
-  c.fillStyle='#6b5a4a';c.font='700 12px "Zen Maru Gothic",sans-serif';c.fillText(st.note,36,471);
-  c.fillStyle='#9b59c6';c.fillText('スキル「'+SKILL[SAVE.ch].name+'」 つよさ ×'+(1+.2*(lv-1)).toFixed(1),36,489);c.fillText(nx?'つぎの Lvまで あと '+(nx-charXp(SAVE.ch))+'（てきを たおす・クリアで ふえる）':'さいだい レベル！',36,507)}
+ {const COLS=5,ROWS=3,PER=COLS*ROWS,TW=72,TH=78,GX=36,GY=140,GAP=6,np=Math.max(1,Math.ceil(ALLCH.length/PER));
+  if(modal.cp===undefined){const si=ALLCH.indexOf(SAVE.ch);modal.cp=si>=0?Math.floor(si/PER):0}modal.cp=Math.max(0,Math.min(np-1,modal.cp));
+  c.font='700 12px "Zen Maru Gothic",sans-serif';c.fillStyle='#8a7a66';c.fillText((SAVE.chars||[]).filter(k=>ALLCH.includes(k)).length+' / '+ALLCH.length+' にん',100,128);
+  if(np>1){c.textAlign='center';c.fillStyle='#6b5a4a';c.font='900 13px "Zen Maru Gothic",sans-serif';c.fillText((modal.cp+1)+' / '+np,346,127);
+   pill(282,106,44,30,'◀',()=>{modal.cp=(modal.cp+np-1)%np;SFX.pop()},{bg:'#2f6fd6',fs:14,r:12});pill(366,106,44,30,'▶',()=>{modal.cp=(modal.cp+1)%np;SFX.pop()},{bg:'#2f6fd6',fs:14,r:12});c.textAlign='left'}
+  ALLCH.slice(modal.cp*PER,modal.cp*PER+PER).forEach((k,i)=>{const x=GX+(i%COLS)*(TW+GAP),y=GY+Math.floor(i/COLS)*(TH+GAP),has=SAVE.chars.includes(k),sel=SAVE.ch===k;
+   c.fillStyle=sel?'#e6f0ff':has?'#fff':'#8d8798';c.beginPath();c.roundRect(x,y,TW,TH,14);c.fill();c.strokeStyle=sel?'#2f6fd6':has?'#e2d6c4':'#7a7486';c.lineWidth=sel?4:2;c.stroke();
+   c.save();c.beginPath();c.roundRect(x,y,TW,TH,14);c.clip();c.translate(x+TW/2,y+TH*.7);c.scale(.27,.27);c.translate(0,-(CH[k].hh+34));if(!has){c.globalAlpha=.3;FLASH=false}drawChar(c,k,has&&sel?clock:0,-1,1,true);c.restore();
+   if(!has){c.fillStyle='#fff';c.font='900 28px "Zen Maru Gothic",sans-serif';c.textAlign='center';c.fillText('？',x+TW/2,y+TH*.55)}
+   {const nm=has?CH[k].name:'つかまってる';let fs=has?13:11;c.font=`900 ${fs}px "Zen Maru Gothic",sans-serif`;while(c.measureText(nm).width>TW-6&&fs>8){fs--;c.font=`900 ${fs}px "Zen Maru Gothic",sans-serif`}c.fillStyle=has?'#1c1a17':'#fff';c.textAlign='center';c.fillText(nm,x+TW/2,y+TH-7)}
+   if(has){const lv=charLv(k),nx=lvNext(k),px=charXp(k),p0=LV_XP[lv-1];c.fillStyle=lv>=5?'#e0a400':'#2f6fd6';c.beginPath();c.roundRect(x+4,y+5,30,16,8);c.fill();c.fillStyle='#fff';c.font='900 10px "Zen Maru Gothic",sans-serif';c.textAlign='center';c.fillText('Lv'+lv,x+19,y+17);c.fillStyle='#e6dccb';c.beginPath();c.roundRect(x+38,y+10,TW-44,6,3);c.fill();c.fillStyle='#ffcf2e';c.beginPath();c.roundRect(x+38,y+10,(TW-44)*(nx?(px-p0)/(nx-p0):1),6,3);c.fill()}
+   if(has)hitPush(x,y,TW,TH,()=>{SAVE.ch=k;saveGame()})});
+  if(np>1)for(let p=0;p<np;p++){c.fillStyle=p===modal.cp?'#2f6fd6':'#d8ccb8';c.beginPath();c.arc(GX+5*(TW+GAP)/2-(np-1)*8+p*16,GY+3*(TH+GAP)+1,4,0,7);c.fill()}}
+ // えらんだ キャラの せつめい（左の わくの なかで おりかえす）
+ {const st=CHAR[SAVE.ch],lv=charLv(SAVE.ch),nx=lvNext(SAVE.ch),bx=36,by=404,bw2=384,bh2=114;c.fillStyle='#f3f7ff';c.beginPath();c.roundRect(bx,by,bw2,bh2,14);c.fill();c.strokeStyle='#c9d8f2';c.lineWidth=2;c.stroke();
+  c.save();c.beginPath();c.roundRect(bx,by,bw2,bh2,14);c.clip();
+  const wrapT=(t,x,y,mw,lh,maxL)=>{let line='',n=0;for(const ch of String(t)){if(c.measureText(line+ch).width>mw&&line){if(n===maxL-1){while(line&&c.measureText(line+'…').width>mw)line=line.slice(0,-1);c.fillText(line+'…',x,y);return y+lh}c.fillText(line,x,y);y+=lh;n++;line=ch==='　'||ch===' '?'':ch}else line+=ch}if(line){c.fillText(line,x,y);y+=lh}return y};
+  c.textAlign='left';c.fillStyle='#1c1a17';c.font='900 16px "Zen Maru Gothic",sans-serif';c.fillText(st.name,bx+12,by+22);const nw=c.measureText(st.name).width;
+  c.fillStyle='#2f6fd6';c.font='900 13px "Zen Maru Gothic",sans-serif';c.fillText('Lv.'+lv+'　HP '+(st.hp+5*(lv-1)),bx+22+nw,by+22);
+  c.fillStyle='#4a3f35';c.font='700 12px "Zen Maru Gothic",sans-serif';let yy=wrapT(st.note||'',bx+12,by+41,bw2-24,16,3);
+  c.fillStyle='#8a3fc0';c.font='900 13px "Zen Maru Gothic",sans-serif';yy=wrapT('スキル「'+SKILL[SAVE.ch].name+'」 つよさ ×'+(1+.2*(lv-1)).toFixed(1),bx+12,yy+2,bw2-24,17,1);
+  c.fillStyle='#6b5a4a';c.font='700 12px "Zen Maru Gothic",sans-serif';wrapT(nx?'つぎの Lvまで あと '+(nx-charXp(SAVE.ch))+'（てきを たおす・クリアで ふえる）':'さいだい レベル！',bx+12,Math.min(yy,by+bh2-8),bw2-24,16,1);
+  c.restore();c.textAlign='left'}
  // loadout
- const lx=440;c.fillStyle='#1c1a17';c.font='900 18px "Zen Maru Gothic",sans-serif';c.fillText('武器（もちかえボタンで セット1と2を かえる）',lx,128);
+ const lx=444;c.fillStyle='#1c1a17';c.font='900 18px "Zen Maru Gothic",sans-serif';c.fillText('武器（もちかえボタンで セット1と2を かえる）',lx,128);
  for(let s=0;s<2;s++){const y=144+s*96;c.fillStyle='#6b5a4a';c.font='900 15px "Zen Maru Gothic",sans-serif';c.fillText('セット'+(s+1),lx,y+50);
   for(let j=0;j<2;j++){const x=lx+70+j*176,sel=modal.sel&&modal.sel[0]===s&&modal.sel[1]===j,w=SAVE.loadout[s][j];
    c.fillStyle=j?'#3fa66a':'#e8541c';c.beginPath();c.roundRect(x,y,164,84,16);c.fill();if(sel){c.strokeStyle='#ffd34d';c.lineWidth=5;c.stroke()}
    weaponIcon(w,x+50,y+42,.7);c.fillStyle='#fff';c.font='900 13px "Zen Maru Gothic",sans-serif';c.textAlign='center';c.fillText(j?'武器2':'武器1',x+128,y+30);{const nm=wName(w);let fs=11;c.font=`900 ${fs}px "Zen Maru Gothic",sans-serif`;while(c.measureText(nm).width>88&&fs>8){fs--;c.font=`900 ${fs}px "Zen Maru Gothic",sans-serif`}c.fillText(nm,x+118,y+58)}c.textAlign='left';
    hitPush(x,y,164,84,()=>{modal.sel=sel?null:[s,j];modal.focus=sel?modal.focus:w})}}
- {const fw=modal.focus,by=334;c.fillStyle='#fff4e0';c.beginPath();c.roundRect(lx,by,424,52,12);c.fill();
+ {const fw=modal.focus,by=334;c.fillStyle='#fff4e0';c.beginPath();c.roundRect(lx,by,424,48,12);c.fill();
   if(fw&&WEAP[fw]){weaponIcon(fw,lx+30,by+26,.42);const tag=RANGED.includes(fw)?['とびどうぐ','#2f6fd6']:fw==='board'?['たて','#8a5a32']:['ちかく','#e8541c'];
    c.font='900 11px "Zen Maru Gothic",sans-serif';const tw=c.measureText(tag[0]).width+14;c.fillStyle=tag[1];c.beginPath();c.roundRect(lx+62,by+6,tw,18,9);c.fill();c.fillStyle='#fff';c.textAlign='left';c.fillText(tag[0],lx+69,by+19);
    c.fillStyle='#1c1a17';c.font='900 14px "Zen Maru Gothic",sans-serif';c.fillText(wName(fw),lx+70+tw,by+20);c.fillStyle='#6b5a4a';c.font='700 12px "Zen Maru Gothic",sans-serif';c.fillText(WEAP[fw].desc,lx+62,by+42)}
