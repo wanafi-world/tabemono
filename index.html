@@ -1,7 +1,7 @@
 <!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="tabemono-build" content="20261208-1340">
+<meta name="tabemono-build" content="20261209-1104">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
@@ -12,8 +12,8 @@
 <link rel="icon" type="image/png" href="icon-192.png">
 <script src="lib/firebase-app-compat.js"></script>
 <script src="lib/firebase-database-compat.js"></script>
-<script src="firebase-config.js?v=20261208-1340"></script>
-<script src="fb-shim.js?v=20261208-1340"></script>
+<script src="firebase-config.js?v=20261209-1104"></script>
+<script src="fb-shim.js?v=20261209-1104"></script>
 <title>たべもの探検隊</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -2331,9 +2331,29 @@ function applyCutaway(){const az=Math.PI/4+cam3.rot*Math.PI/2,sx=Math.sin(az),sz
    let far;if(u.hz)far=sz>0?[u.x,u.z-1]:[u.x,u.z];else far=sx>0?[u.x-1,u.z]:[u.x,u.z];const near=u.hz?(sz>0?[u.x,u.z]:[u.x,u.z-1]):(sx>0?[u.x,u.z]:[u.x-1,u.z]);
    low=cellRoom.has(far.join(','))}
   wg.scale.y=low?.22:1}}
+const FCOLS=['#e8413c','#f5a623','#f5d63b','#8fd14f','#3fa66a','#6fd6c4','#6fc3e8','#2f6fd6','#9b59c6','#f07aa8','#a0662d','#f5f2ea','#3d3e46'];
+function tintFurn(g,k,col){const bh={},T={};new THREE.Color(F3[k]&&F3[k].col||'#888888').getHSL(bh);new THREE.Color(col).getHSL(T);
+ const ms=[];g.traverse(m=>{if(m.isMesh&&m.material&&!Array.isArray(m.material)&&m.material.color&&!m.material.transparent)ms.push(m)});
+ const near=h=>{if(bh.s<.18)return h.s<.22&&Math.abs(h.l-bh.l)<.2;const dh=Math.min(Math.abs(h.h-bh.h),1-Math.abs(h.h-bh.h));return dh<.075&&h.s>.18&&Math.abs(h.l-bh.l)<.32};
+ let hit=ms.filter(m=>{const h={};m.material.color.getHSL(h);return near(h)});
+ if(!hit.length){const cnt={};for(const m of ms){const x=m.material.color.getHexString();cnt[x]=(cnt[x]||0)+1}let best=null;for(const x in cnt)if(!best||cnt[x]>cnt[best])best=x;if(best){new THREE.Color('#'+best).getHSL(bh);hit=ms.filter(m=>m.material.color.getHexString()===best)}}
+ for(const m of hit){const h={};m.material.color.getHSL(h);const q=m.material.clone();q.userData={};q.color.setHSL(T.h,T.s,Math.max(.06,Math.min(.96,T.l+(h.l-bh.l)*.8)));m.material=q}}
+function drawColorRow(x,y,cur,pick){const n=FCOLS.length+1,per=7,rows=Math.ceil(n/per),w=per*44+16,h=rows*44+36;c.fillStyle='rgba(28,26,40,.85)';c.beginPath();c.roundRect(x,y,w,h,16);c.fill();
+ c.fillStyle='#fff';c.font='900 14px "Zen Maru Gothic",sans-serif';c.textAlign='left';c.fillText('🎨 いろ',x+12,y+22);
+ for(let i=0;i<n;i++){const col=i<FCOLS.length?FCOLS[i]:null,cx=x+30+(i%per)*44,cy=y+50+Math.floor(i/per)*44,on=(cur||null)===col;
+  c.fillStyle=col||'#fffdf6';c.beginPath();c.arc(cx,cy,17,0,7);c.fill();
+  if(!col){c.fillStyle='#1c1a17';c.font='900 11px "Zen Maru Gothic",sans-serif';c.textAlign='center';c.fillText('もと',cx,cy+4)}
+  c.lineWidth=on?5:2;c.strokeStyle=on?'#ffd34d':'rgba(255,255,255,.5)';c.beginPath();c.arc(cx,cy,on?20:17,0,7);c.stroke();
+  hitPush(cx-21,cy-21,42,42,()=>pick(col))}}
+function paintPick(x,y){const cand=[];for(const q of pickAt(x,y,R3.furnG.children)){const o=q.object.userData.furn;if(o&&!cand.includes(o))cand.push(o)}
+ const g=groundAt(x,y);if(g){const o=furnAtCell(Math.floor(g.x),Math.floor(g.z),false)||nearFurn(g.x,g.z);if(o&&!cand.includes(o))cand.push(o)}
+ if(!cand.length){selPaint(null);return}const i=cand.indexOf(b3.paintSel);selPaint(i>=0?cand[(i+1)%cand.length]:cand[0]);SFX.pop()}
+function selPaint(o){b3.paintSel=o;const G=R3.ghostG;clearG(G);if(!o)return;const f=fpOf(o);
+ const bx=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(f.w+.1,F3[o.k].flat?.2:1.6,f.d+.1)),new THREE.LineBasicMaterial({color:0xffd34d}));bx.position.set(o.x+f.w/2,F3[o.k].flat?.1:.8,o.z+f.d/2);G.add(bx)}
+function paintFurn(o,col){if(col)o.c=col;else delete o.c;SFX.pop();rebuildFurn();saveH3();selPaint(o)}
 function rebuildFurn(){const G=R3.furnG;clearG(G);for(const l of R3.lights)R3.sc.remove(l);R3.lights=[];
  const night=tod()!=='day';
- R3.animF=[];for(const o of H3.fu){const g=furnMesh(o.k,night);const f=fpOf(o);g.position.set(o.x+f.w/2,0,o.z+f.d/2);g.rotation.y=-o.r*Math.PI/2;g.userData.furn=o;g.traverse(m=>{m.userData.furn=o});G.add(g);if(ANIM[o.k])R3.animF.push({g,o,k:o.k,t:Math.random()*10});
+ R3.animF=[];for(const o of H3.fu){const g=furnMesh(o.k,night);if(o.c)tintFurn(g,o.k,o.c);const f=fpOf(o);g.position.set(o.x+f.w/2,0,o.z+f.d/2);g.rotation.y=-o.r*Math.PI/2;g.userData.furn=o;g.traverse(m=>{m.userData.furn=o});G.add(g);if(ANIM[o.k])R3.animF.push({g,o,k:o.k,t:Math.random()*10});
   if(GLOWK[o.k]&&night&&R3.lights.length<12){const sl=o.k==='slight'||o.k==='starlamp';const L=new THREE.PointLight(0xffd08a,sl?1.3:1.1,sl?9:7,1.6);L.position.set(o.x+.5,sl?2.6:1.7,o.z+.5);R3.sc.add(L);R3.lights.push(L)}}}
 function furnMesh(k,night){const g=new THREE.Group(),d=F3[k];
  if(k==='bed'){g.add(at(box(2,.35,3,'#8a5a32'),0,.25,0));g.add(at(box(1.84,.28,2.8,'#fbf8f2'),0,.55,.04));g.add(at(box(2,.9,.14,'#8a5a32'),0,.55,-1.45));g.add(at(box(1.2,.2,.55,'#ffffff'),0,.78,-1.05));g.add(at(box(1.9,.22,1.7,'#e86a7a'),0,.74,.55))}
@@ -2459,7 +2479,7 @@ function b3Tap(x,y){if(!R3)return;
    if(o.userData.act==='wagon'){walkTo(-4,Math.floor(LOTD/2)+1,()=>openShop('wagon'));return}
    if(o.userData.charObj){const r=residents.find(r=>r.obj===o.userData.charObj);if(r)startHomePick(r.k);return}}
   return}
- if(mode3==='buy'){if(b3.sell){sellPick(x,y);return}const g=groundAt(x,y);if(g)buyTap(Math.floor(g.x),Math.floor(g.z));return}
+ if(mode3==='buy'){if(b3.paint){paintPick(x,y);return}if(b3.sell){sellPick(x,y);return}const g=groundAt(x,y);if(g)buyTap(Math.floor(g.x),Math.floor(g.z));return}
  if(mode3==='build'){/* taps handled in buildStart/End */}
 }
 
@@ -2518,9 +2538,9 @@ function placeErr(o){const d=F3[o.k],f=fpOf(o),x=o.x,z=o.z;
 function buyTap(x,z){
  if(b3.sell){const o=furnAtCell(x,z,false)||nearFurn(x+.5,z+.5);if(!o){say('うりたい 家具を タップしてね');return}sellFurn(o);return}
  const k=b3.sel,d=F3[k];if(!k)return;if(d.apple&&!SAVE.chars.includes('apple')){say('りんごを たすけると かえるよ');return}if(d.zk&&!(SAVE.zk&&SAVE.zk.claimed.all)){say('ずかんを ぜんぶ うめると もらえるよ');return}if(d.rare&&!rareHave(k)){say(rareHint(k)+'すると もらえるよ');return}if(d.gacha&&!gHave(k)){say('ガチャで でるよ');return}
- const r=b3.pend?b3.pend.r:b3.rot,f=fpOf({k,r});b3.pend={k,x:x-Math.floor((f.w-1)/2),z:z-Math.floor((f.d-1)/2),r};SFX.pop();showPend()}
+ const r=b3.pend?b3.pend.r:b3.rot,f=fpOf({k,r});b3.pend={k,x:x-Math.floor((f.w-1)/2),z:z-Math.floor((f.d-1)/2),r,c:b3.pend?b3.pend.c:b3.pcol};SFX.pop();showPend()}
 function showPend(){const G=R3.ghostG;clearG(G);const o=b3&&b3.pend;if(!o)return;const f=fpOf(o),err=placeErr(o),col=err?0xff4a3a:0x3fd46a,cx=o.x+f.w/2,cz=o.z+f.d/2;
- const g=furnMesh(o.k,false);g.position.set(cx,0,cz);g.rotation.y=-o.r*Math.PI/2;g.traverse(m=>{if(m.material){m.material=m.material.clone();m.material.transparent=true;m.material.opacity=.7;m.castShadow=false}});G.add(g);
+ const g=furnMesh(o.k,false);if(o.c)tintFurn(g,o.k,o.c);g.position.set(cx,0,cz);g.rotation.y=-o.r*Math.PI/2;g.traverse(m=>{if(m.material){m.material=m.material.clone();m.material.transparent=true;m.material.opacity=.7;m.castShadow=false}});G.add(g);
  const pl=new THREE.Mesh(new THREE.PlaneGeometry(f.w,f.d),new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:.45,depthWrite:false}));pl.rotation.x=-Math.PI/2;pl.position.set(cx,.09,cz);G.add(pl);
  const hgt=F3[o.k].flat?.3:F3[o.k].town&&o.k==='slight'?2.8:1.8;const bx=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(f.w,hgt,f.d)),new THREE.LineBasicMaterial({color:col}));bx.position.set(cx,hgt/2,cz);G.add(bx);
  const gr=new THREE.GridHelper(10,10,0xffffff,0xffffff);gr.material.transparent=true;gr.material.opacity=.35;gr.position.set(Math.round(cx),.07,Math.round(cz));G.add(gr);
@@ -2530,7 +2550,7 @@ function pendRot(){const o=b3.pend;if(!o)return;const f0=fpOf(o),cx=o.x+f0.w/2,c
 function pendCancel(){b3.pend=null;clearG(R3.ghostG);SFX.pop()}
 function pendOk(){const o=b3.pend;if(!o)return;const d=F3[o.k],err=placeErr(o);if(err){say(err);SFX.hurt();return}
  if(money<d.p){say('お金が たりないよ（あと '+(d.p-money)+' まい）');SFX.hurt();return}
- money-=d.p;const n={k:o.k,x:o.x,z:o.z,r:o.r};H3.fu.push(n);zkData().f[o.k]=1;b3.pend=null;clearG(R3.ghostG);SFX.coin();rebuildFurn();detectRooms3();saveH3();
+ money-=d.p;const n={k:o.k,x:o.x,z:o.z,r:o.r};if(o.c)n.c=o.c;H3.fu.push(n);zkData().f[o.k]=1;b3.pend=null;clearG(R3.ghostG);SFX.coin();rebuildFurn();detectRooms3();saveH3();
  const r=cellRoom.get(n.x+','+n.z);if(isBed(n.k)&&r&&r.ok&&residents.some(q=>q.room===r))say('なかまが ひっこして きたよ！');else say(d.name+' を おいた（-'+d.p+'）')}
 function drawPendUI(){const o=b3.pend;if(!o)return;const f=fpOf(o),cx=o.x+f.w/2,cz=o.z+f.d/2,p0=toScreen(cx,0,cz),py=H-PALH3-10;
  const ccx=104,ccy=py-56-118;c.fillStyle='rgba(28,26,40,.78)';c.beginPath();c.arc(ccx,ccy,96,0,7);c.fill();
@@ -2542,6 +2562,7 @@ function drawPendUI(){const o=b3.pend;if(!o)return;const f=fpOf(o),cx=o.x+f.w/2,
  pill(x2,y2,170,50,'↻ まわす',pendRot,{bg:'#5b4f8a',fs:17,r:16});
  pill(x2,y2+58,170,50,'✓ おく（'+d.p+'）',pendOk,{bg:err||money<d.p?'rgba(74,69,96,.85)':'#3fa66a',fg:err||money<d.p?'rgba(255,255,255,.6)':'#fff',fs:17,r:16});
  pill(x2,y2+116,170,46,'✕ やめる',pendCancel,{bg:'#c0392b',fs:16,r:16});
+ drawColorRow(Math.max(x2+180,Math.min(394,W-330)),y2,o.c,col=>{o.c=col||undefined;b3.pcol=o.c;SFX.pop();showPend()});
  if(err){c.font='900 14px "Zen Maru Gothic",sans-serif';const w=c.measureText(err).width+20;c.fillStyle='rgba(192,57,43,.92)';c.beginPath();c.roundRect(x2,y2-36,w,28,10);c.fill();c.fillStyle='#fff';c.textAlign='left';c.fillText(err,x2+10,y2-17)}}
 
 /* ---------- 2D overlay UI ---------- */
@@ -2620,13 +2641,13 @@ function drawBuild3UI(){topBar('けんちく（むりょう）');
  {const cst=lexCost();for(const [sd,x0,lb] of [['L',W-336,'⬅ ひだりへ'],['R',W-176,'みぎへ ➡']]){const full=lexN(sd)>=LEXMAX,arm=b3.lexArm===sd&&b3.lexT>performance.now();pill(x0,py-62,156,50,full?'さいだい':arm?'もう一度 タップ':lb+' 🪙'+cst,()=>expandLot(sd),{bg:full?'rgba(74,69,96,.7)':arm?'#ffd34d':'#3fa66a',fg:arm?'#1c1a17':'#fff',fs:14,r:16})}c.font='900 13px "Zen Maru Gothic",sans-serif';c.textAlign='center';c.lineWidth=5;c.strokeStyle='rgba(20,18,40,.85)';c.strokeText('土地を ひろげる（作った ものは そのまま）',W-178,py-70);c.fillStyle='#fff';c.fillText('土地を ひろげる（作った ものは そのまま）',W-178,py-70)}/*HOME_STICK2*/
  const wv={cut:'かべ：じどう',low:'かべ：ひくく',up:'かべ：たかく'};pill(W-196,py+34,176,44,wv[wallView],()=>{wallView=wallView==='low'?'up':wallView==='up'?'cut':'low';applyCutaway()},{bg:'#5b4f8a',fs:15});
  camButtons()}
-function drawBuy3UI(){topBar(b3.sell?'家具を うる':'家具を かう',b3.sell?'うりたい 家具を タップ → 赤い「うる」で うる（もう一度 タップで となりの 家具）':(b3.pend?'じめんを タップで いどう、やじるしで こまかく。きまったら「おく」':'えらんで じめんを タップすると かりおき。うると お金が もどるよ'));
+function drawBuy3UI(){if(b3.paint)topBar('家具の いろ',b3.paintSel?'したの いろを タップすると かわるよ（むりょう）':'いろを かえたい 家具を タップしてね');else topBar(b3.sell?'家具を うる':'家具を かう',b3.sell?'うりたい 家具を タップ → 赤い「うる」で うる（もう一度 タップで となりの 家具）':(b3.pend?'じめんを タップで いどう、やじるしで こまかく。きまったら「おく」':'えらんで じめんを タップすると かりおき。うると お金が もどるよ'));
  if(b3.sell&&b3.sellSel&&H3.fu.includes(b3.sellSel)){const o=b3.sellSel,f=fpOf(o),d=F3[o.k],p=toScreen(o.x+f.w/2,d.flat?.4:1.8,o.z+f.d/2);const t=d.name+'を うる  +'+d.p;c.font='900 18px "Zen Maru Gothic",sans-serif';const w=c.measureText(t).width+44;const py2=Math.max(TOPH3+60,p.y-58),px2=Math.max(10,Math.min(W-w-80,p.x-w/2));pill(px2,py2,w,54,t,()=>sellFurn(o),{bg:'#c0392b',fs:18,ring:'#fffdf6'});if(py2===p.y-58){c.fillStyle='#fffdf6';c.beginPath();c.moveTo(p.x-9,p.y-5);c.lineTo(p.x,p.y+6);c.lineTo(p.x+9,p.y-5);c.fill()}}
  coinShape(W-260,32,13,clock*3);c.fillStyle='#fff';c.font='900 22px "Zen Maru Gothic",sans-serif';c.textAlign='left';c.fillText(money,W-240,40);
  const py=H-PALH3-10;c.fillStyle='rgba(28,26,40,.88)';c.fillRect(0,py,W,PALH3+10);
 const cat=b3.cat||'room';const CATS=[['room','🏠 へや','#ffd34d','bed'],['town','🌳 まち','#7ed36b','tree'],['rare','⭐ レア','#c58bff','mush'],['gacha','🎁 ガチャ','#ff9ac8','crystal']];const inCat=(k,ct)=>{const d=F3[k];if(ct==='gacha')return !!d.gacha;if(d.gacha)return false;return ct==='rare'?!!d.rare:!d.rare&&(ct==='town'?!!d.town:!d.town)};
  {const by=py-56;CATS.forEach(([ct,lb,col,def],i)=>{const on=cat===ct,nr=ct==='rare'?' '+Object.keys(F3).filter(k=>F3[k].rare&&rareHave(k)).length+'/'+Object.keys(F3).filter(k=>F3[k].rare).length:ct==='gacha'?' '+Object.keys(F3).filter(k=>F3[k].gacha&&gHave(k)).length+'/'+Object.keys(F3).filter(k=>F3[k].gacha).length:'';pill(16+i*134,by,126,46,lb+nr,()=>{b3.cat=ct;if(!inCat(b3.sel,ct))b3.sel=def},{bg:on?col:'rgba(74,69,96,.85)',fg:on?'#1c1a17':'#fff',fs:ct==='rare'?14:16,r:14})})}
- const keys=Object.keys(F3).filter(k=>inCat(k,cat)),sw=Math.min(100,Math.max(80,(W-20)/12)),aw=40,per=Math.max(3,Math.floor((W-20-2*sw-2*aw-8)/sw)),pages=Math.ceil(keys.length/per);b3.pg=b3.pg||{};let pg=Math.min(b3.pg[cat]||0,pages-1);
+ const keys=Object.keys(F3).filter(k=>inCat(k,cat)),sw=Math.min(100,Math.max(80,(W-20)/12)),aw=40,per=Math.max(3,Math.floor((W-20-3*sw-2*aw-8)/sw)),pages=Math.ceil(keys.length/per);b3.pg=b3.pg||{};let pg=Math.min(b3.pg[cat]||0,pages-1);
  const x0=10+aw+4,vis=keys.slice(pg*per,pg*per+per);
  pill(10,py+14,aw,PALH3-20,'◀',()=>{b3.pg[cat]=Math.max(0,pg-1)},{bg:pg>0?'#5b4f8a':'rgba(74,69,96,.5)',fg:pg>0?'#fff':'rgba(255,255,255,.4)',fs:16,r:12});
  pill(x0+per*sw+4,py+14,aw,PALH3-20,'▶',()=>{b3.pg[cat]=Math.min(pages-1,pg+1)},{bg:pg<pages-1?'#5b4f8a':'rgba(74,69,96,.5)',fg:pg<pages-1?'#fff':'rgba(255,255,255,.4)',fs:16,r:12});
@@ -2636,9 +2657,11 @@ const cat=b3.cat||'room';const CATS=[['room','🏠 へや','#ffd34d','bed'],['to
   c.fillStyle=sel?'#1c1a17':'#fff';const nm=d.name;c.font=`900 ${nm.length>6?10:sw<90?11:13}px "Zen Maru Gothic",sans-serif`;c.textAlign='center';if(!lock)c.fillText(nm,x+sw/2,py+82);
   if(d.rare||d.gacha){if(!lock){c.fillStyle=sel?'#9b59c6':'#e0c8ff';c.font='900 12px "Zen Maru Gothic",sans-serif';c.fillText('★ むりょう',x+sw/2,py+102)}}else if(!lock){coinShape(x+sw/2-14,py+98,7,0);c.fillStyle=money>=d.p?(sel?'#8a5a32':'#ffd34d'):'#ff8a8a';c.font='900 13px "Zen Maru Gothic",sans-serif';c.fillText(d.p,x+sw/2+6,py+103)}
   if(lock){c.fillStyle='#fff';c.font='900 10px "Zen Maru Gothic",sans-serif';const h=d.gacha?['ガチャで','でるよ']:d.rare?[STAGES[d.rare[0]].name,d.rare[1]==='c'?'を クリア':'で ★3']:d.zk?['ずかんを','うめると']:['りんごを','たすけると'];c.fillText('🔒',x+sw/2,py+30);c.fillText(h[0],x+sw/2,py+82);c.fillText(h[1],x+sw/2,py+98)}
-  hitPush(x,py,sw,PALH3,()=>{b3.sel=k;b3.sell=false;selSell(null);if(lock){say(d.gacha?'ガチャで でるよ':d.rare?rareHint(k)+'すると もらえるよ':d.zk?'ずかんを ぜんぶ うめると もらえるよ':'りんごを たすけると かえるよ');return}if(b3.pend){b3.pend.k=k;showPend()}})});
+  hitPush(x,py,sw,PALH3,()=>{b3.sel=k;b3.sell=false;if(b3.paint){b3.paint=false;b3.paintSel=null}selSell(null);if(lock){say(d.gacha?'ガチャで でるよ':d.rare?rareHint(k)+'すると もらえるよ':d.zk?'ずかんを ぜんぶ うめると もらえるよ':'りんごを たすけると かえるよ');return}if(b3.pend){b3.pend.k=k;showPend()}})});
  const xr=x0+per*sw+aw+8;pill(xr+4,py+14,sw-10,PALH3-20,'まわす',()=>{if(b3.pend){pendRot();return}b3.rot=(b3.rot+1)%4;say('むき：'+['↓','←','↑','→'][b3.rot])},{bg:'#5b4f8a',fs:14,r:12});
- pill(xr+sw+2,py+14,sw-10,PALH3-20,'うる',()=>{b3.sell=!b3.sell;b3.pend=null;selSell(null)},{bg:b3.sell?'#ffd34d':'#c0392b',fg:b3.sell?'#1c1a17':'#fff',fs:15,r:12});
+ pill(xr+sw+2,py+14,sw-10,PALH3-20,'うる',()=>{b3.sell=!b3.sell;b3.pend=null;b3.paint=false;b3.paintSel=null;selSell(null)},{bg:b3.sell?'#ffd34d':'#c0392b',fg:b3.sell?'#1c1a17':'#fff',fs:15,r:12});
+ pill(xr+2*sw,py+14,sw-10,PALH3-20,'🎨 いろ',()=>{b3.paint=!b3.paint;b3.paintSel=null;b3.sell=false;b3.pend=null;selSell(null);if(b3.paint)say('いろを かえたい 家具を タップしてね')},{bg:b3.paint?'#ffd34d':'#e86a9a',fg:b3.paint?'#1c1a17':'#fff',fs:14,r:12});
+ if(b3.paint&&b3.paintSel&&H3.fu.includes(b3.paintSel)){const o=b3.paintSel;drawColorRow(16,py-56-130,o.c,col=>paintFurn(o,col))}
  drawPendUI();camButtons()}
 
 document.addEventListener('gesturestart',e=>e.preventDefault());document.addEventListener('gesturechange',e=>e.preventDefault());document.addEventListener('dblclick',e=>e.preventDefault());
@@ -2874,7 +2897,8 @@ function drawAdmin(){const {bw,bh}=modalFrame('せってい','なかまや 武�
   c.fillStyle='#6b5a4a';c.font='700 14px "Zen Maru Gothic",sans-serif';c.textAlign='left';c.fillText('ほしの かず：'+totalStars()+'（'+STAR_NEED+'こで ひみつの ステージ）',40,bh-24)}}
 
 /* ---------- what's new after an update ---------- */
-const GAME_VER=47,NEWS=[
+const GAME_VER=48,NEWS=[
+ [48,['🎨 家具の いろを えらべるように なったよ！','かう ときは「おく」の よこの いろを タップ','おいた 家具は「🎨 いろ」ボタン → 家具を タップ → いろを えらぶ（むりょう）']],
  [47,['下水道では ひだりの スティックを うえに たおすだけで ジェットで とべるよ（ななめ うえも OK）']],
  [46,['下水道の ジェットが きれなく なったよ。ジャンプを おしている あいだ ずっと とべる！']],
  [45,['🔫 やたいに あたらしい 武器が 4つ！','やきぐり ばくだん：ころがって ドカン','ゼリー ボール：かべで ポヨンと はねて ドカン','レンジ ビーム：かべで はねかえる／あわあわ シャボン：てきを おいかける','げすいどうの 土は ばくはつ したときだけ ほれるよ']],
