@@ -14,6 +14,7 @@ s = re.sub(r"'tabemono_(save|ver|money)'", r"'tabemonot_\1'", s)
 # 上の フォルダの ファイルを 使う
 for f in ['manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'lib/firebase-app-compat.js', 'lib/firebase-database-compat.js', 'lib/three-r128.min.js', 'firebase-config.js', 'fb-shim.js']:
     s = s.replace(f'="{f}', f'="../{f}')
+s = s.replace('<script src="../lib/firebase-app-compat.js', '<script src="../errshow.js?v=1"></script>\n<script src="../lib/firebase-app-compat.js', 1)
 s = s.replace('<script src="../fb-shim.js', '<script>window.TB_CFG={prefix:"tabemonot",cloud:"t",room:"room_t",seedFrom:"tabemono"}</script>\n<script src="../fb-shim.js', 1)
 s = s.replace('<title>たべもの探検隊</title>', '<title>たべもの探検隊 テスト版</title>', 1)
 s = s.replace('content="たべもの探検隊">', 'content="探検隊テスト">', 1)
